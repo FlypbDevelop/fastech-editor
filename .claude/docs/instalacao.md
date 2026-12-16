@@ -1,0 +1,21 @@
+# Instalação
+
+> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+
+## INSTALAÇÃO
+- **`Instalar VolktraEditor.bat`**: confere/instala o Node (winget), roda `npm.cmd ci`, oferece instalar o Claude Code
+  (instalador oficial) e roda **`node motor\instalar.mjs`**, que confere Node, ffmpeg, codificador da placa
+  (NVENC/QSV/AMF/x264), Edge/Chrome, three.js, copia Arial Black e Impact do `C:\Windows\Fonts` (são da Microsoft: não
+  distribuir os arquivos), baixa os modelos do Whisper em `modelos-voz\` e confere o Claude Code. Grava `motor\instalacao.json`.
+  `--sem-modelos` = só confere. Pode rodar de novo quando quiser.
+- `package.json` tem `allowScripts` (npm 11+ bloqueia scripts de instalação): ffmpeg-static, onnxruntime-node, sharp,
+  protobufjs precisam rodar. Se atualizar uma versão, atualizar ali também.
+- `Abrir VolktraEditor.bat` avisa para rodar o instalador se faltar `node_modules`.
+- O instalador (passo 7) gera o ícone (`interface\icone.ico`) e cria o atalho **VolktraEditor** na Área de Trabalho (abre o
+  `.bat` minimizado → o programa abre em janela própria; ver "Interface gráfica").
+- Textos da interface não falam em "navegador"/"aba"/"janela do servidor": o usuário vê uma janela de programa. Para "reiniciar",
+  orientar: fechar a janela, esperar ~30 s (o servidor fecha uns 20 s depois) e abrir pelo atalho.
+- **Todo `.bat` precisa ter quebra de linha CRLF** (com LF o `cmd` quebra os comandos). Ao criar um `.bat` com a
+  ferramenta de escrever arquivo, converter depois para CRLF.
+- `licencas\` tem as licenças de terceiros (`TERCEIROS.txt` = bibliotecas; `fontes\` = licença de cada fonte).
+- Conhecido: `transcrever.mjs --modelo Xenova/whisper-base` devolve 0 palavras (o `whisper-small`, padrão, funciona).
