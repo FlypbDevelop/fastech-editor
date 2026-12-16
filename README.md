@@ -4,7 +4,7 @@
 
 # VolktraEditor
 
-**A sua máquina de conteúdo para Reels, TikTok, YouTube Shorts e Kwai.**
+**A sua máquina de conteúdo para Reels, TikTok, YouTube Shorts e Kwai.**<br>
 Você manda o vídeo (ou só o roteiro), o VolktraEditor devolve pronto para postar:
 legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cortes e thumbnail.
 
@@ -14,6 +14,22 @@ legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cor
 ![Formato](https://img.shields.io/badge/formato-9%3A16%20·%201080×1920-22F23C?style=for-the-badge&labelColor=000000)
 ![Local](https://img.shields.io/badge/roda-100%25%20no%20seu%20PC-22F23C?style=for-the-badge&labelColor=000000)
 
+<br>
+
+<table>
+<tr>
+<td align="center" width="34%">
+<img src=".github/readme/apresentacao-vertical.webp" alt="Vídeo de apresentação do VolktraEditor, feito pelo próprio VolktraEditor" width="300"><br>
+<sub><b>Este vídeo foi feito pelo próprio VolktraEditor</b><br>
+<a href=".github/readme/videos/apresentacao-vertical.mp4">▶ vídeo completo com som (MP4, 41 s)</a></sub>
+</td>
+<td align="center" width="66%">
+<img src=".github/readme/telas/lista.jpg" alt="Tela Meus vídeos" width="100%"><br>
+<sub>Tudo numa janela só: você pede, o Claude monta a edição e o motor grava o vídeo no seu PC.</sub>
+</td>
+</tr>
+</table>
+
 </div>
 
 ---
@@ -21,12 +37,13 @@ legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cor
 ## Sumário
 
 - [O que é](#o-que-é)
+- [Veja funcionando](#veja-funcionando)
 - [O que ele faz](#o-que-ele-faz)
+- [Tour pelas telas](#tour-pelas-telas)
 - [Como funciona por dentro](#como-funciona-por-dentro)
 - [Requisitos](#requisitos)
 - [Instalação](#instalação)
 - [Primeiro vídeo em 5 minutos](#primeiro-vídeo-em-5-minutos)
-- [Os menus do programa](#os-menus-do-programa)
 - [O padrão de edição](#o-padrão-de-edição)
 - [Versão grátis × Kit Premium](#versão-grátis--kit-premium)
 - [Estrutura das pastas](#estrutura-das-pastas)
@@ -54,6 +71,52 @@ por um **motor em Node.js** que roda localmente, usando a **placa de vídeo** qu
 
 ---
 
+## Veja funcionando
+
+### Seu vídeo editado: legenda palavra a palavra + textos que pulam
+
+<div align="center">
+<img src=".github/readme/legenda-e-carimbos.webp" alt="Legenda com a palavra falada em amarelo e textos que pulam" width="640"><br>
+<sub>Formato <b>somente vídeo</b>, horizontal 16:9. A palavra que está sendo falada fica <b>amarela</b>; "TUTORIAL", "PASSO 1 DE 4" e
+"E-MAIL BORRADO" são os <b>textos que pulam</b> nos momentos-chave, com zoom de impacto e efeito sonoro.</sub>
+</div>
+
+### Vídeo animado do zero (só com o roteiro)
+
+O estilo **Explicativo** vem na versão grátis. O mesmo roteiro sai em pé (Shorts/Reels/TikTok) ou deitado (YouTube longo):
+
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src=".github/readme/estilo-explicativo-vertical.webp" alt="Estilo Explicativo em pé" width="220"><br><sub>9:16 · 1080×1920</sub></td>
+<td align="center"><img src=".github/readme/estilo-explicativo-horizontal.webp" alt="Estilo Explicativo deitado" width="440"><br><sub>16:9 · 1920×1080</sub></td>
+</tr>
+</table>
+</div>
+
+### Vídeo horizontal para o YouTube
+
+<div align="center">
+<img src=".github/readme/apresentacao-horizontal.webp" alt="Vídeo animado horizontal com tipografia 3D" width="640"><br>
+<sub>Apresentação 16:9 feita no estilo <b>Tipografia 3D</b> (Kit Premium) ·
+<a href=".github/readme/videos/apresentacao-horizontal.mp4">▶ vídeo completo com som (MP4, 37 s)</a></sub>
+</div>
+
+### Carrossel para o Instagram (gerado pela versão grátis)
+
+<div align="center">
+<img src=".github/readme/carrossel/01.jpg" width="135" alt="Slide 1: capa">
+<img src=".github/readme/carrossel/02.jpg" width="135" alt="Slide 2: texto">
+<img src=".github/readme/carrossel/03.jpg" width="135" alt="Slide 3: lista">
+<img src=".github/readme/carrossel/04.jpg" width="135" alt="Slide 4: número">
+<img src=".github/readme/carrossel/05.jpg" width="135" alt="Slide 5: passo a passo">
+<img src=".github/readme/carrossel/08.jpg" width="135" alt="Slide 8: chamada final"><br>
+<sub>8 slides 1080×1350 + a legenda do post, a partir do modelo <code>exemplos\carrossel\edicao.json</code>.
+Os tipos de slide: capa, texto, lista, passos, número, citação, comparação, imagem e final.</sub>
+</div>
+
+---
+
 ## O que ele faz
 
 | | Recurso | O que você recebe |
@@ -67,15 +130,234 @@ por um **motor em Node.js** que roda localmente, usando a **placa de vídeo** qu
 | ✨ | **Vídeo animado do zero** | Só com o roteiro: títulos, listas, números que contam, gráficos, tabelas, comparações, terminal, elementos 3D… |
 | 🖼️ | **Carrossel / post** | Slides em imagem para o feed (1080×1350) ou Stories (1080×1920) + legenda do post com hashtags |
 | 🏷️ | **Thumbnail e capa** | Thumbnail do YouTube (1280×720) e capa de Reels/TikTok (1080×1920) |
+| 🧩 | **Editor de linha do tempo** | Ajuste fino depois que o vídeo ficou pronto: cortar trechos, mover textos, trocar palavra da legenda — sem o Claude |
+| 🎞️ | **Editor de cenas** | No vídeo animado: mude textos, tempos e a ordem das cenas; ao gerar, só os pedaços que mudaram são desenhados de novo |
 | 📝 | **Roteiro** | Gerador de roteiros com perfis de escrita |
 | 🎤 | **Gravar narração** | Teleprompter na tela para gravar a sua voz lendo o roteiro |
 | 🔊 | **Aprimorar voz** | Tira ruído, equaliza e deixa a narração no volume certo |
+| 🖼️ | **Banco de mídia** | Fotos e vídeos **livres de direitos** (Pexels, Pixabay, Openverse, Wikimedia) com o crédito anotado sozinho |
 | ▶️ | **Área YouTube** | Ideias (vídeos em alta), Lives, Painel, Upload, SEO e Engajamento — só pelas APIs oficiais do Google |
-| 🎨 | **Minha marca** | Brand Kit: logo, cores e fontes da sua marca aplicadas nos vídeos |
-| 🧩 | **Editor de linha do tempo** | Ajuste fino depois que o vídeo ficou pronto |
+| 🎨 | **Minha marca** | Brand Kit: logo, cores, fontes e vinhetas da sua marca aplicadas nos vídeos |
 
 Também dá para fazer **vídeo horizontal 16:9 (1920×1080) para YouTube longo**: é só escolher "Proporção do vídeo → horizontal".
 Vídeos em pé dentro de um vídeo deitado entram inteiros no meio, com fundo borrado.
+
+---
+
+## Tour pelas telas
+
+> Clique em cada item para abrir o print. Os prints são da **versão grátis**, a não ser onde está escrito "Kit Premium".
+
+### Edição
+
+<details open>
+<summary><b>Editar novo vídeo</b> — nome, proporção, formato, vídeos, narração, roteiro, música e plataformas</summary>
+<br>
+
+<img src=".github/readme/telas/novo.jpg" alt="Tela Editar novo vídeo">
+
+Vários vídeos são juntados na ordem da lista. Opcionais: recortar uma área do vídeo (só a webcam, só o jogo…), **cortar pausas e vícios
+de fala**, webcam por cima e **trocar o fundo da pessoa na câmera**. Depois é só clicar em **✨ Editar agora**.
+</details>
+
+<details>
+<summary><b>Meus vídeos</b> — todos os projetos, com assistir, editor, ajustes e thumbnail</summary>
+<br>
+
+<img src=".github/readme/telas/lista.jpg" alt="Tela Meus vídeos">
+
+Cada projeto mostra o status (na fila, editando, pronto), o tipo e as ações: **▶ Assistir**, **🎬 Editor** / **🎬 Editor de cenas**,
+**Editar / ajustar** (pedir uma mudança ao Claude ou só conferir), **🖼 Thumbnail**, abrir a pasta e excluir (vai para a Lixeira).
+O botão **🧹 Limpar arquivos temporários** apaga só o que o motor consegue refazer.
+</details>
+
+<details>
+<summary><b>Editor de linha do tempo</b> — ajuste fino com prévia na hora, sem gastar o Claude</summary>
+<br>
+
+<img src=".github/readme/telas/editor.jpg" alt="Editor de linha do tempo">
+
+Faixas **Fala** (cada palavra), **Textos** (arrastar = mover; puxar a ponta = duração) e **Cortes**. Clique numa palavra para trocar
+ou tirar da legenda; `I` / `O` / `X` marcam e cortam um trecho; `T` cria um texto novo. Nada muda no vídeo pronto até
+**Aplicar e gerar vídeo**.
+</details>
+
+<details>
+<summary><b>Cortes para Shorts</b> — vídeo longo, link ou live ao vivo → vários curtos</summary>
+<br>
+
+<img src=".github/readme/telas/cortes.jpg" alt="Tela Cortes para Shorts">
+
+De um arquivo ou de um link; também **grava uma live ao vivo** e lê o chat para achar os melhores momentos. Escolha o layout
+(normal, câmera em cima + jogo, só o jogo…), revise os trechos sugeridos antes de gerar e receba cada corte com `.srt` e texto do post.
+</details>
+
+<details>
+<summary><b>Gerar cortes de vídeos horizontais animados</b> — o animado deitado vira Shorts em pé, desenhados de novo</summary>
+<br>
+
+<img src=".github/readme/telas/cortesanim.jpg" alt="Tela Cortes de vídeos animados">
+</details>
+
+<details>
+<summary><b>Vídeo tutorial</b> — gravações de tela viram passo a passo</summary>
+<br>
+
+<img src=".github/readme/telas/tutorial.jpg" alt="Tela Vídeo tutorial">
+
+Janela com "PASSO N DE X", câmera que dá zoom onde está a ação, setas, cliques, destaques e **borrão de e-mail, senha e dados pessoais**.
+</details>
+
+### Criação
+
+<details open>
+<summary><b>Vídeo animado</b> — roteiro, voz opcional, visual, materiais, duração, música e chamada final</summary>
+<br>
+
+<img src=".github/readme/telas/animado.jpg" alt="Tela Vídeo animado">
+
+Os botões embaixo do roteiro (`+ Título`, `+ Número grande`, `+ Lista`, `+ Comparação`, `+ Gráfico/tabela`, `+ 3D`,
+`+ Terminal/chat`…) ajudam a dizer o que aparece em cada parte — ou deixe o Claude decidir.
+</details>
+
+<details>
+<summary><b>Editor de cenas</b> — mexa no vídeo animado sem refazer tudo <i>(print com o Kit Premium)</i></summary>
+<br>
+
+<img src=".github/readme/telas/cenas.jpg" alt="Editor de cenas do vídeo animado">
+
+Cada bloco da linha do tempo é uma cena: clique para mudar textos, itens, imagem (dos seus materiais ou do **🔎 banco de mídia**),
+duração e transição. **🖼 Ver com as mudanças** desenha um quadro; **▶ Prévia de 10 s** desenha um trecho; a faixa **Refazer** mostra os
+pedaços de 5 s que vão ser desenhados de novo — o resto do vídeo é aproveitado.
+</details>
+
+<details>
+<summary><b>Carrossel / post</b> — slides para o feed ou Stories</summary>
+<br>
+
+<img src=".github/readme/telas/carrossel.jpg" alt="Tela Carrossel">
+
+E o resultado, em Meus vídeos → **🖼 Ver slides**, com "Copiar legenda do post" e "Baixar todos":
+
+<img src=".github/readme/telas/slides.jpg" alt="Slides prontos do carrossel">
+</details>
+
+<details>
+<summary><b>Thumbnail</b> — thumbnail do YouTube e capa de Reels/TikTok</summary>
+<br>
+
+<img src=".github/readme/telas/thumb.jpg" alt="Gerador de thumbnail">
+
+Escolha um quadro do seu vídeo (ou uma foto), escreva o texto (`*palavra*` = cor de destaque) e use um estilo pronto
+(Explosivo, Mistério, Tech, Cinema, Choque…). A miniatura mostra como ela fica pequena na lista do YouTube.
+</details>
+
+<details>
+<summary><b>Roteiro</b> — gerador de roteiros com perfis de escrita</summary>
+<br>
+
+<img src=".github/readme/telas/roteiro.jpg" alt="Tela Roteiro">
+</details>
+
+### Áudio
+
+<details>
+<summary><b>Aprimorar voz</b> — redução de ruído, equalização, ritmo da fala e volume</summary>
+<br>
+
+<img src=".github/readme/telas/voz.jpg" alt="Tela Aprimorar voz">
+</details>
+
+<details>
+<summary><b>Gravar narração</b> — teleprompter para gravar lendo o roteiro</summary>
+<br>
+
+<img src=".github/readme/telas/gravar.jpg" alt="Tela Gravar narração">
+</details>
+
+<details>
+<summary><b>Sons e músicas</b> — ouça e importe os seus efeitos e músicas <i>(print com o Kit Premium)</i></summary>
+<br>
+
+<img src=".github/readme/telas/sons.jpg" alt="Tela Sons e músicas">
+
+As músicas do programa são **geradas por código** e saem um pouco diferentes em cada vídeo (tom, andamento e melodia).
+Na versão grátis a lista começa vazia: importe os seus áudios livres de direitos.
+</details>
+
+<details>
+<summary><b>Banco de mídia</b> — fotos e vídeos livres de direitos para ilustrar os vídeos</summary>
+<br>
+
+<img src=".github/readme/telas/midia.jpg" alt="Tela Banco de mídia">
+
+Pexels e Pixabay (com a chave grátis da sua conta), Openverse e Wikimedia Commons (sem chave). Só licenças que deixam usar em vídeo
+monetizado; o arquivo vai para `materiais\` do projeto e o crédito para `materiais\creditos.txt`.
+</details>
+
+### Biblioteca
+
+<details>
+<summary><b>Minha marca</b> — Brand Kit: cores, fontes, logo (marca-d'água) e vinhetas</summary>
+<br>
+
+<img src=".github/readme/telas/marca.jpg" alt="Tela Minha marca">
+</details>
+
+<details>
+<summary><b>Fontes</b> — a biblioteca de fontes da legenda e dos textos</summary>
+<br>
+
+<img src=".github/readme/telas/fontes.jpg" alt="Tela Fontes">
+
+Adicione fontes do seu computador ou direto do Google Fonts (grátis para vídeo comercial).
+</details>
+
+<details>
+<summary><b>Estilos de vídeo</b> — prévia em pé e deitada de cada estilo <i>(print com o Kit Premium)</i></summary>
+<br>
+
+<img src=".github/readme/telas/estilos.jpg" alt="Tela Estilos de vídeo">
+
+Cada estilo é um molde: **Fazer vídeo**, **Prévia**, **Pedir ajuste** (o Claude muda o próprio estilo) ou criar uma variação.
+</details>
+
+<details>
+<summary><b>Importar biblioteca</b> — crie um estilo novo a partir de um vídeo de exemplo que você gosta</summary>
+<br>
+
+<img src=".github/readme/telas/biblioteca.jpg" alt="Tela Importar biblioteca">
+
+O Claude estuda o vídeo quadro a quadro (cores, letras, ritmo, transições) e cria um **estilo de edição seu**, que aparece no Vídeo animado.
+</details>
+
+### Canais e Programa
+
+<details>
+<summary><b>Área YouTube</b> — Ideias, Lives, Painel, Upload, SEO, Engajamento e Conexões</summary>
+<br>
+
+<img src=".github/readme/telas/youtube.jpg" alt="Área YouTube">
+
+Cada usuário usa as **próprias credenciais** do Google Cloud (passo a passo na aba Conexões); elas ficam cifradas no cofre do Windows.
+Nada é publicado sem a sua confirmação.
+</details>
+
+<details>
+<summary><b>Atualizações</b> — procura versão nova ou atualiza a partir de um .zip, sem mexer nos seus projetos</summary>
+<br>
+
+<img src=".github/readme/telas/atualizacao.jpg" alt="Tela Atualizações">
+</details>
+
+<details>
+<summary><b>Ctrl+K — "Ir para…"</b> — pula para qualquer tela digitando</summary>
+<br>
+
+<img src=".github/readme/telas/ctrlk.jpg" alt="Atalho Ctrl+K">
+
+No pé do menu você escolhe também **qual modelo do Claude** edita e **quanto ele "pensa"** (esforço).
+</details>
 
 ---
 
@@ -100,7 +382,8 @@ flowchart LR
 5. **O ffmpeg junta tudo** num MP4 H.264 + AAC, 30 fps, com o áudio normalizado em **-14 LUFS**.
 6. **A conferência automática** mede o resultado e aponta o que precisa de atenção antes de você postar.
 
-Tudo acontece com **um clique no botão "✨ Editar agora"**.
+Tudo acontece com **um clique no botão "✨ Editar agora"**. No fim, a mensagem do Claude lista o que ele decidiu sozinho e os
+trechos da legenda em que ficou com dúvida.
 
 ---
 
@@ -114,10 +397,10 @@ Tudo acontece com **um clique no botão "✨ Editar agora"**.
 | Placa de vídeo | não é obrigatória (cai no x264) | NVIDIA (NVENC), Intel (Quick Sync) ou AMD (AMF) |
 | Memória | 8 GB | 16 GB ou mais |
 | Claude Code | conta da Anthropic com acesso ao Claude Code | — |
-| Internet | só na instalação, no Claude e na área YouTube | — |
+| Internet | só na instalação, no Claude, no banco de mídia e na área YouTube | — |
 
 > O Claude Code é usado para o "Editar agora" (montar a edição, escrever cenas e roteiros). O instalador oferece instalá-lo
-> pelo instalador oficial.
+> pelo instalador oficial. O editor de linha do tempo, o editor de cenas, a thumbnail e o aprimorador de voz funcionam sem ele.
 
 ---
 
@@ -154,66 +437,16 @@ O instalador pode ser rodado de novo quando quiser: ele só confere o que já es
 
 1. Abra o **VolktraEditor**.
 2. Vá em **Editar novo vídeo** e dê um nome (ex.: `minha-dica`).
-3. Escolha o formato:
+3. Escolha a proporção (**vertical 9:16** ou **horizontal 16:9**) e o formato:
    - **Somente vídeo** — a fala já está no vídeo;
    - **Vídeo + narração** — vídeo com som de fundo + a sua narração gravada à parte.
 4. Envie o vídeo (e a narração, se for o caso). Roteiro, música e plataformas são opcionais.
 5. Clique em **✨ Editar agora** e acompanhe o progresso.
 6. Em **Meus vídeos**, assista o resultado, abra a pasta e pegue o `video_editado.mp4` e o `legenda.srt`.
+7. Quer mudar alguma coisa? **🎬 Editor** para ajustar você mesmo, ou **Editar / ajustar** para pedir ao Claude.
 
 Quer ver o motor funcionando antes de gravar qualquer coisa? Dê dois cliques em
 `exemplos\animado\Gerar exemplo animado.bat` — ele gera um vídeo animado de exemplo do zero.
-
----
-
-## Os menus do programa
-
-<details open>
-<summary><b>Edição</b></summary>
-
-- **Editar novo vídeo** — nome, formato, vídeos (vários são juntados na ordem), narração, roteiro, música, plataformas, cortar pausas, webcam por cima, troca de fundo da pessoa na câmera.
-- **Cortes para Shorts** — de um arquivo ou de um link; também grava **live ao vivo** e lê o chat para achar os melhores momentos.
-- **Gerar cortes de vídeos horizontais animados** — animado deitado pronto → Shorts desenhados de novo em pé.
-- **Vídeo tutorial** — gravações de tela viram passo a passo.
-- **Meus vídeos** — todos os projetos, com assistir, abrir pasta, excluir (vai para a Lixeira) e 🧹 limpar arquivos temporários.
-</details>
-
-<details>
-<summary><b>Áudio</b></summary>
-
-- **Aprimorar voz** — redução de ruído (RNNoise), equalização e volume.
-- **Gravar narração** — teleprompter para gravar lendo o roteiro.
-- **Sons e músicas** — ouça e importe os seus efeitos e músicas (ficam em `sons\`).
-</details>
-
-<details>
-<summary><b>Biblioteca</b></summary>
-
-- **Minha marca** — o seu Brand Kit.
-- **Fontes** — a biblioteca de fontes da legenda e dos textos.
-- **Transições** — prévia de cada transição.
-- **Estilos de vídeo** — prévia em pé e deitada de cada estilo, exemplo, usar, pedir ajuste, criar variação.
-- **Importar biblioteca** — cria um **estilo novo a partir de um vídeo de exemplo** que você gosta.
-</details>
-
-<details>
-<summary><b>Criação</b></summary>
-
-- **Roteiro** — gerador com perfis de escrita.
-- **Vídeo animado** — roteiro, voz opcional, visual, materiais opcionais, duração, música e chamada final.
-- **Carrossel / post** — slides para feed ou Stories.
-- **Thumbnail** — thumbnail do YouTube e capa de Reels/TikTok.
-</details>
-
-<details>
-<summary><b>Canais e Programa</b></summary>
-
-- **YouTube** — abas Ideias, Lives, Painel, Upload, SEO, Engajamento e Conexões. Cada usuário usa as **próprias credenciais**
-  do Google Cloud (passo a passo na aba Conexões); nada é publicado sem a sua confirmação.
-- **Atualizações** — procura versão nova ou atualiza a partir de um `.zip`, sem mexer nos seus projetos.
-- **Modelo e esforço do Claude** — escolha qual modelo do Claude edita e quanto ele "pensa".
-- **Ctrl+K** abre o "Ir para…", com todas as telas.
-</details>
 
 ---
 
@@ -246,7 +479,7 @@ para você montar as suas.
 
 | | Versão grátis | Com o Kit Premium |
 |---|---|---|
-| Motor, menus, legenda, cortes, tutorial, carrossel, thumbnail, YouTube | ✅ | ✅ |
+| Motor, menus, legenda, cortes, tutorial, carrossel, thumbnail, editores, YouTube | ✅ | ✅ |
 | Estilos de vídeo animado | Explicativo + os que você criar | 17 estilos prontos com exemplos |
 | Transições | corte | 25 |
 | Paletas de cor | volktra | 25 |
@@ -258,6 +491,62 @@ para você montar as suas.
 
 O kit é a pasta **`premium\`** dentro da pasta do programa: instalou, o motor reconhece sozinho.
 Na versão grátis, o que você criar (estilos pelo **Importar biblioteca**, sons e músicas, fontes) fica seu e não é apagado nas atualizações.
+
+### Os estilos do Kit Premium
+
+Prévias reais, geradas pelo motor (cada estilo também sai deitado, em 16:9):
+
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src=".github/readme/estilo-explicativo-vertical.webp" width="130" alt="Explicativo"><br><sub><b>Explicativo</b><br>(grátis)</sub></td>
+<td align="center"><img src=".github/readme/estilos/cinetico.webp" width="130" alt="Cinético"><br><sub><b>Cinético</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/pixel.webp" width="130" alt="Pixel Pop"><br><sub><b>Pixel Pop</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/noticia.webp" width="130" alt="Notícia"><br><sub><b>Notícia</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/caderno.webp" width="130" alt="Caderno"><br><sub><b>Caderno</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/neon.webp" width="130" alt="Neon"><br><sub><b>Neon</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src=".github/readme/estilos/tipografia3d.webp" width="130" alt="Tipografia 3D"><br><sub><b>Tipografia 3D</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/showreel.webp" width="130" alt="Showreel"><br><sub><b>Showreel</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/app.webp" width="130" alt="Promo de app"><br><sub><b>Promo de app</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/historia.webp" width="130" alt="Historinha"><br><sub><b>Historinha</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/vendas.webp" width="130" alt="Anúncio 3D"><br><sub><b>Anúncio 3D</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/marketing.webp" width="130" alt="Marketing 3D"><br><sub><b>Marketing 3D</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src=".github/readme/estilos/conversa3d.webp" width="130" alt="Conversa 3D"><br><sub><b>Conversa 3D</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/avatar.webp" width="130" alt="História com avatares"><br><sub><b>História com avatares</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/quiz.webp" width="130" alt="Quiz relâmpago"><br><sub><b>Quiz relâmpago</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/prefere.webp" width="130" alt="Qual você prefere?"><br><sub><b>Qual você prefere?</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/jornada.webp" width="130" alt="Jornada por dentro"><br><sub><b>Jornada por dentro</b></sub></td>
+<td align="center"><img src=".github/readme/estilos/explicador.webp" width="130" alt="Explicador"><br><sub><b>Explicador</b></sub></td>
+</tr>
+</table>
+</div>
+
+### Algumas das 25 transições
+
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src=".github/readme/transicoes/chicote.webp" width="100" alt="Chicote"><br><sub>Chicote</sub></td>
+<td align="center"><img src=".github/readme/transicoes/cubo.webp" width="100" alt="Cubo"><br><sub>Cubo</sub></td>
+<td align="center"><img src=".github/readme/transicoes/circulo.webp" width="100" alt="Círculo"><br><sub>Círculo</sub></td>
+<td align="center"><img src=".github/readme/transicoes/cortina.webp" width="100" alt="Cortina"><br><sub>Cortina</sub></td>
+<td align="center"><img src=".github/readme/transicoes/fatias.webp" width="100" alt="Fatias"><br><sub>Fatias</sub></td>
+<td align="center"><img src=".github/readme/transicoes/flash.webp" width="100" alt="Flash"><br><sub>Flash</sub></td>
+</tr>
+<tr>
+<td align="center"><img src=".github/readme/transicoes/diagonal.webp" width="100" alt="Diagonal"><br><sub>Diagonal</sub></td>
+<td align="center"><img src=".github/readme/transicoes/desfoque.webp" width="100" alt="Desfoque"><br><sub>Desfoque</sub></td>
+<td align="center"><img src=".github/readme/transicoes/glitch.webp" width="100" alt="Glitch"><br><sub>Glitch</sub></td>
+<td align="center"><img src=".github/readme/transicoes/tinta.webp" width="100" alt="Tinta"><br><sub>Tinta</sub></td>
+<td align="center"><img src=".github/readme/transicoes/papel.webp" width="100" alt="Papel rasgado"><br><sub>Papel rasgado</sub></td>
+<td align="center"><img src=".github/readme/transicoes/rebobinar.webp" width="100" alt="Rebobinar"><br><sub>Rebobinar</sub></td>
+</tr>
+</table>
+</div>
 
 ### Como instalar o Kit Premium
 
@@ -326,7 +615,7 @@ VolktraEditor\
 ├─ premium\      Kit Premium (só se você tiver)
 └─ projetos\     TUDO o que você cria
    ├─ video-<nome>\   original · edicao.json · palavras.json · video_editado.mp4 · legenda.srt
-   │                  cortes\ · carrossel\ · thumb.jpg · capa.jpg · trabalho\ (temporários)
+   │                  cortes\ · carrossel\ · materiais\ · thumb.jpg · capa.jpg · trabalho\ (temporários)
    └─ voz-<nome>\     narrações aprimoradas
 ```
 
@@ -356,6 +645,9 @@ node motor\animado.mjs   --pasta video-x
 node motor\tutorial.mjs  --pasta video-x
 node motor\cortes.mjs    --pasta video-x
 node motor\carrossel.mjs --pasta video-x
+
+# buscar e baixar fotos/vídeos livres para um projeto
+node motor\midia.mjs --pasta video-x --buscar "city at night" --baixar auto --qtd 2
 
 # listar o que existe: estilos/paletas/transições, efeitos, sons, Kit Premium
 node motor\visuais.mjs
@@ -390,6 +682,7 @@ O `--pasta video-x` procura primeiro em `projetos\`. Os modelos de `edicao.json`
 | Editor-chefe | **Claude Code** com *skills* próprias em `.claude\skills\` |
 | Interface | servidor Node puro em `127.0.0.1` + janela em modo aplicativo do Edge/Chrome |
 | YouTube | YouTube Data API v3 + Analytics API (oficiais), SQLite nativo (`node:sqlite`) |
+| Banco de mídia | APIs oficiais do Pexels, Pixabay, Openverse e Wikimedia Commons |
 
 As versões das bibliotecas são **fixas** de propósito: o motor é testado nelas.
 
@@ -400,7 +693,8 @@ As versões das bibliotecas são **fixas** de propósito: o motor é testado nel
 - **Seus vídeos não saem do seu PC.** Reconhecimento de fala, renderização e áudio são locais.
 - O servidor só escuta em **`127.0.0.1`** e recusa pedidos vindos de outros sites.
 - O Claude Code roda com permissões limitadas (ler/escrever arquivos do projeto e rodar o motor).
-- Na área YouTube, as credenciais e os tokens ficam num **cofre cifrado na sua conta do Windows** (DPAPI), nunca em texto puro.
+- Na área YouTube e no banco de mídia, as credenciais e os tokens ficam num **cofre cifrado na sua conta do Windows** (DPAPI), nunca em texto puro.
+- No banco de mídia, só o texto que você busca vai para o banco de imagens.
 - O programa avisa quando aparece **e-mail, senha ou dado pessoal na tela** de uma gravação, e o tutorial pode borrar.
 
 ---
@@ -412,7 +706,7 @@ As versões das bibliotecas são **fixas** de propósito: o motor é testado nel
 - **Pelo pacote:** extraia a versão nova em qualquer pasta, rode o `Atualizar VolktraEditor.bat` **dessa pasta nova** e
   escolha onde o VolktraEditor já está instalado.
 
-Nunca são tocados: `projetos\`, `sons\`, `modelos-voz\`, as suas fontes e marcas. Se você mudou um arquivo do programa
+Nunca são tocados: `projetos\`, `sons\`, `modelos-voz\`, `premium\`, as suas fontes e marcas. Se você mudou um arquivo do programa
 (ex.: criou um estilo), a sua versão é guardada em `projetos\atualizacao-<versão>\` e o botão
 **"Trazer minhas mudanças de volta"** pede ao Claude para juntar as duas.
 
@@ -431,15 +725,16 @@ Rode o `Instalar VolktraEditor.bat` de novo (ele conserta o que faltar). O regis
 <summary><b>A legenda saiu com palavras erradas</b></summary>
 
 O Whisper erra nomes próprios e termos técnicos. O Claude corrige o que dá e **avisa os trechos com dúvida** na mensagem
-final. Você pode corrigir em `correcoes` no `edicao.json` (`node motor\conferir.mjs --palavras --pasta video-x` mostra o
-número de cada palavra) ou pelo **Editor** de linha do tempo.
+final. Você pode corrigir clicando na palavra no **🎬 Editor** de linha do tempo, ou em `correcoes` no `edicao.json`
+(`node motor\conferir.mjs --palavras --pasta video-x` mostra o número de cada palavra).
 </details>
 
 <details>
 <summary><b>A gravação está lenta</b></summary>
 
 Confira em `npm.cmd run verificar` qual codificador foi encontrado. Sem placa de vídeo compatível o programa usa o x264
-(funciona, só demora mais). A gravação é em pedaços de 5 s e **retoma de onde parou** se for interrompida.
+(funciona, só demora mais). A gravação é em pedaços de 5 s e **retoma de onde parou** se for interrompida. No vídeo animado,
+refazer depois de um ajuste só desenha de novo os pedaços que mudaram.
 </details>
 
 <details>
@@ -452,6 +747,14 @@ Em **Meus vídeos**, use **🧹 Limpar arquivos temporários**: ele apaga só o 
 <summary><b>O vídeo ficou borrado</b></summary>
 
 O vídeo original provavelmente é de baixa resolução: esticado para 1080×1920 ele perde nitidez. Grave em 1080p ou mais.
+</details>
+
+<details>
+<summary><b>Um estilo, transição ou música não apareceu</b></summary>
+
+Na versão grátis só vêm o estilo Explicativo, a transição corte e a paleta volktra; músicas e efeitos são os que você importar.
+O que faltar o motor pula com um aviso. Com o Kit Premium, confira se a pasta está em `VolktraEditor\premium` (veja
+[Como instalar o Kit Premium](#como-instalar-o-kit-premium)).
 </details>
 
 <details>
