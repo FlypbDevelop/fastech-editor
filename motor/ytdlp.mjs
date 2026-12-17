@@ -72,17 +72,20 @@ export function traduzirErroYtDlp(txt) {
   return ultima ? ultima.replace(/^.*?ERROR:\s*/, '').slice(0, 220) : 'O download falhou.';
 }
 
-function rodar(args, { aoLinha, sinal } = {}) {
+function rodar(args, { aoLinha, aoErro, sinal } = {}) {
   return new Promise((ok, falha) => {
     const p = spawn(EXE, args, { windowsHide: true });
-    let saida = '', erro = '', resto = '';
+    let saida = '', erro = '', resto = '', restoErro = '';
     sinal?.addEventListener?.('abort', () => { try { if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true }); else p.kill(); } catch {} });
     p.stdout.on('data', (b) => {
       const txt = b.toString('utf8'); saida += txt;
       resto += txt; const linhas = resto.split(/\r?\n|\r/); resto = linhas.pop();
       for (const l of linhas) aoLinha?.(l);
     });
-    p.stderr.on('data', (b) => { erro += b.toString('utf8'); if (erro.length > 50_000) erro = erro.slice(-50_000); });
+    p.stderr.on('data', (b) => {
+      const txt = b.toString('utf8'); erro += txt; if (erro.length > 50_000) erro = erro.slice(-50_000);
+      if (aoErro) { restoErro += txt; const linhas = restoErro.split(/\r?\n|\r/); restoErro = linhas.pop(); for (const l of linhas) aoErro(l); }
+    });
     p.on('error', (e) => falha(e));
     p.on('close', (cod) => (cod === 0 ? ok(saida) : falha(new Error(sinal?.aborted ? 'Download cancelado.' : traduzirErroYtDlp(erro || saida)))));
   });
@@ -119,12 +122,28 @@ export async function baixar({ pasta, link, de = null, ate = null, aoProgresso =
     '--progress-template', 'download:VOLKTRA %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
     '-o', modelo,
   ];
-  if (de !== null || ate !== null) args.push('--download-sections', `*${hms(de || 0)}-${ate !== null ? hms(ate) : 'inf'}`, '--force-keyframes-at-cuts');
+  // trecho: o ffmpeg baixa só o pedaço COPIANDO o vídeo (sem --force-keyframes-at-cuts, que recodificava o trecho inteiro e
+  // deixava o download várias vezes mais lento). O começo cai no quadro-chave anterior (uns segundos antes): o cortes.mjs corta exato depois.
+  const trecho = de !== null || ate !== null;
+  if (trecho) args.push('--download-sections', `*${hms(de || 0)}-${ate !== null ? hms(ate) : 'inf'}`);
   args.push(String(link));
   let fase = 'video', ultimoPct = 0;
   aoProgresso({ pct: 0, fase: 'iniciando' });
+  // nesse modo o yt-dlp não dá porcentagem: o andamento sai do "time=" do ffmpeg ÷ tamanho do trecho
+  let totalTrecho = ate !== null ? ate - (de || 0) : null;
+  if (trecho && totalTrecho === null) { try { const d = (await info(link)).duracao; if (d) totalTrecho = Math.max(1, d - (de || 0)); } catch {} }
+  const inicio = Date.now();
+  const aoErro = !trecho ? undefined : (l) => {
+    const m = /time=\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(l); if (!m) return;
+    const feito = +m[1] * 3600 + +m[2] * 60 + +m[3];
+    const vel = /speed=\s*([\d.]+)x/.exec(l)?.[1];
+    if (!totalTrecho) return aoProgresso({ pct: 0, fase: 'trecho', velocidade: `${hms(feito)} baixados`, eta: '' });
+    const pct = Math.min(97, (feito / totalTrecho) * 97), seg = (Date.now() - inicio) / 1000;
+    const falta = feito > 5 ? Math.max(0, (totalTrecho - feito) * seg / feito) : null;
+    aoProgresso({ pct, fase: 'trecho', velocidade: vel ? `${vel}x` : '', eta: falta !== null ? hms(falta) : '' });
+  };
   await rodar(args, {
-    sinal,
+    sinal, aoErro,
     aoLinha: (l) => {
       const m = /^VOLKTRA\s+([\d.]+)%\|([^|]*)\|(.*)$/.exec(l.trim());
       if (m) {
