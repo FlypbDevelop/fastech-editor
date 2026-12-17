@@ -10,9 +10,12 @@ echo   Pode rodar de novo quando quiser: só instala o que faltar.
 echo.
 
 rem ---------------------------------------------------------------- Node.js
-where node >nul 2>nul
+rem confere RODANDO o node (o "where" acha restos de instalações antigas que não funcionam)
+call :achar_node
 if errorlevel 1 goto sem_node
-for /f "tokens=1 delims=." %%v in ('node -p "process.versions.node"') do set NODE_MAIOR=%%v
+:node_ok
+set "NODE_MAIOR=0"
+for /f "tokens=1 delims=." %%v in ('node -p "process.versions.node" 2^>nul') do set "NODE_MAIOR=%%v"
 if %NODE_MAIOR% LSS 20 (
   echo  O Node.js deste computador é antigo. Instale a versão LTS em https://nodejs.org e rode este instalador de novo.
   goto erro
@@ -61,15 +64,40 @@ echo.
 pause
 exit /b 0
 
+:achar_node
+node -v >nul 2>nul
+if not errorlevel 1 exit /b 0
+rem não rodou: procura nas pastas onde o instalador do Node coloca ele (vale também logo depois de instalar, sem reabrir)
+for %%d in ("%ProgramFiles%\nodejs" "%LOCALAPPDATA%\Programs\nodejs") do (
+  if exist "%%~d\node.exe" (
+    set "PATH=%%~d;%PATH%"
+    exit /b 0
+  )
+)
+exit /b 1
+
 :sem_node
 echo  Falta o Node.js (o programa que roda o VolktraEditor).
+where node >nul 2>nul
+if not errorlevel 1 (
+  echo  Achei um "node" que não funciona neste computador ^(resto de uma instalação antiga^):
+  where node
+  echo  Instalar o Node.js de novo resolve.
+)
 where winget >nul 2>nul
 if errorlevel 1 goto sem_winget
 choice /c SN /m " Instalar o Node.js LTS agora pelo winget"
 if errorlevel 2 goto sem_winget
 winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements
 echo.
-echo  Node.js instalado. FECHE esta janela e rode o "Instalar VolktraEditor.bat" de novo.
+call :achar_node
+if not errorlevel 1 (
+  echo  Node.js instalado. Continuando a instalação...
+  echo.
+  goto node_ok
+)
+echo  Terminou a instalação do Node.js. FECHE esta janela e rode o "Instalar VolktraEditor.bat" de novo.
+echo  Se aparecer este mesmo aviso, reinicie o computador e rode de novo.
 pause
 exit /b 0
 

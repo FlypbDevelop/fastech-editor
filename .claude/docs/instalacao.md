@@ -11,6 +11,10 @@
 - `package.json` tem `allowScripts` (npm 11+ bloqueia scripts de instalação): ffmpeg-static, onnxruntime-node, sharp,
   protobufjs precisam rodar. Se atualizar uma versão, atualizar ali também.
 - `Abrir VolktraEditor.bat` avisa para rodar o instalador se faltar `node_modules`.
+- Os `.bat` conferem o Node **rodando `node -v`**, nunca com `where node` (o `where` acha restos de instalações antigas que não
+  rodam; aí a versão vinha vazia, o `if LSS 20` dava erro de sintaxe e a janela fechava sozinha). Se não rodar, procuram em
+  `%ProgramFiles%\nodejs` e `%LOCALAPPDATA%\Programs\nodejs` e põem no PATH (também logo depois do winget, sem reabrir).
+  Nenhum caminho de saída de um `.bat` pode fechar a janela sem `pause`.
 - O instalador (passo 7) gera o ícone (`interface\icone.ico`) e cria o atalho **VolktraEditor** na Área de Trabalho (abre o
   `.bat` minimizado → o programa abre em janela própria; ver "Interface gráfica").
 - Textos da interface não falam em "navegador"/"aba"/"janela do servidor": o usuário vê uma janela de programa. Para "reiniciar",
