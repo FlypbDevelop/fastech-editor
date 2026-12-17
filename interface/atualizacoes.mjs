@@ -1,9 +1,9 @@
 // VolktraEditor — tela "Atualizações" (rotas /api/atualizacao/*). O trabalho pesado fica no motor\atualizar.mjs.
 //
-// Fluxo: conferir na internet (1x por dia sozinho, ou no botão) ou escolher o .zip → "preparar" (extrai e confere, nada muda)
+// Fluxo: conferir no GitHub (1x por dia sozinho, ou no botão; ver motor\atualizar.mjs) ou escolher o .zip → "preparar" (extrai e confere, nada muda)
 // → "Atualizar agora": o servidor abre uma janela mostrando o andamento (node motor\atualizar.mjs --aplicar --esperar <pid>
 // --reabrir) e FECHA; ela aplica, roda o npm ci se as bibliotecas mudaram e abre o programa de novo.
-// Arquivos que este computador tinha mudado (estilos criados pelo usuário) → projetos\atualizacao-<versão>\ e o botão
+// Arquivos que este computador tinha mudado (estilos criados pelo usuário) → projetos\atualizacao-<id>\ e o botão
 // "Trazer minhas mudanças de volta" chama o Claude (mesmo motor do "Editar agora", prefixo atualizacao-).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import { criarEditor } from './edicao-claude.mjs';
 
 const UM_DIA = 24 * 3600_000;
 
-export function promptMescla(RAIZ, versao) {
+export function promptMescla(RAIZ, versao) { // versao = id da pasta (versão ou versão-commit)
   const pasta = `projetos\\atualizacao-${versao}`;
   let p = {}; try { p = JSON.parse(fs.readFileSync(path.join(RAIZ, 'projetos', `atualizacao-${versao}`, 'pedido.json'), 'utf8')); } catch {}
   const lista = (p.conflitos || []).map((r) => {
@@ -66,9 +66,9 @@ export function criarAtualizacoes({ RAIZ, lerCorpo, json, sessaoOk, trabalhoRoda
   function estado() {
     const instalada = AT.versaoDe(RAIZ);
     let online = AT.ultimaVerificacao();
-    if (online) online = { ...online, disponivel: AT.compararVersoes(online.versao, instalada) > 0 };
+    if (online) online = { ...online, disponivel: AT.aindaDisponivel(online, RAIZ) };
     const ultima = AT.ultima();
-    const versaoMescla = ultima?.pastaMescla && ultima.para === instalada ? ultima.para : null;
+    const versaoMescla = ultima?.pastaMescla && ultima.para === instalada ? (ultima.idMescla || ultima.para) : null;
     const ed = versaoMescla ? mescla.estado(versaoMescla) : null;
     const relatorio = versaoMescla ? (() => { try { return fs.readFileSync(path.join(RAIZ, ultima.pastaMescla, 'mesclado.md'), 'utf8'); } catch { return null; } })() : null;
     return { instalada, online, preparada: AT.preparada(), baixando, ultima, mescla: versaoMescla ? { versao: versaoMescla, estado: ed, relatorio } : null };
@@ -89,7 +89,7 @@ export function criarAtualizacoes({ RAIZ, lerCorpo, json, sessaoOk, trabalhoRoda
       // baixa da internet e prepara (andamento pelo GET)
       if (rota === '/api/atualizacao/baixar' && req.method === 'POST') {
         const v = AT.ultimaVerificacao();
-        if (!v || AT.compararVersoes(v.versao, AT.versaoDe(RAIZ)) <= 0) { json(res, 400, { erro: 'Não há versão nova para baixar. Confira de novo.' }); return true; }
+        if (!AT.aindaDisponivel(v, RAIZ)) { json(res, 400, { erro: 'Não há versão nova para baixar. Confira de novo.' }); return true; }
         if (baixando && !baixando.erro && !baixando.fim) { json(res, 200, estado()); return true; }
         baixando = { baixado: 0, total: v.tamanho || 0 };
         AT.baixarEPreparar(v, (p) => Object.assign(baixando, p))
@@ -134,11 +134,11 @@ export function criarAtualizacoes({ RAIZ, lerCorpo, json, sessaoOk, trabalhoRoda
         const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
         const u = AT.ultima();
         if (!u?.pastaMescla) { json(res, 400, { erro: 'Não há mudanças para trazer de volta.' }); return true; }
-        try { mescla.iniciar(u.para, '', String(d.modelo || '')); } catch (e) { json(res, 400, { erro: e.message }); return true; }
+        try { mescla.iniciar(u.idMescla || u.para, '', String(d.modelo || '')); } catch (e) { json(res, 400, { erro: e.message }); return true; }
         json(res, 200, estado()); return true;
       }
       if (rota === '/api/atualizacao/mesclar/cancelar' && req.method === 'POST') {
-        const u = AT.ultima(); if (u?.para) mescla.cancelar(u.para);
+        const u = AT.ultima(); if (u?.para) mescla.cancelar(u.idMescla || u.para);
         json(res, 200, estado()); return true;
       }
       json(res, 404, { erro: 'Rota não encontrada.' }); return true;

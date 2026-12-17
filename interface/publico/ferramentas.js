@@ -2187,11 +2187,11 @@ const AT = (() => {
     const on = d.online, prep = d.preparada, bx = d.baixando;
     const nova = prep || (on?.disponivel ? on : null);
     marcarMenu(!!nova);
-    $('#at-status').textContent = nova ? ` · versão ${prep?.para || on.versao} disponível`
+    $('#at-status').textContent = nova ? ` · versão ${prep?.rotulo || prep?.para || on.rotulo || on.versao} disponível`
       : on ? ` · é a mais nova (conferido em ${dia(on.conferidoEm)})` : '';
     mostra('#at-nova', !!nova);
     if (nova) {
-      $('#at-nova-v').textContent = prep?.para || on.versao;
+      $('#at-nova-v').textContent = prep?.rotulo || prep?.para || on.rotulo || on.versao;
       const nov = prep?.novidades?.length ? prep.novidades : on?.novidades || [];
       $('#at-novidades').innerHTML = nov.length ? nov.map((n) => `<li>${esc(n)}</li>`).join('') : '<li>Correções e melhorias.</li>';
       const baixandoAgora = bx && !bx.erro;
@@ -2211,7 +2211,7 @@ const AT = (() => {
     const u = d.ultima;
     mostra('#at-ultima', !!u);
     if (u) {
-      $('#at-ultima-txt').innerHTML = `<p>${esc(u.de)} → <b>${esc(u.para)}</b> em ${dia(u.em)}.</p>`
+      $('#at-ultima-txt').innerHTML = `<p>${esc(u.de)} → <b>${esc(u.rotulo || u.para)}</b> em ${dia(u.em)}.</p>`
         + (u.dependencias === false ? '<div class="aviso">⚠ As bibliotecas não foram instaladas. Feche o programa e rode o "Instalar VolktraEditor.bat".</div>' : '');
       const m = d.mescla;
       mostra('#at-mescla', !!m);

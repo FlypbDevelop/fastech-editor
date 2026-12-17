@@ -12,12 +12,16 @@ COMO COMECAR
 
 ATUALIZAR (versao nova)
   Seus videos, projetos, sons, fontes e marcas NAO sao mexidos.
-  - Pelo programa: menu "Atualizacoes" > "Procurar atualizacao" (ou "Tenho o
-    arquivo .zip") > "Atualizar agora". Ele fecha, atualiza e abre sozinho.
-  - Se voce tem a versao 1.0.0 (sem o menu Atualizacoes): extraia o pacote
-    novo em qualquer pasta, de dois cliques em "Atualizar VolktraEditor.bat"
-    DESSA pasta nova e escolha a pasta onde o VolktraEditor ja esta instalado.
-    Depois pode apagar a pasta nova. NAO instale do zero por cima.
+  A versao nova vem sempre do GitHub (github.com/o-dev-oculto/volktra-editor).
+  - Dois cliques em "Atualizar VolktraEditor.bat" (na pasta do programa):
+    confere no GitHub, mostra o que mudou e atualiza. Se a pasta foi baixada
+    com "git clone", ele usa o git; se foi baixada como .zip, baixa o .zip
+    novo do GitHub. Arquivos do programa que voce mudou (estilos criados por
+    voce) ficam guardados em projetos\atualizacao-...\ para o Claude trazer
+    de volta (menu Atualizacoes).
+  - Pelo programa: menu "Atualizacoes" > "Procurar atualizacao" > "Atualizar
+    agora". Ele fecha, atualiza e abre sozinho.
+  - NAO instale do zero por cima.
 
 ONDE FICAM OS SEUS VIDEOS
   Tudo o que voce cria fica na pasta "projetos":

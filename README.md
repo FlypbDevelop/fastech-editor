@@ -344,8 +344,12 @@ Nada é publicado sem a sua confirmação.
 </details>
 
 <details>
-<summary><b>Atualizações</b> — procura versão nova ou atualiza a partir de um .zip, sem mexer nos seus projetos</summary>
+<summary><b>Atualizações</b> — busca a versão nova direto do GitHub, sem mexer nos seus projetos</summary>
 <br>
+
+Dois cliques em **`Atualizar VolktraEditor.bat`** (ou menu **Atualizações**): ele confere o `main` deste repositório, mostra o que mudou
+(os títulos dos commits) e atualiza. Pasta clonada com `git clone` → usa o git; pasta baixada como .zip → baixa o .zip novo do GitHub.
+Arquivos do programa que você mudou (estilos criados por você) ficam guardados em `projetos\atualizacao-…\` para o Claude trazer de volta.
 
 <img src=".github/readme/telas/atualizacao.jpg" alt="Tela Atualizações">
 </details>
