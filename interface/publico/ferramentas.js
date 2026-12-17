@@ -145,7 +145,7 @@ const CT = (() => {
       acompanhar();
     } catch (e) { erro.textContent = e.message; b.disabled = false; }
   }
-  const FASES = { iniciando: 'Começando…', video: 'Baixando o vídeo', audio: 'Baixando o áudio', juntando: 'Juntando vídeo e áudio', trecho: 'Cortando o trecho', pronto: 'Pronto' };
+  const FASES = { iniciando: 'Começando…', video: 'Baixando o vídeo', audio: 'Baixando o áudio', juntando: 'Juntando vídeo e áudio', trecho: 'Baixando o trecho', pronto: 'Pronto' };
   async function acompanhar() {
     clearTimeout(link.timer);
     let d; try { d = await (await fetch(`/api/projetos/${link.projeto}/baixar`)).json(); } catch { link.timer = setTimeout(acompanhar, 1500); return; }
@@ -516,10 +516,15 @@ const TH = (() => {
   const video = $('#th-video');
   const v = (s) => $(s).value;
   const MODELOS = { impacto: 'Impacto', faixa: 'Faixas', centro: 'Centro', dividido: 'Dividido', limpo: 'Limpo' };
-  const st = { fmt: '16x9', projeto: '', foto: null, fx: 0.5, fy: 0.5, modelo: 'impacto', pos: {}, pronto: false };
+  // camadas = imagens por cima ({ img, x, y, tam, giro, contorno, sombra, brilho, espelhar }); camSel = a escolhida (-1 = nenhuma)
+  // textos = textos extras ({ texto, x, y, props }); alvoTexto = texto que os controles do bloco 4 editam (-1 = o principal)
+  const st = { fmt: '16x9', projeto: '', foto: null, fx: 0.5, fy: 0.5, modelo: 'impacto', pos: {}, pronto: false,
+    camadas: [], camSel: -1, textos: [], alvoTexto: -1, propsPrincipal: null, fundo: { tipo: 'degrade', semente: 1 },
+    borroes: [], borSel: -1 }; // borroes = áreas borradas ({ x, y, w, h, tipo, forma, forca }; w/h em fração do lado menor da imagem)
   const W = () => (st.fmt === '16x9' ? 1280 : 1080), H = () => (st.fmt === '16x9' ? 720 : 1920);
   const extras = () => valoresMulti($('#th-extras'));
   let caixas = {}, arrasto = null;
+  let origem = 'projeto', urlVideoAnexado = null; // de onde vem a imagem: projeto | video | imagem | fundo
 
   // mini (como aparece na lista do YouTube)
   const mini = document.createElement('div');
@@ -585,16 +590,75 @@ const TH = (() => {
     proc = { foto: f, chave, c };
     return c;
   }
+  // ---------- fundos prontos (gerados por código) ----------
+  // o programa tem o Degradê; os outros (Volktra, Circuito, Grade 3D, Aurora...) vêm do Kit Premium: premium\publico\thumb-fundos.js
+  const FUNDOS = { degrade: { nome: 'Degradê', desenhar({ x, w, h, c1, c2, R, luz, vinheta }) {
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    luz(w * 0.2, h * 0.15, R * 0.45, '#ffffff', 0.18); vinheta(0.45);
+  } } };
+  let escolheuFundo = false; // o usuário já clicou num fundo (o kit carregando depois não troca a escolha)
+  const sorteio = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  function girarCor(hex, graus) { // gira o matiz (HSL) para tirar uma 2ª cor que combina
+    const n = parseInt(hex.slice(1), 16); let r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    h = (((h + graus) % 360) + 360) % 360;
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+    [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + [r, g, b].map((q) => Math.round((q + m) * 255).toString(16).padStart(2, '0')).join('');
+  }
+  function gerarFundo(tipo, c1, c2, w, h, semente) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'), r = sorteio(semente * 7919 + 13), s = Math.min(w, h) / 720, R = Math.hypot(w, h);
+    const base = (cor = c2) => { x.fillStyle = cor; x.fillRect(0, 0, w, h); };
+    const luz = (cx, cy, raio, cor, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, raio); g.addColorStop(0, hexA(cor, a)); g.addColorStop(1, hexA(cor, 0)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+    const vinheta = (a) => { const g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, R * 0.6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+    const fundo = FUNDOS[tipo] || FUNDOS.degrade;
+    try { x.save(); fundo.desenhar({ x, w, h, c1, c2, r, semente, s, R, vert: h > w, base, luz, vinheta, hexA, misturar, girarCor }); }
+    catch (e) { console.error('fundo', tipo, e); x.restore(); x.save(); FUNDOS.degrade.desenhar({ x, w, h, c1, c2, R, luz, vinheta }); }
+    x.restore();
+    return c;
+  }
+  // fundos do Kit Premium: só existem com o kit instalado (sem ele a rota responde 404 e fica só o Degradê)
+  const scriptFundos = document.createElement('script');
+  scriptFundos.src = '/thumb-fundos.js';
+  scriptFundos.onload = () => {
+    const kit = window.FUNDOS_KIT; if (!kit || typeof kit !== 'object') return;
+    const todos = Object.fromEntries([...Object.entries(kit).filter(([, f]) => typeof f?.desenhar === 'function'), ['degrade', FUNDOS.degrade]]);
+    for (const k of Object.keys(FUNDOS)) delete FUNDOS[k]; Object.assign(FUNDOS, todos); // os do kit primeiro, o Degradê no fim
+    if (!escolheuFundo && st.fundo.tipo === 'degrade' && FUNDOS.volktra) st.fundo.tipo = 'volktra';
+    $('#th-fundos').innerHTML = ''; fundoCache = null;
+    if (origem === 'fundo') { desenharFundosProntos(); desenhar(); }
+  };
+  scriptFundos.onerror = () => scriptFundos.remove();
+  document.head.append(scriptFundos);
+  let fundoCache = null;
+  function fundoAtual() {
+    const c1 = v('#th-fundo-c1'), c2 = v('#th-fundo-c2'), chave = [st.fundo.tipo, c1, c2, st.fundo.semente, W(), H()].join('|');
+    if (!fundoCache || fundoCache.chave !== chave) fundoCache = { chave, c: gerarFundo(st.fundo.tipo, c1, c2, W(), H(), st.fundo.semente) };
+    return fundoCache.c;
+  }
+  function desenharFundosProntos() { // botões com a prévia de cada fundo, nas cores escolhidas
+    const c1 = v('#th-fundo-c1'), c2 = v('#th-fundo-c2'), caixa = $('#th-fundos');
+    if (!caixa.children.length) caixa.innerHTML = Object.entries(FUNDOS).map(([id, f]) => `<button type="button" class="th-fundo" data-v="${esc(id)}"><canvas width="160" height="90"></canvas><span>${esc(f.nome || id)}</span></button>`).join('');
+    $$('.th-fundo', caixa).forEach((b) => {
+      b.classList.toggle('sel', b.dataset.v === st.fundo.tipo);
+      const cv2 = $('canvas', b); cv2.getContext('2d').drawImage(gerarFundo(b.dataset.v, c1, c2, 320, 180, st.fundo.semente), 0, 0, 160, 90);
+    });
+  }
+
   const tmp = document.createElement('canvas'), tmpCtx = tmp.getContext('2d');
-  const focoAtivo = () => +v('#th-foco') > 0 || (!st.camada && valoresMulti($('#th-fx')).some((f) => f === 'raios' || f === 'brilhoTras'));
+  const focoAtivo = () => +v('#th-foco') > 0 || (!st.camadas.length && valoresMulti($('#th-fx')).some((f) => f === 'raios' || f === 'brilhoTras'));
   function desenharFoto() {
     const [ax, ay, aw, ah] = areaFoto();
+    if (origem === 'fundo') st.foto = fundoAtual();
     if (!st.foto) {
       const g = ctx.createLinearGradient(0, 0, W(), H());
       g.addColorStop(0, '#1b2a1d'); g.addColorStop(1, '#050605');
       ctx.fillStyle = g; ctx.fillRect(ax, ay, aw, ah);
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.font = `600 ${Math.round(H() * 0.035)}px Segoe UI`; ctx.textAlign = 'center';
-      ctx.fillText('escolha um vídeo ou arraste uma foto', ax + aw / 2, ay + ah * 0.3);
+      ctx.fillText('escolha um vídeo, uma foto ou um fundo pronto', ax + aw / 2, ay + ah * 0.3);
       caixas.foto = null; return;
     }
     const img = fotoProcessada();
@@ -622,7 +686,7 @@ const TH = (() => {
   // raios de luz / brilho atrás (saem de trás da imagem por cima ou da mira ⊕), luz colorida de lado, vinheta
   function desenharLuzes() {
     const fx = valoresMulti($('#th-fx')), cor = v('#th-cor-fx'), w = W(), h = H();
-    const c = st.camada ? pos('camada') : pos('foco'), cx = c.x * w, cy = c.y * h;
+    const c = st.camadas.length ? st.camadas[0] : pos('foco'), cx = c.x * w, cy = c.y * h;
     ctx.save(); ctx.globalCompositeOperation = 'screen';
     if (fx.includes('raios')) {
       const R = Math.hypot(w, h), N = 18;
@@ -691,51 +755,65 @@ const TH = (() => {
   }
   const partes = (t) => { const out = []; String(t).toUpperCase().split(/(\*[^*]+\*)/).forEach((p) => { if (!p) return; const d = /^\*.*\*$/.test(p); out.push({ t: d ? p.slice(1, -1) : p, d }); }); return out; };
   /* imagem por cima (PNG do usuário): contorno branco tipo adesivo + sombra */
-  let contornoCache = null; // { img, raio, canvas }
+  const silhuetas = new WeakMap(); // img → { raio, canvas } (o contorno branco é feito uma vez por imagem)
   function silhueta(img, raio) {
-    if (contornoCache && contornoCache.img === img && contornoCache.raio === raio) return contornoCache.canvas;
+    const c0 = silhuetas.get(img);
+    if (c0 && c0.raio === raio) return c0.canvas;
     const c = document.createElement('canvas'); c.width = img.width + raio * 2; c.height = img.height + raio * 2;
     const x = c.getContext('2d');
     x.filter = 'brightness(0) invert(1)';
     for (let a = 0; a < 24; a++) { const ang = (a / 24) * Math.PI * 2; x.drawImage(img, raio + Math.cos(ang) * raio, raio + Math.sin(ang) * raio); }
-    contornoCache = { img, raio, canvas: c };
+    silhuetas.set(img, { raio, canvas: c });
     return c;
   }
-  function desenharCamada() {
-    caixas.camada = null;
-    if (!st.camada) return;
-    const img = st.camada, p = pos('camada');
-    const alt = H() * (st.fmt === '16x9' ? 0.95 : 0.55) * v('#th-camada-tam') / 100;
-    const larg = alt * img.width / img.height;
-    ctx.save(); ctx.translate(p.x * W(), p.y * H()); ctx.rotate((+v('#th-camada-giro') * Math.PI) / 180);
-    const raio = Math.max(4, Math.round(img.width * 0.022)), k = larg / img.width;
-    if ($('#th-camada-brilho').checked) { // brilho colorido em volta (separa o rosto/produto do fundo)
-      ctx.save(); ctx.shadowColor = v('#th-cor-fx'); ctx.shadowBlur = alt * 0.09;
-      const s = silhueta(img, raio);
-      for (let i = 0; i < 2; i++) ctx.drawImage(s, -larg / 2 - raio * k, -alt / 2 - raio * k, s.width * k, s.height * k);
+  function desenharCamadas() {
+    Object.keys(caixas).forEach((k) => { if (/^C\d+$/.test(k)) delete caixas[k]; });
+    st.camadas.forEach((cam, i) => {
+      const img = cam.img;
+      const alt = H() * (st.fmt === '16x9' ? 0.95 : 0.55) * cam.tam / 100;
+      const larg = alt * img.width / img.height;
+      ctx.save(); ctx.translate(cam.x * W(), cam.y * H()); ctx.rotate((cam.giro * Math.PI) / 180);
+      if (cam.espelhar) ctx.scale(-1, 1);
+      const raio = Math.max(4, Math.round(img.width * 0.022)), k = larg / img.width;
+      if (cam.brilho) { // brilho colorido em volta (separa o rosto/produto do fundo)
+        ctx.save(); ctx.shadowColor = v('#th-cor-fx'); ctx.shadowBlur = alt * 0.09;
+        const s = silhueta(img, raio);
+        for (let j = 0; j < 2; j++) ctx.drawImage(s, -larg / 2 - raio * k, -alt / 2 - raio * k, s.width * k, s.height * k);
+        ctx.restore();
+      }
+      if (cam.sombra) { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; }
+      if (cam.contorno) {
+        const s = silhueta(img, raio);
+        ctx.drawImage(s, -larg / 2 - raio * k, -alt / 2 - raio * k, s.width * k, s.height * k);
+        ctx.shadowColor = 'transparent';
+      }
+      ctx.drawImage(img, -larg / 2, -alt / 2, larg, alt);
       ctx.restore();
-    }
-    if ($('#th-camada-sombra').checked) { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; }
-    if ($('#th-camada-contorno').checked) {
-      const s = silhueta(img, raio);
-      ctx.drawImage(s, -larg / 2 - raio * k, -alt / 2 - raio * k, s.width * k, s.height * k);
-      ctx.shadowColor = 'transparent';
-    }
-    ctx.drawImage(img, -larg / 2, -alt / 2, larg, alt);
-    ctx.restore();
-    caixas.camada = [p.x * W() - larg / 2, p.y * H() - alt / 2, larg, alt];
+      // caixa de clique = o retângulo que contém a imagem girada
+      const a = (cam.giro * Math.PI) / 180, bw = Math.abs(larg * Math.cos(a)) + Math.abs(alt * Math.sin(a)), bh = Math.abs(larg * Math.sin(a)) + Math.abs(alt * Math.cos(a));
+      caixas['C' + i] = [cam.x * W() - bw / 2, cam.y * H() - bh / 2, bw, bh];
+    });
   }
-  function desenharTexto() {
-    const linhas = [v('#th-linha1'), v('#th-linha2')].map((x) => x.trim()).filter(Boolean);
-    if (!linhas.length) { caixas.texto = null; return; }
-    const h16 = st.fmt === '16x9', m = st.modelo, al = alinhar();
-    const fam = $('#th-fonte').value ? `"${$('#th-fonte').value}"` : '"Arial Black"';
-    const base = (h16 ? 128 : 150) * v('#th-tamanho') / 100;
-    const maxW = h16 ? (m === 'dividido' ? W() * 0.36 : al === 'left' ? W() * 0.6 : W() * 0.9) : W() * 0.86;
+  // propriedades de um texto (fonte, estilo, tamanho, giro, cores): o texto escolhido lê os controles ao vivo; os outros, o que ficou guardado
+  const lerTexto = () => ({ fonte: v('#th-fonte'), est: valorUnico($('#th-estilo-texto')) || 'classico', tam: +v('#th-tamanho'), giro: +v('#th-giro'), cor: v('#th-cor-texto'), dest: v('#th-cor-destaque'), contorno: v('#th-cor-contorno') });
+  const propsDoTexto = (i) => (i === st.alvoTexto ? lerTexto() : i < 0 ? st.propsPrincipal : st.textos[i].props) || lerTexto();
+  function desenharTextos() {
+    desenharTexto(-1);
+    Object.keys(caixas).forEach((k) => { if (/^L\d+$/.test(k)) delete caixas[k]; });
+    st.textos.forEach((_, i) => desenharTexto(i));
+  }
+  function desenharTexto(idx) {
+    const livre = idx >= 0, item = livre ? st.textos[idx] : null, chave = livre ? 'L' + idx : 'texto', pr = propsDoTexto(idx);
+    const linhas = (livre ? item.texto.split('\n') : [v('#th-linha1'), v('#th-linha2')]).map((x) => x.trim()).filter(Boolean).slice(0, livre ? 4 : 2);
+    if (!linhas.length) { caixas[chave] = null; return; }
+    const h16 = st.fmt === '16x9', m = livre ? 'livre' : st.modelo, al = livre ? 'center' : alinhar();
+    const fam = pr.fonte ? `"${pr.fonte}"` : '"Arial Black"';
+    const base = (h16 ? 128 : 150) * pr.tam / 100;
+    const maxW = livre ? W() * 0.94 : h16 ? (m === 'dividido' ? W() * 0.36 : al === 'left' ? W() * 0.6 : W() * 0.9) : W() * 0.86;
     const painel = v('#th-cor-painel');
-    let cor = v('#th-cor-texto'), dest = v('#th-cor-destaque'), contorno = v('#th-cor-contorno'), traco = true;
+    let cor = pr.cor, dest = pr.dest, contorno = pr.contorno, traco = true;
     if (m === 'dividido') { cor = lum(painel) > 0.45 ? '#111111' : '#FFFFFF'; traco = false; if (parecidas(dest, painel)) dest = lum(painel) > 0.45 ? '#E3121B' : '#FFE500'; }
-    const est = m === 'faixa' ? 'faixa' : valorUnico($('#th-estilo-texto')) || 'classico';
+    const est = m === 'faixa' ? 'faixa' : pr.est || 'classico';
     const brilho = extras().includes('brilho');
     const semSombra = () => { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; };
     const sombra = (tam) => { ctx.shadowColor = brilho ? painel : 'rgba(0,0,0,.6)'; ctx.shadowBlur = brilho ? tam * 0.5 : tam * 0.12; ctx.shadowOffsetY = brilho ? 0 : tam * 0.06; };
@@ -780,13 +858,13 @@ const TH = (() => {
       const ps = partes(l);
       ctx.font = `${base}px ${fam}`;
       const larg = ps.reduce((s, p) => s + ctx.measureText(p.t).width, 0);
-      const tam = Math.min(base * (i === 1 && linhas.length > 1 ? 1.08 : 1), base * maxW / Math.max(1, larg));
+      const tam = Math.min(base * (!livre && i === 1 && linhas.length > 1 ? 1.08 : 1), base * maxW / Math.max(1, larg));
       return { ps, tam };
     });
     const alturas = medidas.map((x) => x.tam * (m === 'faixa' ? 1.16 : est === 'etiqueta' ? 1.2 : 0.98));
     const total = alturas.reduce((s, x) => s + x, 0);
-    const p = pos('texto'), x0 = p.x * W(), y0 = p.y * H();
-    ctx.save(); ctx.translate(x0, y0); ctx.rotate((+v('#th-giro') * Math.PI) / 180);
+    const p = livre ? item : pos('texto'), x0 = p.x * W(), y0 = p.y * H();
+    ctx.save(); ctx.translate(x0, y0); ctx.rotate((pr.giro * Math.PI) / 180);
     let y = -total / 2, maxL = 0;
     medidas.forEach((ln, i) => {
       ctx.font = `${ln.tam}px ${fam}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
@@ -816,7 +894,7 @@ const TH = (() => {
     });
     ctx.restore();
     const bx = al === 'left' ? x0 : x0 - maxL / 2;
-    caixas.texto = [bx - 20, y0 - total / 2 - 20, maxL + 40, total + 40];
+    caixas[chave] = [bx - 20, y0 - total / 2 - 20, maxL + 40, total + 40];
   }
   function desenharExtras() {
     const k = v('#th-extra-tam') / 100, cor = v('#th-cor-extra'), ex = extras();
@@ -867,6 +945,97 @@ const TH = (() => {
       caixas.emoji = [p.x * W() - tam / 2, p.y * H() - tam / 2, tam, tam];
     }
   }
+  // ---------- borrões (esconder rosto, placa, dado pessoal) ----------
+  // borra o que já foi desenhado (foto, luzes, imagens por cima) dentro de cada área; os textos e extras vêm depois, nítidos.
+  // O borrão é feito reduzindo o trecho e ampliando de novo: não fica borda transparente que deixe ver o rosto por baixo.
+  const copiaB = document.createElement('canvas'), copiaBCtx = copiaB.getContext('2d');
+  const miudoB = document.createElement('canvas'), miudoBCtx = miudoB.getContext('2d');
+  const camadaB = document.createElement('canvas'), camadaBCtx = camadaB.getContext('2d');
+  const tamBorrao = (b) => { const base = Math.min(W(), H()); return [b.w * base, b.h * base]; };
+  function caminhoBorrao(c, b, x0, y0, bw, bh, folga = 0) {
+    c.beginPath();
+    if (b.forma === 'ret') c.roundRect(x0 + folga, y0 + folga, bw - folga * 2, bh - folga * 2, Math.min(bw, bh) * 0.08);
+    else c.ellipse(x0 + bw / 2, y0 + bh / 2, Math.max(1, bw / 2 - folga), Math.max(1, bh / 2 - folga), 0, 0, Math.PI * 2);
+  }
+  function desenharBorroes() {
+    Object.keys(caixas).forEach((k) => { if (/^B\d+$/.test(k)) caixas[k] = null; });
+    if (!st.borroes.length) return;
+    if (copiaB.width !== W() || copiaB.height !== H()) { copiaB.width = W(); copiaB.height = H(); }
+    copiaBCtx.clearRect(0, 0, W(), H()); copiaBCtx.drawImage(cv, 0, 0);
+    st.borroes.forEach((b, i) => {
+      const [bw, bh] = tamBorrao(b), x0 = b.x * W() - bw / 2, y0 = b.y * H() - bh / 2;
+      caixas['B' + i] = [x0, y0, bw, bh];
+      if (b.tipo === 'tarja') {
+        ctx.save(); caminhoBorrao(ctx, b, x0, y0, bw, bh); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
+        return;
+      }
+      // trecho (com uma folga em volta) → miniatura → ampliado de volta
+      const pad = Math.max(bw, bh) * 0.15;
+      const sx = Math.max(0, Math.floor(x0 - pad)), sy = Math.max(0, Math.floor(y0 - pad));
+      const sw = Math.min(W(), Math.ceil(x0 + bw + pad)) - sx, sh = Math.min(H(), Math.ceil(y0 + bh + pad)) - sy;
+      if (sw < 2 || sh < 2) return;
+      const passo = Math.max(2, Math.min(bw, bh) * (0.025 + (b.forca / 100) * 0.11));
+      miudoB.width = Math.max(1, Math.round(sw / passo)); miudoB.height = Math.max(1, Math.round(sh / passo));
+      miudoBCtx.imageSmoothingEnabled = true; miudoBCtx.imageSmoothingQuality = 'high';
+      miudoBCtx.drawImage(copiaB, sx, sy, sw, sh, 0, 0, miudoB.width, miudoB.height);
+      camadaB.width = sw; camadaB.height = sh;
+      if (b.tipo === 'pixel') {
+        camadaBCtx.imageSmoothingEnabled = false; camadaBCtx.drawImage(miudoB, 0, 0, sw, sh);
+        camadaBCtx.globalCompositeOperation = 'destination-in'; caminhoBorrao(camadaBCtx, b, x0 - sx, y0 - sy, bw, bh); camadaBCtx.fill();
+      } else { // desfoque: ampliado suave + um blur por cima (a base ampliada já não tem detalhe); borda esfumada
+        camadaBCtx.imageSmoothingEnabled = true; camadaBCtx.imageSmoothingQuality = 'high';
+        camadaBCtx.drawImage(miudoB, 0, 0, sw, sh);
+        camadaBCtx.filter = `blur(${(passo * 0.7).toFixed(1)}px)`; camadaBCtx.drawImage(miudoB, 0, 0, sw, sh); camadaBCtx.filter = 'none';
+        const pena = Math.min(bw, bh) * 0.07;
+        camadaBCtx.globalCompositeOperation = 'destination-in'; camadaBCtx.filter = `blur(${pena.toFixed(1)}px)`;
+        caminhoBorrao(camadaBCtx, b, x0 - sx, y0 - sy, bw, bh, pena * 0.6); camadaBCtx.fill(); camadaBCtx.filter = 'none';
+      }
+      camadaBCtx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(camadaB, sx, sy);
+    });
+  }
+  // a alça de mudar o tamanho fica no canto de baixo à direita do borrão escolhido
+  const alcaBorrao = () => { const c = st.borSel >= 0 && caixas['B' + st.borSel]; if (!c) return null; const r = Math.min(W(), H()) * 0.022; return [c[0] + c[2] - r, c[1] + c[3] - r, r * 2, r * 2]; };
+  function listarBorroes() {
+    $('#th-borroes').innerHTML = st.borroes.map((b, i) => `<button type="button" class="chip${i === st.borSel ? ' sel' : ''}" data-i="${i}">${{ desfoque: '💧', pixel: '▦', tarja: '▬' }[b.tipo] || ''} Borrão ${i + 1}</button>`).join('')
+      + '<button type="button" class="chip th-mais" data-i="novo">＋ Borrar uma área</button>';
+  }
+  function escolherBorrao(i) {
+    st.borSel = i;
+    const b = st.borroes[i];
+    $('#th-borrao-ajustes').classList.toggle('escondido', !b);
+    if (b) {
+      escolherUnico($('#th-borrao-tipo'), b.tipo); escolherUnico($('#th-borrao-forma'), b.forma);
+      $('#th-borrao-forca').value = b.forca; $('#th-borrao-w').value = Math.round(b.w * 100); $('#th-borrao-h').value = Math.round(b.h * 100);
+    }
+    listarBorroes(); redesenhar();
+  }
+  function novoBorrao(base = null) {
+    // o primeiro nasce em cima do ponto de foco (ou da 1ª imagem por cima); os outros, um pouco ao lado
+    const n = st.borroes.length, p = st.camadas[0] || pos('foco');
+    const b = base ? { ...base, x: Math.min(0.95, base.x + 0.05), y: Math.min(0.95, base.y + 0.05) }
+      : { x: Math.min(0.92, Math.max(0.08, p.x + (n % 4) * 0.07)), y: Math.min(0.9, Math.max(0.1, p.y + (n % 3) * 0.05)), w: 0.32, h: 0.42, tipo: 'desfoque', forma: 'oval', forca: 60 };
+    st.borroes.push(b); escolherBorrao(st.borroes.length - 1);
+  }
+  function tirarBorrao() {
+    if (st.borSel < 0) return;
+    st.borroes.splice(st.borSel, 1);
+    escolherBorrao(st.borroes.length ? Math.min(st.borSel, st.borroes.length - 1) : -1);
+  }
+  $('#th-borroes').addEventListener('click', (e) => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    if (c.dataset.i === 'novo') novoBorrao(); else escolherBorrao(+c.dataset.i === st.borSel ? -1 : +c.dataset.i);
+  });
+  $$('#th-borrao-tipo .chip, #th-borrao-forma .chip').forEach((c) => { c.onclick = () => {
+    const g = c.parentElement, b = st.borroes[st.borSel]; escolherUnico(g, c.dataset.v);
+    if (b) { b[g.id === 'th-borrao-tipo' ? 'tipo' : 'forma'] = c.dataset.v; listarBorroes(); redesenhar(); }
+  }; });
+  [['#th-borrao-forca', 'forca', (x) => x], ['#th-borrao-w', 'w', (x) => x / 100], ['#th-borrao-h', 'h', (x) => x / 100]]
+    .forEach(([sel, k, conv]) => $(sel).addEventListener('input', () => { const b = st.borroes[st.borSel]; if (b) { b[k] = conv(+$(sel).value); redesenhar(); } }));
+  $('#th-borrao-tirar').onclick = tirarBorrao;
+  $('#th-borrao-duplicar').onclick = () => { const b = st.borroes[st.borSel]; if (b) novoBorrao(b); };
+  listarBorroes();
+
   function guias() {
     const w = W(), h = H();
     ctx.save();
@@ -878,6 +1047,15 @@ const TH = (() => {
       ctx.moveTo(x - r * 1.6, y); ctx.lineTo(x + r * 1.6, y); ctx.moveTo(x, y - r * 1.6); ctx.lineTo(x, y + r * 1.6); ctx.stroke();
       caixas.foco = [x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2];
     }
+    // contorno tracejado do que está escolhido (imagem por cima ou, quando há mais de um texto, o texto)
+    const sel = [st.camSel >= 0 ? caixas['C' + st.camSel] : null, st.textos.length ? caixas[st.alvoTexto < 0 ? 'texto' : 'L' + st.alvoTexto] : null, st.borSel >= 0 ? caixas['B' + st.borSel] : null];
+    for (const c of sel) {
+      if (!c) continue;
+      ctx.setLineDash([14, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeRect(c[0], c[1], c[2], c[3]);
+      ctx.lineDashOffset = 12; ctx.strokeStyle = '#22F23C'; ctx.strokeRect(c[0], c[1], c[2], c[3]); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    }
+    const a = alcaBorrao();
+    if (a) { ctx.fillStyle = '#22F23C'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(...a); ctx.fill(); ctx.stroke(); }
     if (st.fmt === '16x9') {
       ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.beginPath(); ctx.roundRect(w - 118, h - 56, 104, 42, 8); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = '600 26px Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('12:34', w - 66, h - 35);
@@ -893,7 +1071,7 @@ const TH = (() => {
   function desenhar(comGuias = $('#th-guias').checked) {
     if (cv.width !== W() || cv.height !== H()) { cv.width = W(); cv.height = H(); $('#th-moldura').classList.toggle('vertical', st.fmt === '9x16'); }
     ctx.clearRect(0, 0, W(), H());
-    desenharFoto(); desenharLuzes(); sobreposicao(); desenharCamada(); desenharTexto(); desenharExtras(); desenharAcabamento();
+    desenharFoto(); desenharLuzes(); sobreposicao(); desenharCamadas(); desenharBorroes(); desenharTextos(); desenharExtras(); desenharAcabamento();
     if (comGuias) guias(); else caixas.foco = null;
     mini.style.display = st.fmt === '16x9' ? '' : 'none';
     if (st.fmt === '16x9') { miniCtx.clearRect(0, 0, 246, 138); miniCtx.drawImage(cv, 0, 0, 246, 138); }
@@ -904,25 +1082,215 @@ const TH = (() => {
   // ---------- arrastar (texto, extras, foto) ----------
   const ponto = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W() / r.width, (e.clientY - r.top) * H() / r.height]; };
   const dentro = ([x, y], c) => c && x >= c[0] && x <= c[0] + c[2] && y >= c[1] && y <= c[1] + c[3];
-  const alvo = (p) => ['foco', 'emoji', 'selo', 'seta', 'curva', 'circulo', 'texto', 'camada'].find((n) => dentro(p, caixas[n])) || (st.foto ? 'foto' : null);
+  // ordem de clique = de cima para baixo (o que está por cima pega primeiro); Ln = texto extra, Cn = imagem por cima
+  const alvo = (p) => [
+    'foco', 'emoji', 'selo', 'seta', 'curva', 'circulo',
+    ...st.textos.map((_, i) => 'L' + i).reverse(), 'texto', ...st.borroes.map((_, i) => 'B' + i).reverse(), ...st.camadas.map((_, i) => 'C' + i).reverse(),
+  ].find((n) => dentro(p, caixas[n])) || (st.foto && origem !== 'fundo' ? 'foto' : null);
+  const objeto = (n) => (/^C\d+$/.test(n) ? st.camadas[+n.slice(1)] : /^L\d+$/.test(n) ? st.textos[+n.slice(1)] : /^B\d+$/.test(n) ? st.borroes[+n.slice(1)] : null);
+  function escolherAlvo(n) { // clicar num elemento escolhe ele para os controles
+    if (/^C\d+$/.test(n)) escolherCamada(+n.slice(1));
+    else if (/^B\d+$/.test(n)) escolherBorrao(+n.slice(1));
+    else if (/^L\d+$/.test(n)) escolherTexto(+n.slice(1));
+    else if (n === 'texto') escolherTexto(-1);
+  }
   cv.addEventListener('pointerdown', (e) => {
-    const p = ponto(e), n = alvo(p); if (!n) return;
+    const p = ponto(e);
+    if (dentro(p, alcaBorrao())) { // puxar o canto do borrão escolhido = mudar o tamanho
+      const b = st.borroes[st.borSel]; cv.setPointerCapture(e.pointerId);
+      arrasto = { n: 'B' + st.borSel, p, tamanho: true, ini: { w: b.w, h: b.h } }; return;
+    }
+    const n = alvo(p);
+    if (!n) { if (st.camSel >= 0) escolherCamada(-1); if (st.borSel >= 0) escolherBorrao(-1); return; }
+    if (!/^C\d+$/.test(n) && st.camSel >= 0 && n !== 'foco') escolherCamada(-1);
+    if (!/^B\d+$/.test(n) && st.borSel >= 0 && n !== 'foco') escolherBorrao(-1);
+    escolherAlvo(n);
     cv.setPointerCapture(e.pointerId);
-    arrasto = { n, p, ini: n === 'foto' ? { fx: st.fx, fy: st.fy } : { ...pos(n) } };
+    const o = objeto(n);
+    arrasto = { n, p, ini: n === 'foto' ? { fx: st.fx, fy: st.fy } : o ? { x: o.x, y: o.y } : { ...pos(n) } };
   });
   cv.addEventListener('pointermove', (e) => {
     const p = ponto(e);
-    if (!arrasto) { cv.style.cursor = alvo(p) && alvo(p) !== 'foto' ? 'move' : st.foto ? 'grab' : 'default'; return; }
+    if (!arrasto) { const a = dentro(p, alcaBorrao()) ? 'alca' : alvo(p); cv.style.cursor = a === 'alca' ? 'nwse-resize' : a && a !== 'foto' ? 'move' : a === 'foto' ? 'grab' : 'default'; return; }
     const dx = p[0] - arrasto.p[0], dy = p[1] - arrasto.p[1];
+    if (arrasto.tamanho) { // o borrão cresce para os dois lados (o centro fica parado)
+      const b = objeto(arrasto.n), base = Math.min(W(), H());
+      b.w = Math.min(1.2, Math.max(0.03, arrasto.ini.w + (dx * 2) / base)); b.h = Math.min(1.2, Math.max(0.03, arrasto.ini.h + (dy * 2) / base));
+      $('#th-borrao-w').value = Math.round(b.w * 100); $('#th-borrao-h').value = Math.round(b.h * 100);
+      redesenhar(); return;
+    }
+    const novo = { x: Math.min(1, Math.max(0, arrasto.ini.x + dx / W())), y: Math.min(1, Math.max(0, arrasto.ini.y + dy / H())) };
+    const o = objeto(arrasto.n);
     if (arrasto.n === 'foto') { st.fx = arrasto.ini.fx - dx / caixas.foto.dw; st.fy = arrasto.ini.fy - dy / caixas.foto.dh; }
-    else st.pos[arrasto.n + st.fmt + (arrasto.n === 'texto' ? st.modelo : '')] = { x: Math.min(1, Math.max(0, arrasto.ini.x + dx / W())), y: Math.min(1, Math.max(0, arrasto.ini.y + dy / H())) };
+    else if (o) Object.assign(o, novo);
+    else st.pos[arrasto.n + st.fmt + (arrasto.n === 'texto' ? st.modelo : '')] = novo;
     redesenhar();
   });
   cv.addEventListener('pointerup', () => { arrasto = null; });
+  // roda do mouse em cima de uma imagem ou texto = muda o tamanho dele
+  cv.addEventListener('wheel', (e) => {
+    const n = alvo(ponto(e));
+    if (!n || n === 'foto' || n === 'foco') return;
+    e.preventDefault();
+    const passo = e.deltaY < 0 ? 1 : -1;
+    if (/^C\d+$/.test(n)) {
+      escolherCamada(+n.slice(1)); const c = st.camadas[st.camSel];
+      c.tam = Math.min(200, Math.max(10, c.tam + passo * 4)); $('#th-camada-tam').value = c.tam;
+    } else if (/^B\d+$/.test(n)) {
+      escolherBorrao(+n.slice(1)); const b = st.borroes[st.borSel], k = passo > 0 ? 1.06 : 1 / 1.06;
+      b.w = Math.min(1.2, Math.max(0.03, b.w * k)); b.h = Math.min(1.2, Math.max(0.03, b.h * k));
+      $('#th-borrao-w').value = Math.round(b.w * 100); $('#th-borrao-h').value = Math.round(b.h * 100);
+    } else if (n === 'texto' || /^L\d+$/.test(n)) {
+      escolherAlvo(n); $('#th-tamanho').value = Math.min(170, Math.max(50, +v('#th-tamanho') + passo * 4));
+    } else $('#th-extra-tam').value = Math.min(200, Math.max(50, +v('#th-extra-tam') + passo * 5));
+    redesenhar();
+  }, { passive: false });
+
+  // ---------- imagens por cima (várias) ----------
+  function carregarImagem(f) { // imagem grande é reduzida (até 1600 px): o contorno e a sombra ficam leves
+    return new Promise((ok, erro) => {
+      const img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        if (k >= 1) return ok(img);
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ok(c);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); erro(new Error('imagem inválida')); };
+      img.src = url;
+    });
+  }
+  function novaCamada(img, onde = null, extra = {}) {
+    const n = st.camadas.length, p0 = padrao('camada');
+    const p = onde || { x: Math.min(0.92, Math.max(0.08, p0.x - (n % 5) * 0.12)), y: Math.min(0.9, Math.max(0.1, p0.y + (n % 3) * 0.04 - 0.04)) };
+    st.camadas.push({ img, x: p.x, y: p.y, tam: n ? 45 : 70, giro: 0, contorno: true, sombra: true, brilho: false, espelhar: false, ...extra });
+    escolherCamada(st.camadas.length - 1);
+  }
+  async function adicionarImagens(arqs, onde = null) {
+    for (const [i, f] of arqs.entries()) {
+      try { novaCamada(await carregarImagem(f), onde ? { x: Math.min(0.95, onde.x + i * 0.04), y: Math.min(0.95, onde.y + i * 0.04) } : null); }
+      catch { msg(`Não consegui abrir ${esc(f.name)}.`, true); }
+    }
+  }
+  function listarCamadas() {
+    const caixa = $('#th-camadas'); caixa.innerHTML = '';
+    st.camadas.forEach((cam, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'th-camada-item' + (i === st.camSel ? ' sel' : ''); b.title = 'Imagem ' + (i + 1) + ' (clique para escolher)';
+      const c = document.createElement('canvas'), k = 52 / Math.max(cam.img.width, cam.img.height);
+      c.width = Math.max(1, Math.round(cam.img.width * k)); c.height = Math.max(1, Math.round(cam.img.height * k));
+      c.getContext('2d').drawImage(cam.img, 0, 0, c.width, c.height);
+      b.append(c); b.insertAdjacentHTML('beforeend', `<small>${i + 1}</small>`);
+      b.onclick = () => escolherCamada(i === st.camSel ? -1 : i);
+      caixa.append(b);
+    });
+  }
+  function escolherCamada(i) {
+    st.camSel = i;
+    const c = st.camadas[i];
+    $('#th-camada-ajustes').classList.toggle('escondido', !c);
+    if (c) {
+      $('#th-camada-tam').value = c.tam; $('#th-camada-giro').value = c.giro;
+      $('#th-camada-contorno').checked = c.contorno; $('#th-camada-sombra').checked = c.sombra; $('#th-camada-brilho').checked = c.brilho; $('#th-camada-espelhar').checked = c.espelhar;
+    }
+    listarCamadas(); redesenhar();
+  }
+  // os controles do bloco 6 mexem na imagem escolhida
+  [['#th-camada-tam', 'tam', (e) => +e.value], ['#th-camada-giro', 'giro', (e) => +e.value], ['#th-camada-contorno', 'contorno', (e) => e.checked],
+    ['#th-camada-sombra', 'sombra', (e) => e.checked], ['#th-camada-brilho', 'brilho', (e) => e.checked], ['#th-camada-espelhar', 'espelhar', (e) => e.checked]]
+    .forEach(([sel, k, ler]) => $(sel).addEventListener('input', () => { const c = st.camadas[st.camSel]; if (c) { c[k] = ler($(sel)); redesenhar(); } }));
+  function tirarCamada() {
+    if (st.camSel < 0) return;
+    st.camadas.splice(st.camSel, 1);
+    escolherCamada(st.camadas.length ? Math.min(st.camSel, st.camadas.length - 1) : -1);
+  }
+  const moverCamada = (d) => {
+    const i = st.camSel, j = i + d; if (i < 0 || j < 0 || j >= st.camadas.length) return;
+    [st.camadas[i], st.camadas[j]] = [st.camadas[j], st.camadas[i]]; escolherCamada(j);
+  };
+  $('#th-camada-tirar').onclick = tirarCamada;
+  $('#th-camada-frente').onclick = () => moverCamada(1);
+  $('#th-camada-tras').onclick = () => moverCamada(-1);
+  $('#th-camada-duplicar').onclick = () => { const c = st.camadas[st.camSel]; if (c) { st.camadas.push({ ...c, x: Math.min(0.95, c.x + 0.05), y: Math.min(0.95, c.y + 0.05) }); escolherCamada(st.camadas.length - 1); } };
+  ligarSoltar($('#th-soltar-camada'), ehImagem, true, (arqs) => adicionarImagens(arqs));
+  // soltar imagens direto na thumbnail: entram por cima, onde foram soltas
+  const moldura = $('#th-moldura');
+  moldura.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); moldura.classList.add('por-cima'); } });
+  moldura.addEventListener('dragleave', (e) => { if (!moldura.contains(e.relatedTarget)) moldura.classList.remove('por-cima'); });
+  moldura.addEventListener('drop', (e) => {
+    e.preventDefault(); moldura.classList.remove('por-cima');
+    const arqs = [...e.dataTransfer.files].filter(ehImagem); if (!arqs.length) return;
+    const r = cv.getBoundingClientRect();
+    adicionarImagens(arqs, { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) });
+  });
+  const telaAberta = () => $('#tela-thumb').offsetParent !== null;
+  const digitando = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+  // Ctrl+V com uma imagem copiada (print, recorte) = nova imagem por cima
+  document.addEventListener('paste', (e) => {
+    if (!telaAberta() || digitando(e)) return;
+    const arqs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
+    if (arqs.length) { e.preventDefault(); adicionarImagens(arqs); }
+  });
+  // Delete tira a imagem, o borrão ou o texto extra escolhido
+  document.addEventListener('keydown', (e) => {
+    if (!telaAberta() || digitando(e) || !['Delete', 'Backspace'].includes(e.key)) return;
+    if (st.camSel >= 0) { e.preventDefault(); tirarCamada(); } else if (st.borSel >= 0) { e.preventDefault(); tirarBorrao(); } else if (st.alvoTexto >= 0) { e.preventDefault(); tirarTexto(); }
+  });
+
+  // ---------- vários textos ----------
+  function porTexto(o) { // carrega as propriedades de um texto nos controles do bloco 4
+    if ([...$('#th-fonte').options].some((x) => x.value === o.fonte)) $('#th-fonte').value = o.fonte;
+    escolherUnico($('#th-estilo-texto'), o.est);
+    $('#th-tamanho').value = o.tam; $('#th-giro').value = o.giro;
+    $('#th-cor-texto').value = o.cor; $('#th-cor-destaque').value = o.dest; $('#th-cor-contorno').value = o.contorno;
+    document.fonts.load(`100px "${o.fonte}"`).catch(() => {}).finally(redesenhar);
+  }
+  function escolherTexto(i, guardar = true) {
+    if (i === st.alvoTexto) return;
+    if (guardar) { const atual = lerTexto(); if (st.alvoTexto < 0) st.propsPrincipal = atual; else if (st.textos[st.alvoTexto]) st.textos[st.alvoTexto].props = atual; }
+    const props = i < 0 ? st.propsPrincipal : st.textos[i].props;
+    st.alvoTexto = i;
+    if (props) porTexto(props);
+    listarTextos();
+  }
+  function listarTextos() {
+    const caixa = $('#th-textos'), rot = (t) => { const s = t.replace(/\*/g, '').replace(/\s+/g, ' ').trim(); return s.length > 14 ? s.slice(0, 13) + '…' : s || '(vazio)'; };
+    caixa.innerHTML = `<button type="button" class="chip${st.alvoTexto < 0 ? ' sel' : ''}" data-i="-1">Texto principal</button>`
+      + st.textos.map((t, i) => `<button type="button" class="chip${st.alvoTexto === i ? ' sel' : ''}" data-i="${i}">${esc(rot(t.texto))}</button>`).join('')
+      + '<button type="button" class="chip th-mais" data-i="novo">＋ Outro texto</button>';
+    $('#th-principal-campos').classList.toggle('escondido', st.alvoTexto >= 0);
+    $('#th-livre-campos').classList.toggle('escondido', st.alvoTexto < 0);
+    if (st.alvoTexto >= 0 && document.activeElement !== $('#th-livre')) $('#th-livre').value = st.textos[st.alvoTexto].texto;
+  }
+  function novoTexto(base = null) {
+    const n = st.textos.length;
+    const props = base ? { ...base.props } : { ...lerTexto(), tam: 60, giro: 0 };
+    const item = base ? { ...base, x: Math.min(0.95, base.x + 0.04), y: Math.min(0.95, base.y + 0.06) } : { texto: 'NOVO *TEXTO*', x: 0.5, y: [0.22, 0.4, 0.62, 0.8][n % 4] };
+    // o texto escolhido agora guarda o que está nos controles; o novo nasce com as props dele
+    const atual = lerTexto(); if (st.alvoTexto < 0) st.propsPrincipal = atual; else st.textos[st.alvoTexto].props = atual;
+    st.textos.push({ ...item, props });
+    escolherTexto(st.textos.length - 1, false);
+    $('#th-livre').focus(); $('#th-livre').select();
+  }
+  function tirarTexto() {
+    if (st.alvoTexto < 0) return;
+    st.textos.splice(st.alvoTexto, 1);
+    st.alvoTexto = -1; if (st.propsPrincipal) porTexto(st.propsPrincipal);
+    listarTextos(); redesenhar();
+  }
+  $('#th-textos').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    if (b.dataset.i === 'novo') novoTexto(); else escolherTexto(+b.dataset.i);
+    redesenhar();
+  });
+  $('#th-livre').addEventListener('input', () => { const t = st.textos[st.alvoTexto]; if (t) { t.texto = v('#th-livre'); listarTextos(); redesenhar(); } });
+  $('#th-livre-tirar').onclick = tirarTexto;
+  $('#th-livre-duplicar').onclick = () => { const t = st.textos[st.alvoTexto]; if (t) { t.props = lerTexto(); novoTexto(t); redesenhar(); } };
+  listarTextos();
 
   // ---------- imagem: quadro de um vídeo ou foto ----------
   function pegarQuadro() {
-    if (!video.videoWidth) return;
+    if (!video.videoWidth || origem === 'fundo') return;
     const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
     c.getContext('2d').drawImage(video, 0, 0); st.foto = c;
     $('#th-tempo-txt').textContent = `${video.currentTime.toFixed(2)} s`;
@@ -960,15 +1328,22 @@ const TH = (() => {
   $('#th-volta1s').onclick = () => pular(-1);
   $('#th-avanca1s').onclick = () => pular(1);
   // origem da imagem: projeto | vídeo anexado | imagem anexada
-  let origem = 'projeto', urlVideoAnexado = null;
   function escolherOrigem(o) {
     origem = o;
     $$('#th-origem .th-origem').forEach((b) => b.classList.toggle('sel', b.dataset.v === o));
-    ['projeto', 'video', 'imagem'].forEach((x) => $('#th-src-' + x).classList.toggle('escondido', x !== o));
-    if (o === 'imagem') $('#th-quadro').classList.add('escondido');
+    ['projeto', 'video', 'imagem', 'fundo'].forEach((x) => $('#th-src-' + x).classList.toggle('escondido', x !== o));
+    if (o === 'imagem' || o === 'fundo') $('#th-quadro').classList.add('escondido');
+    if (o === 'fundo') { // fundo gerado: o vídeo sai (senão um quadro novo apagaria o fundo)
+      video.removeAttribute('src'); video.load(); tiraVez++; st.fx = 0.5; st.fy = 0.5; $('#th-zoom').value = 1;
+      desenharFundosProntos(); desenhar();
+    } else if (st.foto && fundoCache && st.foto === fundoCache.c) { st.foto = null; desenhar(); }
     if (o === 'projeto' && $('#th-projeto').value && !video.src.includes('/projetos/')) escolherProjeto($('#th-projeto').value);
   }
   $('#th-origem').addEventListener('click', (e) => { const b = e.target.closest('.th-origem'); if (b) escolherOrigem(b.dataset.v); });
+  $('#th-fundos').addEventListener('click', (e) => { const b = e.target.closest('.th-fundo'); if (!b) return; st.fundo.tipo = b.dataset.v; escolheuFundo = true; desenharFundosProntos(); desenhar(); });
+  $('#th-fundo-variar').onclick = () => { st.fundo.semente++; desenharFundosProntos(); desenhar(); };
+  let prevFundo = 0; // prévias dos fundos acompanham as cores (sem refazer a cada pixel do seletor de cor)
+  ['#th-fundo-c1', '#th-fundo-c2'].forEach((s) => $(s).addEventListener('input', () => { clearTimeout(prevFundo); prevFundo = setTimeout(desenharFundosProntos, 120); }));
   ligarSoltar($('#th-soltar-video'), ehVideo, false, ([f]) => {
     if (!f) return;
     if (urlVideoAnexado) URL.revokeObjectURL(urlVideoAnexado);
@@ -977,16 +1352,8 @@ const TH = (() => {
     $('#th-video-nome').textContent = '· ' + f.name;
     video.src = urlVideoAnexado;
   });
-  // imagem por cima
-  ligarSoltar($('#th-soltar-camada'), ehImagem, false, ([f]) => {
-    if (!f) return;
-    const img = new Image();
-    img.onload = () => { st.camada = img; $('#th-camada-ajustes').classList.remove('escondido'); desenhar(); };
-    img.src = URL.createObjectURL(f);
-  });
-  $('#th-camada-tirar').onclick = () => { st.camada = null; $('#th-camada-ajustes').classList.add('escondido'); desenhar(); };
   video.addEventListener('seeked', pegarQuadro);
-  video.addEventListener('error', () => msg('Não consegui abrir esse vídeo no navegador (o formato pode não ser suportado). Arraste uma foto.', true));
+  video.addEventListener('error', () => video.getAttribute('src') && msg('Não consegui abrir esse vídeo no navegador (o formato pode não ser suportado). Arraste uma foto.', true));
   $('#th-tempo').addEventListener('input', () => { video.currentTime = +v('#th-tempo'); });
   $('#th-volta').onclick = () => { video.currentTime = Math.max(0, video.currentTime - 1 / 30); $('#th-tempo').value = video.currentTime; };
   $('#th-avanca').onclick = () => { video.currentTime = Math.min(video.duration || 0, video.currentTime + 1 / 30); $('#th-tempo').value = video.currentTime; };
@@ -1133,7 +1500,10 @@ const TH = (() => {
     $('#th-cor-texto').value = m.cores.texto; $('#th-cor-destaque').value = m.cores.primaria; $('#th-cor-painel').value = m.cores.primaria;
     if (m.logo) {
       const img = new Image();
-      img.onload = () => { st.camada = img; $('#th-camada-ajustes').classList.remove('escondido'); $('#th-camada-contorno').checked = false; desenhar(); };
+      img.onload = () => { // a logo entra como mais uma imagem por cima, pequena, no canto (sem contorno de adesivo)
+        const h16 = st.fmt === '16x9';
+        novaCamada(img, h16 ? { x: 0.88, y: 0.16 } : { x: 0.5, y: 0.17 }, { tam: h16 ? 22 : 12, contorno: false });
+      };
       img.src = `/api/marcas/${m.id}/arquivo/logo?v=${Date.now()}`;
     } else desenhar();
   }

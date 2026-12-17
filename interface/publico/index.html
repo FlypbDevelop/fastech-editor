@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/youtube.css">
 <link rel="stylesheet" href="/ferramentas.css">
 <link rel="stylesheet" href="/editor.css">
+<link rel="stylesheet" href="/midia.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -275,6 +276,7 @@
   .sucesso .check { width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%; background: var(--verde-fundo); border: 2px solid var(--verde); display: grid; place-items: center; color: var(--verde); }
   .sucesso .check svg { width: 36px; }
   .proximo { margin: 26px auto 26px; max-width: 520px; text-align: left; background: var(--fundo); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 18px; color: var(--texto-2); line-height: 1.6; }
+  .proximo .previsto { margin-top: 10px; font-size: 13px; color: var(--texto-2); } .proximo .previsto:empty { display: none; } .proximo .previsto span { color: var(--texto-3); }
   .proximo code { color: var(--verde); font-family: Consolas, monospace; background: var(--verde-fundo); padding: 2px 6px; border-radius: 6px; user-select: all; }
 
   /* meus vídeos */
@@ -542,6 +544,10 @@
   <button class="menu-item" data-tela="sons">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
     Sons e músicas <span class="contador" id="contador-sons">0</span>
+  </button>
+  <button class="menu-item" data-tela="midia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+    Banco de mídia
   </button>
 
   <div class="menu-titulo">Biblioteca</div>
@@ -1482,7 +1488,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <!-- ================= THUMBNAIL (desenhada no navegador: interface\publico\ferramentas.js) ================= -->
   <section class="tela" id="tela-thumb">
     <h1>Gerador de <em>thumbnail</em></h1>
-    <p class="sub">Escolha um quadro do seu vídeo (ou uma foto), escreva o texto e ajuste. Arraste o texto, a seta, o emoji e a foto direto na imagem. Fica salva na pasta do vídeo e entra sozinha no Upload do YouTube.</p>
+    <p class="sub">Escolha um quadro do seu vídeo, uma foto ou um fundo pronto; solte imagens e textos por cima e ajuste. Arraste tudo direto na imagem. Fica salva na pasta do vídeo e entra sozinha no Upload do YouTube.</p>
     <div class="th-layout">
       <div class="th-palco">
         <div class="th-moldura" id="th-moldura"><canvas id="th-canvas" width="1280" height="720"></canvas></div>
@@ -1502,6 +1508,15 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
             <button class="th-origem sel" data-v="projeto"><b>🎬 Vídeo de um projeto</b><span>um quadro de um vídeo seu do VolktraEditor</span></button>
             <button class="th-origem" data-v="video"><b>📁 Anexar vídeo</b><span>qualquer vídeo do computador: escolha o quadro</span></button>
             <button class="th-origem" data-v="imagem"><b>🖼 Anexar imagem</b><span>uma foto ou print (PNG, JPG, WEBP)</span></button>
+            <button class="th-origem" data-v="fundo"><b>🎨 Fundo pronto</b><span>um fundo gerado nas suas cores; depois solte imagens e textos por cima</span></button>
+          </div>
+          <div class="th-src escondido" id="th-src-fundo">
+            <div class="th-fundos" id="th-fundos"></div>
+            <div class="leg-cores" style="margin-top:10px">
+              <label class="cor-campo"><input type="color" id="th-fundo-c1" value="#22F23C"> Cor principal</label>
+              <label class="cor-campo"><input type="color" id="th-fundo-c2" value="#050805"> Cor do fundo</label>
+              <button class="chip" id="th-fundo-variar" title="Mesmo fundo, outro desenho (posição das luzes, linhas e formas)">🎲 Variar</button>
+            </div>
           </div>
           <div class="th-src" id="th-src-projeto">
             <div class="linha-2" style="margin-top:12px">
@@ -1575,12 +1590,32 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
           <div class="leg-cores" style="margin-top:10px"><label class="cor-campo"><input type="color" id="th-cor-fx" value="#FFE500"> Cor das luzes/borda</label></div>
           <p class="dica" style="margin:8px 0 0">Raios e brilho saem do ponto de foco (⊕) — ou de trás da imagem por cima, se tiver uma.</p>
+          <div class="rotulo" style="margin-top:14px">Borrar uma parte <small style="color:var(--texto-3);font-weight:500">(rosto, placa de carro, dado pessoal)</small></div>
+          <div class="th-textos" id="th-borroes"></div>
+          <div class="th-camada-ajustes escondido" id="th-borrao-ajustes">
+            <div class="atalhos unico" id="th-borrao-tipo" style="margin-top:0"><button class="chip sel" data-v="desfoque">💧 Desfoque</button><button class="chip" data-v="pixel">▦ Quadradinhos</button><button class="chip" data-v="tarja">▬ Tarja preta</button></div>
+            <div class="atalhos unico" id="th-borrao-forma" style="margin-top:8px"><button class="chip sel" data-v="oval">⬭ Oval</button><button class="chip" data-v="ret">▭ Retângulo</button></div>
+            <div class="th-faixas">
+              <label>Largura<input type="range" id="th-borrao-w" min="3" max="120" value="32"></label>
+              <label>Altura<input type="range" id="th-borrao-h" min="3" max="120" value="42"></label>
+              <label>Força<input type="range" id="th-borrao-forca" min="0" max="100" value="60"></label>
+            </div>
+            <div class="atalhos" style="margin-top:8px"><button class="chip" id="th-borrao-duplicar">⧉ Duplicar</button><button class="chip" id="th-borrao-tirar">✕ Tirar este borrão</button></div>
+          </div>
+          <p class="dica" style="margin:8px 0 0">Arraste o borrão em cima do rosto; puxe o canto de baixo à direita (ou use a roda do mouse) para mudar o tamanho; Delete tira. Ele borra a foto e as imagens por cima, nunca os textos.</p>
         </div>
         <div class="bloco">
           <h2><span class="num">4</span> Texto</h2>
-          <p class="dica" style="margin-left:0">Poucas palavras (2 a 5). Use *palavra* para a cor de destaque.</p>
-          <input class="campo" id="th-linha1" maxlength="40" placeholder="Linha 1 · ex.: EU ERREI" style="margin-bottom:8px">
-          <input class="campo" id="th-linha2" maxlength="40" placeholder="Linha 2 · ex.: *FEIO*">
+          <p class="dica" style="margin-left:0">Poucas palavras (2 a 5). Use *palavra* para a cor de destaque. Dá para pôr <b>mais textos</b>: cada um com fonte, estilo, tamanho e cor próprios (os controles abaixo mexem no texto escolhido).</p>
+          <div class="th-textos" id="th-textos"></div>
+          <div id="th-principal-campos">
+            <input class="campo" id="th-linha1" maxlength="40" placeholder="Linha 1 · ex.: EU ERREI" style="margin-bottom:8px">
+            <input class="campo" id="th-linha2" maxlength="40" placeholder="Linha 2 · ex.: *FEIO*">
+          </div>
+          <div id="th-livre-campos" class="escondido">
+            <textarea class="campo" id="th-livre" rows="2" maxlength="80" placeholder="Texto · Enter = nova linha · *palavra* = destaque"></textarea>
+            <div class="atalhos" style="margin-top:8px"><button class="chip" id="th-livre-duplicar">⧉ Duplicar</button><button class="chip" id="th-livre-tirar">✕ Tirar este texto</button></div>
+          </div>
           <div class="rotulo" style="margin-top:12px">Fonte</div>
           <select class="campo" id="th-fonte"></select>
           <div class="rotulo" style="margin-top:12px">Estilo do texto</div>
@@ -1606,16 +1641,23 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div class="leg-cores" style="margin-top:10px"><label class="cor-campo"><input type="color" id="th-cor-extra" value="#FF2D2D"> Cor da seta/círculo/selo</label></div>
         </div>
         <div class="bloco">
-          <h2><span class="num">6</span> Imagem por cima <span class="opcional">opcional</span></h2>
-          <p class="dica" style="margin-left:0">Um PNG seu por cima do fundo: rosto recortado, logo, produto, print. Arraste na imagem para posicionar.</p>
+          <h2><span class="num">6</span> Imagens por cima <span class="opcional">opcional</span></h2>
+          <p class="dica" style="margin-left:0">PNGs seus por cima do fundo: rosto recortado, logo, produto, print. Solte quantas quiser, aqui ou <b>direto na thumbnail</b> (ou cole com Ctrl+V). Clique numa imagem para escolher; arraste para mover; roda do mouse muda o tamanho; Delete tira.</p>
           <div class="th-marca escondido" id="th-marca-linha"><select class="campo" id="th-marca"></select><button class="botao fantasma" id="th-marca-aplicar" title="Fonte e cores da marca + logo como imagem por cima">Aplicar a marca</button></div>
-          <div class="soltar" id="th-soltar-camada" style="padding:14px"><div><b>Arraste um PNG aqui</b> ou clique para escolher</div><small>PNG com fundo transparente fica melhor</small></div>
+          <div class="soltar" id="th-soltar-camada" style="padding:14px"><div><b>Arraste imagens aqui</b> ou clique para escolher</div><small>PNG com fundo transparente fica melhor · pode escolher várias</small></div>
+          <div class="th-camadas" id="th-camadas"></div>
           <div class="th-camada-ajustes escondido" id="th-camada-ajustes">
-            <div class="th-faixas"><label>Tamanho<input type="range" id="th-camada-tam" min="15" max="160" value="70"></label><label>Giro<input type="range" id="th-camada-giro" min="-30" max="30" value="0"></label></div>
+            <div class="th-faixas"><label>Tamanho<input type="range" id="th-camada-tam" min="10" max="200" value="70"></label><label>Giro<input type="range" id="th-camada-giro" min="-180" max="180" value="0"></label></div>
             <div class="atalhos" style="margin-top:10px">
               <label class="chave-mini"><input type="checkbox" id="th-camada-contorno" checked> Contorno branco (adesivo)</label>
               <label class="chave-mini"><input type="checkbox" id="th-camada-sombra" checked> Sombra</label>
               <label class="chave-mini"><input type="checkbox" id="th-camada-brilho"> Brilho colorido em volta</label>
+              <label class="chave-mini"><input type="checkbox" id="th-camada-espelhar"> Espelhar</label>
+            </div>
+            <div class="atalhos" style="margin-top:8px">
+              <button class="chip" id="th-camada-frente" title="Fica por cima das outras imagens">⬆ Para frente</button>
+              <button class="chip" id="th-camada-tras" title="Fica por baixo das outras imagens">⬇ Para trás</button>
+              <button class="chip" id="th-camada-duplicar">⧉ Duplicar</button>
               <button class="chip" id="th-camada-tirar">✕ Tirar imagem</button>
             </div>
           </div>
@@ -1904,6 +1946,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <b style="color:var(--texto)">Próximo passo:</b> clique em <b style="color:var(--verde)">Editar agora</b>.
         O Claude lê o seu pedido, monta a edição e gera o vídeo pronto. Você acompanha tudo por aqui
         (pode levar alguns minutos, e usa a sua conta Claude).
+        <div class="previsto" id="ok-previsto"></div>
         <div class="aviso" id="ok-sem-claude" style="display:none"></div>
         <label class="linha-modelo">Modelo do Claude: <select class="campo sel-modelo"></select></label>
       </div>
@@ -1916,6 +1959,13 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   </section>
 
   <!-- ================= BIBLIOTECA DE SONS E MÚSICAS (interfacepublicoerramentas.js: SN) ================= -->
+  <section class="tela" id="tela-midia">
+    <h1>Banco de <em>mídia</em></h1>
+    <p class="sub">Fotos e vídeos <b>livres de direitos</b> para ilustrar os seus vídeos, direto dos bancos oficiais (Pexels, Pixabay, Openverse e Wikimedia Commons). Baixa para a pasta <b>materiais</b> do vídeo, com o crédito do autor. Nada é gerado por IA.</p>
+    <div class="bloco largo"><h2>Buscar</h2><div id="bm-busca-tela"></div></div>
+    <div class="bloco largo"><h2>Bancos</h2><p class="dica" style="margin-left:0">O Pexels e o Pixabay pedem uma chave grátis da sua conta (fica guardada no cofre do Windows, só neste PC). Openverse e Wikimedia Commons funcionam sem chave, só com fotos.</p><div class="bm-chaves" id="bm-chaves"></div></div>
+  </section>
+
   <section class="tela" id="tela-sons">
     <h1>Sons e <em>músicas</em></h1>
     <p class="sub">Todos os efeitos sonoros e músicas de fundo que entram nos seus vídeos: os do programa (feitos por código) e os que você importar. Os seus ficam na pasta <b><span class="raiz"></span>sons</b>. Clique para ouvir.</p>
@@ -2736,7 +2786,36 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   </div>
 </div>
 
+<!-- Editor de cenas do vídeo animado (cenas.js + interface\editor-cenas.mjs): textos, tempos e ordem das cenas; render incremental -->
+<div class="modal escondido" id="m-cenas">
+  <div class="painel-edicao ed-janela">
+    <div class="pe-topo"><div><h2 style="margin:0" id="ce-titulo">Editor de cenas</h2><div class="meta">Mude textos, tempos e a ordem das cenas · ao gerar, só os pedaços que mudaram são desenhados de novo</div></div><button class="botao fantasma" id="ce-fechar">Fechar</button></div>
+    <div class="ed-cima">
+      <div class="ed-palco-caixa"><div class="ed-palco" id="ce-palco"><video id="ce-video" playsinline preload="auto"></video><img id="ce-quadro" class="ce-quadro escondido" alt=""><div class="ce-aviso-palco escondido" id="ce-aviso-palco"></div></div></div>
+      <div class="ed-painel" id="ce-painel"></div>
+    </div>
+    <div>
+      <div class="ed-barra">
+        <button class="botao" id="ce-play" title="Tocar/pausar (espaço)">▶</button><span id="ce-tempo" class="ce-tempo">0:00.0</span>
+        <span class="sep"></span><button class="botao fantasma" id="ce-ver-quadro" title="Desenha um quadro da cena escolhida (ou do ponto atual) com as suas mudanças">🖼 Ver com as mudanças</button><button class="botao fantasma" id="ce-previa" title="Desenha 10 s a partir da cena escolhida (ou do ponto atual), com a narração">▶ Prévia de 10 s</button>
+        <span class="sep"></span><button class="botao fantasma" id="ce-desfazer" title="Ctrl+Z">↶ Desfazer</button>
+        <label>Zoom da linha <input type="range" id="ce-zoom-linha" min="4" max="160" value="20"></label>
+      </div>
+      <div class="ed-rolagem" id="ce-rolagem" style="margin-top:8px"><div class="ed-faixas" id="ce-faixas"><div class="ed-regua" id="ce-regua"></div><div class="ed-faixa ce-faixa-cenas" data-nome="Cenas" id="ce-f-cenas"></div><div class="ed-faixa" data-nome="Fala" id="ce-f-fala"></div><div class="ed-faixa ce-faixa-pedacos" data-nome="Refazer" id="ce-f-pedacos"></div><div class="ed-cabeca" id="ce-cabeca"></div></div></div>
+    </div>
+    <div class="ed-rodape"><span class="ed-status" id="ce-status"></span><span class="ce-estimativa" id="ce-estimativa"></span><button class="botao fantasma escondido" id="ce-cancelar">Cancelar</button><button class="botao fantasma" id="ce-descartar">Descartar</button><button class="botao" id="ce-aplicar">Aplicar e gerar vídeo</button></div>
+  </div>
+</div>
+
 <!-- Revisão visual dos cortes (interface\revisao.mjs): ajustar trechos e gerar sem o Claude -->
+<!-- Banco de mídia livre (midia.js): escolher a imagem/vídeo de uma cena do Editor de cenas -->
+<div class="modal escondido" id="m-midia">
+  <div class="painel-edicao bm-janela">
+    <div class="pe-topo"><div><h2 style="margin:0">Banco de mídia</h2><div class="meta">Fotos e vídeos livres de direitos · baixa para a pasta materiais do vídeo, com o crédito do autor</div></div><button class="botao fantasma" id="bm-fechar">Fechar</button></div>
+    <div class="bm-corpo"></div>
+  </div>
+</div>
+
 <div class="modal escondido" id="m-revisar">
   <div class="painel-edicao rv-janela">
     <div class="pe-topo">
@@ -2835,6 +2914,7 @@ function irPara(tela) {
   if (tela === 'estilos') { reiniciarEntrada($('#eb-grade')); EB.carregar(); }
   if (tela === 'animado' && typeof AN !== 'undefined') AN.atualizarEstilos?.();
   if (tela === 'youtube') YT.abrir();
+  if (tela === 'midia' && typeof BM !== 'undefined') BM.abrir();
   // telas de interface\publico\ferramentas.js
   if (tela === 'thumb' && typeof TH !== 'undefined') TH.abrir();
   if (tela === 'gravar' && typeof GR !== 'undefined') GR.abrir();
@@ -3153,6 +3233,7 @@ async function enviarPedido(form, dados, videos, narracao, materiais = [], poses
     await fetch(`/api/projetos/${d.id}/concluir`, { method: 'POST' });
     $('#ok-pasta').textContent = d.pasta;
     $('#ok-editar').onclick = () => editarAgora(d.id, dados.titulo);
+    mostrarPrevisto(d.id, $('#ok-previsto'));
     avisoClaude($('#ok-sem-claude'));
     $('#ok-abrir').onclick = () => fetch(`/api/projetos/${d.id}/abrir`, { method: 'POST' });
     $('#ok-novo').onclick = () => { limparTudo(); irPara(['tutorial', 'animado', 'cortes', 'carrossel'].includes(dados.formato) ? dados.formato : 'novo'); };
@@ -4741,7 +4822,7 @@ async function carregarLista() {
       else if (p.editado && temPecas(p)) acoes.push(`<button class="botao" onclick="abrirPecas('${p.id}')">${p.tipo === 'cortes' ? '▶ Ver cortes' : '🖼 Ver slides'} (${p.pecas.length})</button>`,
         ...(p.tipo === 'cortes' && p.revisao && p.status !== 'revisar' ? [`<button class="botao fantasma" onclick="RV.abrir('${p.id}')" title="Ajustar começo e fim dos cortes e gerar de novo (sem o Claude)">✂ Revisar</button>`] : []),
         `<button class="botao fantasma" onclick="abrirEdicao('${p.id}')" title="Pedir um ajuste ou só conferir se está ok">Editar / ajustar</button>`);
-      else if (p.editado) acoes.push(`<button class="botao" onclick="assistir('${p.id}', '${p.orientacao}')">▶ Assistir</button>`, ...(['somente-video', 'video-narracao'].includes(p.formato) ? [`<button class="botao fantasma" onclick="ED.abrir('${p.id}')" title="Cortar, mover textos, trocar palavra da legenda, zoom: prévia na hora, sem o Claude">🎬 Editor</button>`] : []), `<button class="botao fantasma" onclick="abrirEdicao('${p.id}')" title="Pedir um ajuste ou só conferir se está ok">Editar / ajustar</button>`, `<button class="botao fantasma" onclick="irPara('thumb'); TH.abrir('${p.id}')" title="Fazer a thumbnail com um quadro deste vídeo">🖼 ${p.thumb ? 'Thumb ✔' : 'Thumbnail'}</button>`);
+      else if (p.editado) acoes.push(`<button class="botao" onclick="assistir('${p.id}', '${p.orientacao}')">▶ Assistir</button>`, ...(p.formato === 'animado' || p.tipo === 'animado' ? [`<button class="botao fantasma" onclick="CE.abrir('${p.id}')" title="Linha do tempo das cenas: mudar textos, tempos e ordem, ver antes de gerar; só o que mudou é desenhado de novo">🎬 Editor de cenas</button>`] : []), ...(['somente-video', 'video-narracao'].includes(p.formato) ? [`<button class="botao fantasma" onclick="ED.abrir('${p.id}')" title="Cortar, mover textos, trocar palavra da legenda, zoom: prévia na hora, sem o Claude">🎬 Editor</button>`] : []), `<button class="botao fantasma" onclick="abrirEdicao('${p.id}')" title="Pedir um ajuste ou só conferir se está ok">Editar / ajustar</button>`, `<button class="botao fantasma" onclick="irPara('thumb'); TH.abrir('${p.id}')" title="Fazer a thumbnail com um quadro deste vídeo">🖼 ${p.thumb ? 'Thumb ✔' : 'Thumbnail'}</button>`);
       else if (p.status === 'erro') acoes.push(`<button class="botao" onclick="abrirEdicao('${p.id}')">Ver o que houve</button>`);
       else if (p.temPedido && !['enviando', 'revisar'].includes(p.status)) acoes.push(`<button class="botao" onclick="editarAgora('${p.id}')">✨ Editar agora</button>`);
       // grade de 2 colunas: botão principal (verde) ocupa a linha toda; sobrou um secundário sozinho = ele também
@@ -5004,7 +5085,8 @@ async function atualizarEdicao() {
   $('#pe-ajuste .rotulo').textContent = ehEstilo ? 'Quer mudar alguma coisa no estilo?' : 'Quer mudar alguma coisa?';
   const st = $('#pe-status'); st.className = 'status ' + status;
   st.textContent = status === 'na-fila' && e.posicaoFila > 1 ? `Na fila (${e.posicaoFila}º) — espera o vídeo da frente` : NOME_STATUS[status] || status;
-  $('#pe-tempo').textContent = e.inicio ? `Começou às ${hora(e.inicio)} · ${duracao((e.fim || Date.now()) - e.inicio)}${e.fim ? '' : ' até agora'}` : '';
+  $('#pe-tempo').textContent = (e.inicio ? `Começou às ${hora(e.inicio)} · ${duracao((e.fim || Date.now()) - e.inicio)}${e.fim ? '' : ' até agora'}` : '')
+    + (ocupado && e.previsto?.segundos ? ` · costuma levar ~${minutos(e.previsto.segundos)}` : '');
   $('.pe-barra').className = 'pe-barra' + (ocupado ? '' : status === 'erro' ? ' falhou' : ' parada');
   $('.pe-barra').style.display = e.status ? '' : 'none';
 
@@ -5058,6 +5140,18 @@ async function atualizarEdicao() {
 async function atualizarContador() {
   try { $('#contador').textContent = (await (await fetch('/api/projetos')).json()).length; } catch {}
 }
+// previsão da edição do Claude: mediana das últimas edições do mesmo tipo neste PC (projetos/historico-claude.json)
+const minutos = (s) => s >= 90 ? `${Math.round(s / 60)} min` : `${Math.max(10, Math.round(s / 10) * 10)} s`;
+async function mostrarPrevisto(id, el, ajuste = false) {
+  if (!el) return; el.textContent = '';
+  try {
+    const p = await (await fetch(`/api/projetos/${id}/previsto${ajuste ? '?ajuste=1' : ''}`)).json();
+    if (!p.n || !p.segundos) return;
+    el.innerHTML = `⏱ Pelas suas últimas ${p.n > 1 ? p.n + ' edições' : 'edição'} deste tipo, leva <b>~${minutos(p.segundos)}</b>`
+      + (p.turnos ? ` · ~${p.turnos} passos do Claude` : '')
+      + (p.custo ? ` · custo equivalente na API ~US$ ${p.custo.toFixed(2)} <span title="Num plano Pro/Max isso não é cobrado à parte: sai da cota de uso da sua conta.">(no plano Pro/Max, sai da sua cota)</span>` : '');
+  } catch { }
+}
 function assistir(id, orientacao) {
   const v = PROJETOS.find(p => p.id === id)?.versao || Date.now(); // muda depois de um ajuste (não pega o vídeo velho do cache)
   assistirUrl(`/projetos/${id}/video_editado.mp4?v=${v}`, orientacao);
@@ -5080,6 +5174,8 @@ fetch('/api/info').then(r => r.json()).then(d => {
 </script>
 <script src="/ferramentas.js"></script>
 <script src="/editor.js"></script>
+<script src="/cenas.js"></script>
+<script src="/midia.js"></script>
 <script src="/tema.js"></script>
 </body>
 </html>

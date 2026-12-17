@@ -113,3 +113,9 @@
 - Quando o usuário pedir "edite o vídeo video-<nome>": ler o `pedido.json`, montar o `edicao.json`
   a partir do roteiro (o formato já vem escolhido no pedido — não precisa perguntar) e seguir o "Como fazer".
   Se houver mais de um vídeo, juntar na ordem da lista `videos`.
+- **Previsão da edição do Claude** (`interface\edicao-claude.mjs`): cada "Editar agora" que termina anota tipo (formato/cortes/carrossel/
+  estilo), se foi ajuste, tempo, passos (`num_turns`) e custo equivalente na API (`total_cost_usd`) em `projetos\historico-claude.json`
+  (até 300; na 1ª vez começa com as edições guardadas nos `claude.json`). `GET /api/projetos/<id>/previsto[?ajuste=1]` = mediana das
+  últimas 8 que deram certo do mesmo tipo → aparece na tela "Pedido salvo" e no painel durante a edição ("costuma levar ~X").
+  O custo é só referência: no plano Pro/Max ele sai da cota da conta, não é cobrado à parte.
+- **Banco de mídia** (menu, seção Áudio) e **🎬 Editor de cenas** (Meus vídeos, vídeos animados): ver `.claude\docs\midia.md` e `editor-tela.md`.

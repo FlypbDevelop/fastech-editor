@@ -35,6 +35,10 @@ O trabalho do Claude é **transformar o roteiro em cenas** no `edicao.json` — 
 5. `node motor\animado.mjs --pasta video-X --previa` → `trabalho\previa-*.jpg` (1 quadro por cena, segundos).
    **Olhe as folhas**: texto cortado/pequeno demais, cena lotada, cor sem contraste, ícone faltando. `--t 12.5` = um quadro grande.
 6. `node motor\animado.mjs --pasta video-X` → `video_editado.mp4` (~1 min de render por minuto de vídeo; retoma se parar).
+   **Render incremental**: refazer depois de um ajuste só desenha de novo os pedaços de 5 s cujas cenas mudaram (não apague
+   `trabalho\render-animado` entre um ajuste e outro). `--estimar` diz quantos pedaços mudam e o tempo previsto, sem desenhar.
+   Mudar a DURAÇÃO de uma cena empurra as seguintes (refaz dali em diante); com `progresso`/HUD com % muda tudo.
+   **Imagens e vídeos de apoio** sem material do usuário: `node motor\midia.mjs` (banco de mídia livre, ver `.claude\docs\midia.md`).
 7. Skill **conferir-video** (`conferir.mjs` + `folha.mjs --de final --cada 0.75`).
 8. Atalho `projetos\video-X\Editar video do X.bat` (começa com `cd /d "%~dp0..\.."`) (converter para CRLF).
 
@@ -307,5 +311,7 @@ completar com o que você sabe, **liste esses dados na última mensagem como "co
 se referem). Nunca invente fonte ou dado preciso.
 
 ## Proibido
-Voz por IA (a voz é sempre gravada pelo usuário), imagens/vídeos gerados por IA, baixar imagens da internet.
+Voz por IA (a voz é sempre gravada pelo usuário), imagens/vídeos gerados por IA, baixar imagens da internet por fora do
+banco de mídia livre (só `node motor\midia.mjs`: Pexels, Pixabay, Openverse, Wikimedia — com o crédito no `materiais\creditos.txt`
+e avisando o usuário na última mensagem do que entrou e de que licença CC BY pede o crédito na descrição).
 Imagem enviada pelo usuário com marca/logo de terceiros → avisar sobre direitos.

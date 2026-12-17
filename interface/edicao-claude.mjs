@@ -38,6 +38,36 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
 
   const pasta = (id) => path.join(PROJETOS, `${PREFIXO}${id}`);
   const arqEstado = (id) => path.join(pasta(id), 'trabalho', 'claude.json');
+  // HISTÓRICO das edições (projetos/historico-claude.json): tempo, interações e custo equivalente de cada uma → previsão antes da próxima
+  const ARQ_HIST = path.join(PROJETOS, 'historico-claude.json');
+  const tipoDe = (id) => { if (PREFIXO !== 'video-') return PREFIXO.replace(/-$/, ''); try { const p = JSON.parse(fs.readFileSync(path.join(pasta(id), 'pedido.json'), 'utf8')); return p.tipo === 'cortes' || p.tipo === 'carrossel' ? p.tipo : p.formato || p.tipo || 'video'; } catch { return 'video'; } };
+  function anotarHistorico(id, e) {
+    if (!e.inicio || !e.fim || e.cancelado) return;
+    let h = []; try { h = JSON.parse(fs.readFileSync(ARQ_HIST, 'utf8')); } catch { }
+    h.push({ tipo: tipoDe(id), ajuste: !!e.ajuste, ok: e.status === 'pronto', segundos: Math.round((e.fim - e.inicio) / 1000), turnos: e.resultado?.turnos ?? null, custo: e.resultado?.custo ?? null, modelo: e.modelo || '', data: new Date(e.fim).toISOString().slice(0, 10) });
+    try { fs.writeFileSync(ARQ_HIST, JSON.stringify(h.slice(-300))); } catch { }
+  }
+  // 1ª vez: começa com as edições que já estão nos claude.json dos projetos (a atual e o "historico" de cada um)
+  if (!fs.existsSync(ARQ_HIST)) try {
+    const h = [];
+    for (const d of fs.readdirSync(PROJETOS, { withFileTypes: true })) {
+      if (!d.isDirectory() || !d.name.startsWith(PREFIXO)) continue;
+      const id = d.name.slice(PREFIXO.length);
+      let e; try { e = JSON.parse(fs.readFileSync(arqEstado(id), 'utf8')); } catch { continue; }
+      for (const x of [...(e.historico || []), e]) if (x?.inicio && x?.fim && x.fim > x.inicio)
+        h.push({ tipo: tipoDe(id), ajuste: !!x.ajuste, ok: x.status === 'pronto', segundos: Math.round((x.fim - x.inicio) / 1000), turnos: x === e ? e.resultado?.turnos ?? null : null, custo: x === e ? e.resultado?.custo ?? null : null, modelo: x.modelo || '', data: new Date(x.fim).toISOString().slice(0, 10), _fim: x.fim });
+    }
+    h.sort((a, b) => a._fim - b._fim); h.forEach((x) => delete x._fim);
+    if (h.length) fs.writeFileSync(ARQ_HIST, JSON.stringify(h.slice(-300)));
+  } catch { }
+  /** previsão pela MEDIANA das últimas 8 edições que deram certo do mesmo tipo (edição completa e ajuste separados) */
+  function previsto(id, ajuste = false) {
+    let h = []; try { h = JSON.parse(fs.readFileSync(ARQ_HIST, 'utf8')); } catch { }
+    const tipo = tipoDe(id), mesmos = h.filter((x) => x.ok && x.tipo === tipo && !!x.ajuste === !!ajuste).slice(-8);
+    if (!mesmos.length) return { tipo, n: 0 };
+    const med = (k) => { const v = mesmos.map((x) => x[k]).filter((x) => typeof x === 'number').sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
+    return { tipo, n: mesmos.length, segundos: med('segundos'), turnos: med('turnos'), custo: med('custo') };
+  }
   const gravar = (id) => {
     const e = trabalhos.get(id); if (!e) return;
     try { fs.mkdirSync(path.dirname(arqEstado(id)), { recursive: true }); fs.writeFileSync(arqEstado(id), JSON.stringify(e, null, 1)); } catch {}
@@ -387,6 +417,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       }
       etapa(e, 'sistema', e.status !== 'pronto' ? 'A edição parou.' : gerou ? (opcoes.textoPronto || 'Vídeo pronto!') : 'Conferido: o vídeo já estava ok (não precisou refazer).');
       gravar(id);
+      anotarHistorico(id, e);
       atualizarPedido(id, e.status);
       proximo();
     });
@@ -407,8 +438,9 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     // estado para a tela (com a posição na fila)
     estado(id) {
       const e = ler(id); if (!e) return null;
-      return { ...e, posicaoFila: e.status === 'na-fila' ? fila.indexOf(id) + 1 + (rodando ? 1 : 0) : 0 };
+      return { ...e, posicaoFila: e.status === 'na-fila' ? fila.indexOf(id) + 1 + (rodando ? 1 : 0) : 0, previsto: ['editando', 'na-fila'].includes(e.status) ? previsto(id, !!e.ajuste) : null };
     },
+    previsto,
     status(id) { const e = ler(id); return e?.status || null; },
     /** esquece o estado guardado em memória (projeto ou cortes excluídos); não mexe em edição rodando/na fila */
     esquecer(id) { if (rodando?.id === id || fila.includes(id)) return false; trabalhos.delete(id); return true; },

@@ -51,7 +51,14 @@ Pedido vem da interface (menu **Vídeo animado**) com `pedido.json` (`formato`/`
   3. `node motor\animado.mjs --pasta video-X` → `video_editado.mp4`; conferir com `conferir.mjs` e `folha.mjs --de final`.
   4. Atalho `projetos\video-X\Editar video do X.bat` (começa com `cd /d "%~dp0..\.."`).
 - Números/leis/prazos que o Claude completar sozinho: avisar o usuário para conferir antes de postar.
-- `trabalho\render-animado` ocupa ~150 MB por minuto; pode apagar (botão 🧹 Limpar arquivos temporários em Meus vídeos).
+- `trabalho\render-animado` ocupa ~150 MB por minuto; pode apagar (botão 🧹 Limpar arquivos temporários em Meus vídeos), mas é dele
+  que vem o **render incremental**: cada pedaço de 5 s tem uma impressão digital (o que vale para o vídeo todo + só as cenas que
+  aparecem nele, com 2 s de folga para as transições); só os pedaços que mudaram são desenhados de novo. Antes de aproveitar
+  pedaços velhos o motor desenha 1 quadro de até 2 deles e compara (PSNR ≥ 38 dB); se não bater, desenha tudo.
+  `--estimar` → linha `ESTIMATIVA {json}` (pedaços, quais faltam, segundos previstos pelas medições em `trabalho\medidas-render.json`
+  e `projetos\medidas-render.json`, tempos de cada cena); `--config trabalho\x.json` usa outro edicao.json (prévias do Editor de cenas);
+  `--trecho a-b` aproveita os quadros dos pedaços que não mudaram.
+- **Editor de cenas** (🎬 em Meus vídeos, sem o Claude): ver `.claude\docs\editor-tela.md`.
 
 ## ESTILOS DE EDIÇÃO
 Campo `"estilo"` no `edicao.json`, escolhido na tela ("Estilo de edição", com miniatura em `interface\publico\estilos\<id>.jpg`);

@@ -18,3 +18,20 @@ Botão **🎬 Editor** em Meus vídeos (vídeos `somente-video` e `video-narraca
   índice `i` de cada palavra no `palavras_enxuto.json`.
 - A tela solta o vídeo da prévia antes de aplicar e o servidor fecha o arquivo quando o player desiste (`enviarStream`): no Windows um
   arquivo aberto não pode ser trocado.
+
+## EDITOR DE CENAS (vídeo animado, na tela, sem o Claude)
+Botão **🎬 Editor de cenas** em Meus vídeos (vídeos animados já gerados). Código: `interface\editor-cenas.mjs` (rotas
+`/api/projetos/<id>/cenas[/estimar|quadro|previa|aplicar|job|cancelar|arquivo]`) + `interface\publico\cenas.js` (janela `#m-cenas`, CSS no `editor.css`).
+- Linha do tempo com as faixas **Cenas** (cada bloco = uma cena; puxar a borda direita = duração), **Fala** (palavras da narração, só
+  para guiar) e **Refazer** (os pedaços de 5 s que vão ser desenhados de novo). O vídeo que toca é o já gerado; as mudanças aparecem por
+  **🖼 Ver com as mudanças** (um quadro da cena escolhida, `animado.mjs --config trabalho\edicao-editor.json --t`) e **▶ Prévia de 10 s**
+  (`--trecho`, sem legenda/música/efeitos, com a narração por cima; aproveita os quadros já desenhados).
+- Painel da cena: textos simples (txt, titulo, sub, selo...), listas (um item por linha), itens com título/texto/valor, lados A/B da
+  comparação, imagem/vídeo (materiais da pasta ou **🔎 Buscar no banco de mídia**), duração, transição de entrada e **Avançado (JSON)**.
+  Ações: apagar, duplicar, mover ↑↓, cena nova (texto, título, lista, número, alerta, pergunta, final).
+- **Com narração as cenas seguem a fala**: a borda muda só a troca entre a cena e a próxima (o total não muda), apagar faz a vizinha
+  ocupar o tempo, "duplicar" vira **✂ Dividir em duas** e mover ↑↓ fica desligado (também quando alguma cena tem `t` fixo).
+  Sem narração, mudar a duração/apagar/duplicar empurra as cenas seguintes e os `carimbos`/`sons` avulsos andam junto.
+- Cada mudança pede `--estimar` (500 ms depois): o motor devolve os tempos de verdade de cada cena e quantos pedaços mudam; o rodapé
+  mostra "Vai desenhar N de M pedaços · ~X". **Aplicar e gerar** guarda o edicao.json anterior em `trabalho\edicao-antes-do-editor.json`,
+  grava o novo e roda o `animado.mjs` (render incremental). Recusa se o Claude está editando o vídeo.

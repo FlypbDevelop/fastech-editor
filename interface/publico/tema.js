@@ -85,6 +85,7 @@
     roteiro: 'texto ideia script', animado: 'do zero motion explicativo 3d', carrossel: 'instagram post slides imagens feed stories',
     thumb: 'thumbnail capa miniatura youtube imagem', marca: 'brand kit logo cores identidade vinheta abertura encerramento', youtube: 'canal metricas upload seo comentarios',
     atualizacao: 'atualizar versao nova update programa baixar',
+    midia: 'fotos videos imagens b-roll broll banco de imagens pexels pixabay stock livre direitos',
   };
   const ABAS_YT = [['ideias', 'Ideias (achar vídeos que bombaram)'], ['lives', 'Lives (ao vivo, mais assistidas)'], ['painel', 'Painel (métricas)'], ['upload', 'Upload'], ['seo', 'SEO dos vídeos'], ['engajamento', 'Comentários'], ['conexoes', 'Conexões e credenciais']];
   const iconeYt = itens.find((i) => i.tela === 'youtube')?.icone || '';

@@ -58,7 +58,8 @@ Todo conteúdo gerado é **mobile-first, vertical, proporção 9:16**.
   e captura **quadro a quadro**.
 - **ffmpeg** via **`ffmpeg-static` 5.2.0** junta quadros + áudio no MP4.
   - Codificação por GPU, nesta ordem de tentativa: **NVENC → Quick Sync → AMF**; se nenhuma funcionar, **x264**.
-- Gravação em **pedaços de 5 s**, vários em paralelo, com **retomada** de onde parou se for interrompida.
+- Gravação em **pedaços de 5 s**, vários em paralelo, com **retomada** de onde parou se for interrompida. No vídeo animado o render é
+  **incremental**: refazer depois de um ajuste só desenha de novo os pedaços cujas cenas mudaram.
 
 ### VERSÃO GRÁTIS × KIT PREMIUM
 - O programa (motor + todos os menus) é grátis e vem com as **bibliotecas vazias**: só o estilo `padrao` (Explicativo), a transição
@@ -203,7 +204,7 @@ Abrir VolktraEditor.bat · Instalar VolktraEditor.bat · Atualizar VolktraEditor
   `tutorial.html`, `animado.mjs`, `animado.html`, `visuais.mjs` (paletas, ícones, estilos de edição e transições),
   `premium.mjs` (carrega o Kit Premium), `amostras-transicoes.mjs`, `previas-estilos.mjs` (prévias em pé/deitada de cada estilo), `folha.mjs`, `fontes.mjs`, `temas.mjs`,
   `voz.mjs`, `conferir.mjs`, `juntar.mjs`, `ritmo.mjs` (trechos parados), `cortes-animado.mjs` (cortes em pé de animado), `enxugar.mjs` (corta pausas/vícios), `fala.mjs` (tira [Música] e laços do Whisper), `aovivo.mjs` (grava live ao vivo), `chat.mjs` (chat da live), `marca.mjs` (Brand Kit), `cortes.mjs` (vídeo longo → curtos),
-  `carrossel.mjs` (slides em imagem), `efeitos.mjs` (efeitos sonoros), `musica.mjs` (músicas), `sons.mjs` (biblioteca de sons do
+  `carrossel.mjs` (slides em imagem), `midia.mjs` (banco de mídia livre), `efeitos.mjs` (efeitos sonoros), `musica.mjs` (músicas), `sons.mjs` (biblioteca de sons do
   usuário), `dependencias.mjs`, `instalar.mjs`) + `motor\modelos\` (modelo local de ruído).
 - `modelos-voz\` — modelos do Whisper (baixados pelo instalador). `node_modules\` — bibliotecas (o instalador refaz).
 - `projetos\voz-<nome>\` — uma pasta por narração aprimorada (ver "APRIMORADOR DE VOZ").
@@ -237,7 +238,8 @@ Os detalhes de cada área ficam fora deste arquivo (para ele não pesar em todo 
 | Aprimorar voz | `.claude\docs\voz.md` |
 | Fontes, sons e músicas, temas da legenda | `.claude\docs\bibliotecas.md` |
 | Minha marca (Brand Kit) | `.claude\docs\marca.md` |
-| Editor de linha do tempo (🎬 Editor) | `.claude\docs\editor-tela.md` |
+| Editor de linha do tempo (🎬 Editor) e Editor de cenas do vídeo animado | `.claude\docs\editor-tela.md` |
+| Banco de mídia livre (fotos e vídeos sem direitos: Pexels, Pixabay, Openverse, Wikimedia) | `.claude\docs\midia.md` |
 | Thumbnail e Gravar narração | `.claude\docs\thumbnail-gravar.md` |
 | Área YouTube | `.claude\docs\youtube.md` |
 | Interface gráfica (servidor, janela, menu, "Editar agora", Importar biblioteca) | `.claude\docs\interface.md` |

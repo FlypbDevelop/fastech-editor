@@ -11,6 +11,9 @@
 //   node motor\animado.mjs --pasta video-NOME --t 12.5     um quadro grande → trabalho\quadro-12.5.jpg
 //   node motor\animado.mjs --pasta video-NOME --diagnostico  mundo de blocos: personagem dentro de bloco / flutuando → trabalho\diagnostico.json
 //   node motor\animado.mjs --pasta video-NOME --tempos     só mostra a duração de cada cena
+//   node motor\animado.mjs --pasta video-NOME --estimar    quantos pedaços de 5 s mudaram e o tempo previsto (linha "ESTIMATIVA {json}")
+//   --config trabalho\x.json   usa outro arquivo no lugar do edicao.json (prévias do Editor de cenas)
+//   RENDER INCREMENTAL: refazer o vídeo só desenha de novo os pedaços de 5 s cujas cenas mudaram (o resto é aproveitado)
 //   node motor\visuais.mjs                                  lista paletas, cores e ícones
 //
 // video-NOME\edicao.json (tipo "animado"):
@@ -200,7 +203,10 @@ const FFMPEG = exigirFfmpeg();
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const tem = (n) => process.argv.includes('--' + n);
 const PASTA = resolverPasta(arg('pasta', '.'));
-const CFG = JSON.parse(fs.readFileSync(path.join(PASTA, 'edicao.json'), 'utf8').replace(/^﻿/, ''));
+// --config trabalho/x.json = outro edicao.json (o Editor de cenas desenha a prévia das mudanças sem gravar no edicao.json)
+const ARQ_CFG = arg('config') ? path.resolve(PASTA, arg('config')) : path.join(PASTA, 'edicao.json');
+const CFG = JSON.parse(fs.readFileSync(ARQ_CFG, 'utf8').replace(/^﻿/, ''));
+const ESTIMAR = tem('estimar'); // só calcula quantos pedaços faltam desenhar e o tempo (linha "ESTIMATIVA {json}")
 aplicarMarca(CFG); // cores, fontes e @ da marca (motor/marca.mjs) viram o padrão
 const TRAB = path.join(PASTA, 'trabalho');
 fs.mkdirSync(TRAB, { recursive: true });
@@ -772,6 +778,7 @@ for (const c of cenas.filter((x) => x.tipo === 'video')) {
   const cartao = c.modo === 'cartao'; // "cartao": o clipe inteiro (sem cortar) num cartão no meio da tela
   const h = hash({ a: c.arquivo, s: st.size, m: st.mtimeMs, de: c.de || 0, vel: R ? 'rampa' : vel, congelar, len: +len.toFixed(2), W, H, FPS, cartao, tam: c.tamanho || 0 });
   const rel = `trabalho/video-quadros/${h}`, dir = path.join(PASTA, rel), ok = path.join(dir, 'ok.txt');
+  if (!fs.existsSync(ok) && ESTIMAR) { c.quadros = { dir: rel, pendente: true }; continue; } // estimativa: não tira os quadros (conta como cena mudada)
   if (!fs.existsSync(ok)) {
     log(`Tirando os quadros do vídeo "${c.arquivo}" (cena ${c.indice + 1})...`);
     fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
@@ -846,11 +853,44 @@ const marcaImagens = [...imagens, ...modelos3d].map((a) => { const st = fs.statS
 const hRender = hash({ cfgRender, HTML, MOTION_JS, KIT_JS_TXT, tres: TEM_3D ? TRES_JS : null, blocos: TEM_BLOCOS ? BLOCOS_JS + BLOCOS_ILHA_JS : null, marcaImagens, fontes: [fonteTitulo, fonteTexto, ...Object.values(FONTES_EXTRAS_OK)].filter(Boolean).map((f) => fs.statSync(path.join(RAIZ, 'fontes', f)).size) });
 const N_FINAL = Math.round(DUR * FPS);
 
+// ------------------------------------------------------------------ RENDER INCREMENTAL
+// Cada pedaço de 5 s tem a sua "impressão digital": o que vale para o vídeo todo (estilo, paleta, página, fontes...) + SÓ as cenas
+// que aparecem nele (com MARGEM_INC s de folga para as transições). Mudou o texto de uma cena → só os pedaços dela são desenhados
+// de novo; mudou a duração → os pedaços dali para a frente (as cenas andam). A duração total só entra quando algo da tela depende
+// dela (barrinha de progresso, HUD com %). Antes de aproveitar pedaços velhos, uma amostra deles é desenhada de novo e comparada
+// (conferirAmostra): se não bater, desenha tudo.
+const MARGEM_INC = 2;
+const { cenas: _cn, imagens: _im, modelos3d: _md, falaCaixa: _fc, motionBlur: _mb, dur: _du, ...cfgGlobal } = cfgRender;
+const marcaApresentador = AP ? marcaImagens.filter(([a]) => Object.values(AP.poses || {}).includes(a)) : [];
+const hGlobal = hash({
+  cfgGlobal, nCenas: cenas.length, dur: cfgRender.progresso || cfgRender.estilo?.hud ? DUR : null,
+  mb: MOTION_BLUR ? { ...MOTION_BLUR, janelas: undefined } : null,
+  HTML, MOTION_JS, KIT_JS_TXT, tres: TEM_3D ? TRES_JS : null, blocos: TEM_BLOCOS ? BLOCOS_JS + BLOCOS_ILHA_JS : null, marcaApresentador,
+  fontes: [fonteTitulo, fonteTexto, ...Object.values(FONTES_EXTRAS_OK)].filter(Boolean).map((f) => fs.statSync(path.join(RAIZ, 'fontes', f)).size),
+});
+const jsonCena = cenas.map((c) => JSON.stringify(c));
+function hashPedaco(ini, fim) { // ini/fim em quadros
+  const a = ini / FPS - MARGEM_INC, b = fim / FPS + MARGEM_INC;
+  const cs = []; cenas.forEach((c, i) => { if (c.fim > a && c.ini < b) cs.push([i, jsonCena[i]]); });
+  const arqs = marcaImagens.filter(([arq]) => cs.some(([, j]) => j.includes(JSON.stringify(arq).slice(1, -1))));
+  return hash({ hGlobal, ini, fim, cs, arqs,
+    falas: FALA_GRUPOS.filter((g) => g.t1 > a && g.t0 < b), mb: (MOTION_BLUR?.janelas || []).filter(([x, y]) => y > a && x < b) });
+}
+// medições de velocidade (para a estimativa): as deste vídeo + a média por estilo/orientação em projetos\medidas-render.json
+const ARQ_MEDIDAS = path.join(TRAB, 'medidas-render.json'), ARQ_MEDIDAS_GERAL = path.join(RAIZ, 'projetos', 'medidas-render.json');
+const CHAVE_MEDIDA = `${ESTILO_ID}|${HORIZONTAL ? 'h' : 'v'}|${TEM_3D || TEM_BLOCOS ? '3d' : '2d'}`;
+function medidas() { const m = lerJson(ARQ_MEDIDAS) || {}, g = lerJson(ARQ_MEDIDAS_GERAL)?.[CHAVE_MEDIDA] || {}; return { ...g, ...Object.fromEntries(Object.entries(m).filter(([, v]) => v != null)) }; }
+function anotarMedida(campos) { // média móvel: a medida nova pesa 60%
+  const junta = (velho, novo) => Object.fromEntries(Object.entries({ ...velho, ...novo }).map(([k, v]) => [k, velho?.[k] != null && novo[k] != null ? +(velho[k] * 0.4 + novo[k] * 0.6).toFixed(3) : v]));
+  try { fs.writeFileSync(ARQ_MEDIDAS, JSON.stringify(junta(lerJson(ARQ_MEDIDAS) || {}, campos))); } catch { }
+  try { const g = lerJson(ARQ_MEDIDAS_GERAL) || {}; g[CHAVE_MEDIDA] = junta(g[CHAVE_MEDIDA] || {}, campos); fs.mkdirSync(path.dirname(ARQ_MEDIDAS_GERAL), { recursive: true }); fs.writeFileSync(ARQ_MEDIDAS_GERAL, JSON.stringify(g, null, 1)); } catch { }
+}
+
 async function abrirPaginas(qtd, aoAbrir) {
   const pw = playwright();
   const browser = await abrirNavegador(pw);
   try {
-    await Promise.all(Array.from({ length: qtd }, async () => {
+    await Promise.all(Array.from({ length: qtd }, async (_, k) => {
       const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => { console.log('[erro na página]', e.message); process.exit(2); });
@@ -877,7 +917,7 @@ async function abrirPaginas(qtd, aoAbrir) {
       await page.waitForFunction(() => window.PRONTO === true || window.ERRO, null, { timeout: 120000 });
       const erro = await page.evaluate(() => window.ERRO);
       if (erro) falhar('Erro ao preparar a página: ' + erro);
-      await aoAbrir(page);
+      await aoAbrir(page, k);
       await ctx.close();
     }));
   } finally { await browser.close(); }
@@ -933,9 +973,16 @@ if (arg('trecho') !== undefined) {
   const [a, b] = String(arg('trecho')).split('-').map(Number), n0 = Math.max(0, Math.round(a * FPS)), n1 = Math.min(N_FINAL, Math.round(b * FPS));
   const DIR_T = path.join(TRAB, `trecho-${hRender.slice(0, 6)}-${W}x${H}-${n0}-${n1}`); fs.mkdirSync(DIR_T, { recursive: true }); // vertical e horizontal do mesmo trecho não se misturam
   const arqQ = (n) => path.join(DIR_T, String(n - n0).padStart(6, '0') + '.jpg');
-  const fila = []; for (let i = n0; i < n1; i += PEDACO) fila.push([i, Math.min(n1, i + PEDACO)]); // pedaços seguidos por página, como no vídeo inteiro
-  log(`Trecho ${a}–${b} s: ${n1 - n0} quadros...`);
-  await abrirPaginas(Math.min(PARALELO, fila.length), async (page) => {
+  // render incremental: quadros de pedaços do vídeo inteiro que continuam iguais (mesma impressão digital) são copiados, não desenhados
+  const DIR_R0 = path.join(TRAB, 'render-animado'); let copiados = 0;
+  for (let k = Math.floor(n0 / PEDACO); k * PEDACO < n1; k++) {
+    const ini = k * PEDACO, fim = Math.min(N_FINAL, ini + PEDACO), mk = path.join(DIR_R0, `pedaco-${String(k).padStart(3, '0')}.ok`);
+    if (!fs.existsSync(mk) || fs.readFileSync(mk, 'utf8') !== hashPedaco(ini, fim)) continue;
+    for (let n = Math.max(n0, ini); n < Math.min(n1, fim); n++) { const q = path.join(DIR_R0, String(n).padStart(6, '0') + '.jpg'); if (fs.existsSync(q) && !fs.existsSync(arqQ(n))) { fs.copyFileSync(q, arqQ(n)); copiados++; } }
+  }
+  const fila = []; for (let i = n0; i < n1; i += PEDACO) { const j = Math.min(n1, i + PEDACO); for (let n = i; n < j; n++) if (!fs.existsSync(arqQ(n))) { fila.push([i, j]); break; } } // pedaços seguidos por página, como no vídeo inteiro
+  log(`Trecho ${a}–${b} s: ${n1 - n0} quadros${copiados ? ` (${copiados} aproveitados do vídeo já desenhado)` : ''}...`);
+  if (fila.length) await abrirPaginas(Math.min(PARALELO, fila.length), async (page) => {
     while (fila.length) { const [i0, i1] = fila.shift(); for (let n = i0; n < i1; n++) if (!fs.existsSync(arqQ(n))) salvar(await page.evaluate((n) => window.desenhar(n), n), arqQ(n)); }
   });
   const saida = path.resolve(PASTA, arg('saida', `trabalho/trecho-${a}-${b}.mp4`)); fs.mkdirSync(path.dirname(saida), { recursive: true });
@@ -950,31 +997,77 @@ fs.mkdirSync(DIR_R, { recursive: true });
 const pedacos = [];
 for (let ini = 0; ini < N_FINAL; ini += PEDACO) pedacos.push({ k: pedacos.length, ini, fim: Math.min(N_FINAL, ini + PEDACO) });
 const marca = (p) => path.join(DIR_R, `pedaco-${String(p.k).padStart(3, '0')}.ok`);
-const faltam = pedacos.filter((p) => !fs.existsSync(marca(p)) || fs.readFileSync(marca(p), 'utf8') !== `${hRender}:${p.ini}-${p.fim}`);
+const arqQuadro = (n) => path.join(DIR_R, String(n).padStart(6, '0') + '.jpg');
+for (const p of pedacos) p.h = hashPedaco(p.ini, p.fim);
+const pronto = (p) => fs.existsSync(marca(p)) && fs.readFileSync(marca(p), 'utf8') === p.h && fs.existsSync(arqQuadro(p.fim - 1));
+const faltam = pedacos.filter((p) => !pronto(p));
+const ARQ_BASE = path.join(TRAB, 'base.mp4');
+const hBase = hash({ pedacos: pedacos.map((p) => p.h), N_FINAL });
+const baseOk = lerJson(path.join(TRAB, 'base.json'))?.hash === hBase && fs.existsSync(ARQ_BASE);
+
+// --estimar: quanto falta desenhar e quanto tempo deve levar (Editor de cenas, antes de aplicar)
+if (ESTIMAR) {
+  const m = medidas(), pp = Math.min(PARALELO, Math.max(1, faltam.length));
+  const sPedaco = m.sPedaco ?? (TEM_3D || TEM_BLOCOS ? 40 : 14); // s para UMA página desenhar um pedaço de 5 s
+  const desenhar = faltam.length ? Math.ceil(faltam.length / pp) * sPedaco + 8 : 0; // + abrir o navegador
+  const base = baseOk ? 0 : (m.sBasePorMin ?? 12) * DUR / 60, acab = (m.sAcabPorMin ?? 25) * DUR / 60;
+  const mudadas = [...new Set(faltam.flatMap((p) => cenas.map((c, i) => (c.fim > p.ini / FPS && c.ini < p.fim / FPS ? i : -1)).filter((i) => i >= 0)))];
+  console.log('ESTIMATIVA ' + JSON.stringify({ pedacos: pedacos.length, faltam: faltam.length, quais: faltam.map((p) => p.k), segPedaco: PEDACO / FPS, duracao: +DUR.toFixed(2), cenasNosPedacos: mudadas, segundos: Math.round(desenhar + base + acab), medido: m.sPedaco != null,
+    tempos: cenas.map((c) => [+c.ini.toFixed(3), +c.fim.toFixed(3)]) }));
+  process.exit(0);
+}
+
+// confere se os pedaços aproveitados continuam iguais: desenha 1 quadro de até 2 deles (o vizinho de um mudado e um longe) e compara
+async function conferirAmostra(page) {
+  const usados = pedacos.filter((p) => !faltam.includes(p));
+  if (!faltam.length || !usados.length) return true;
+  const vizinho = usados.find((p) => faltam.some((f) => Math.abs(f.k - p.k) === 1)) || usados[0];
+  const longe = usados.reduce((m, p) => { const d = Math.min(...faltam.map((f) => Math.abs(f.k - p.k))); return d > m.d ? { p, d } : m; }, { p: null, d: -1 }).p;
+  for (const p of [...new Set([vizinho, longe].filter(Boolean))]) {
+    const n = p.ini + Math.floor((p.fim - p.ini) / 2), velho = arqQuadro(n), novo = path.join(TRAB, 'conferir-quadro.jpg');
+    if (!fs.existsSync(velho)) return false;
+    salvar(await page.evaluate((n) => window.desenhar(n), n), novo);
+    if (fs.readFileSync(novo).equals(fs.readFileSync(velho))) continue;
+    // não é igual byte a byte: mede a diferença (PSNR; acima de 38 dB = igual a olho nu)
+    const r = String(spawnSync(FFMPEG, ['-hide_banner', '-i', novo, '-i', velho, '-lavfi', 'psnr', '-f', 'null', '-']).stderr);
+    const db = /average:inf/.test(r) ? Infinity : +(r.match(/average:([\d.]+)/)?.[1] ?? 0);
+    if (db < 38) { log(`   a conferência achou diferença no pedaço ${p.k + 1} (${db.toFixed(1)} dB): desenhando o vídeo todo de novo`); return false; }
+  }
+  log('   conferido: os pedaços aproveitados continuam iguais');
+  return true;
+}
+
 log(`Vídeo animado: ${cenas.length} cenas, ${DUR.toFixed(1)} s, ${W}x${H}${NARR ? ', com narração' : ', sem narração'}.`);
 if (faltam.length) {
-  log(`1/3 Desenhando ${faltam.length} de ${pedacos.length} pedaços de 5 s (${PARALELO} em paralelo)...`);
-  const fila = [...faltam]; let feitos = 0; const t0 = Date.now();
-  await abrirPaginas(Math.min(PARALELO, fila.length), async (page) => {
+  const parcial = faltam.length < pedacos.length;
+  log(`1/3 Desenhando ${faltam.length} de ${pedacos.length} pedaços de 5 s (${PARALELO} em paralelo)${parcial ? ` — os outros ${pedacos.length - faltam.length} não mudaram e são aproveitados` : ''}...`);
+  const fila = [...faltam]; let feitos = 0; const t0 = Date.now(), tempos = [];
+  let liberar; const conferido = new Promise((ok) => (liberar = ok));
+  await abrirPaginas(Math.min(PARALELO, fila.length), async (page, k) => {
+    if (k === 0) { // a 1ª página confere a amostra antes; as outras esperam a resposta
+      try { if (parcial && !(await conferirAmostra(page))) { for (const p of pedacos) if (!fila.includes(p) && !faltam.includes(p)) fila.push(p); faltam.push(...pedacos.filter((p) => !faltam.includes(p))); } }
+      finally { liberar(); }
+    } else await conferido;
     while (fila.length) {
-      const p = fila.shift();
-      for (let n = p.ini; n < p.fim; n++) salvar(await page.evaluate((n) => window.desenhar(n), n), path.join(DIR_R, String(n).padStart(6, '0') + '.jpg'));
-      fs.writeFileSync(marca(p), `${hRender}:${p.ini}-${p.fim}`);
-      feitos++;
+      const p = fila.shift(), tp = Date.now();
+      for (let n = p.ini; n < p.fim; n++) salvar(await page.evaluate((n) => window.desenhar(n), n), arqQuadro(n));
+      fs.writeFileSync(marca(p), p.h);
+      feitos++; tempos.push((Date.now() - tp) / 1000 * PEDACO / (p.fim - p.ini));
       const seg = (Date.now() - t0) / 1000;
       log(`   pedaço ${p.k + 1}/${pedacos.length} pronto (${feitos}/${faltam.length}, ${seg.toFixed(0)} s, faltam ~${(seg / feitos * (faltam.length - feitos)).toFixed(0)} s)`);
     }
   });
+  if (tempos.length) anotarMedida({ sPedaco: +(tempos.reduce((a, b) => a + b, 0) / tempos.length).toFixed(2) });
 }
 
 // ------------------------------------------------------------------ 2. base.mp4 (só imagem)
-const ARQ_BASE = path.join(TRAB, 'base.mp4');
-const hBase = hash({ hRender, N_FINAL });
-if (lerJson(path.join(TRAB, 'base.json'))?.hash !== hBase || !fs.existsSync(ARQ_BASE)) {
+if (!baseOk || faltam.length) {
   log('2/3 Montando o vídeo base...');
+  const tb = Date.now();
   const cod = codificar(['-framerate', String(FPS), '-i', path.join(DIR_R, '%06d.jpg'), '-frames:v', String(N_FINAL)], ['-r', String(FPS), '-an'], ARQ_BASE);
   log('   codificado com', cod);
   fs.writeFileSync(path.join(TRAB, 'base.json'), JSON.stringify({ hash: hBase }));
+  anotarMedida({ sBasePorMin: +((Date.now() - tb) / 1000 / Math.max(0.1, DUR / 60)).toFixed(2) });
 }
 
 // ------------------------------------------------------------------ 3. acabamento (editar.mjs): narração, legenda, música, sons
@@ -1006,7 +1099,9 @@ const final = {
 };
 fs.writeFileSync(path.join(TRAB, 'edicao-final.json'), JSON.stringify(final, null, 1));
 log('3/3 Música, efeitos sonoros' + (NARR ? ', narração e legenda' : '') + '...');
+const tAcab = Date.now();
 const r = spawnSync(process.execPath, [path.join(MOTOR, 'editar.mjs'), '--pasta', PASTA, '--config', 'trabalho/edicao-final.json'], { stdio: 'inherit' });
+if (r.status === 0) anotarMedida({ sAcabPorMin: +((Date.now() - tAcab) / 1000 / Math.max(0.1, DUR / 60)).toFixed(2) });
 process.exit(r.status ?? 1);
 
 // ------------------------------------------------------------------ navegador com placa de vídeo (Edge -> Chrome -> Chromium -> CPU)
