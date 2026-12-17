@@ -315,6 +315,8 @@ for (const [k, c] of CORTES.entries()) {
   if (ANIM) { Object.assign(cfgCorte, { encaixe: 'cortar', focoX: 0.5, musica: false, fundo: { normal: 1, narrando: 1 } }); delete cfgCorte.animado; delete cfgCorte.zoomVertical; }
   if (rosto) Object.assign(cfgCorte, { encaixe: 'cortar', focoX: 0.5, focoY: 0.5 }); // o quadro já sai 9:16 enquadrado no rosto
   if (c.enxugar !== undefined) cfgCorte.enxugar = c.enxugar;
+  // ajuste da legenda só deste corte (ex.: "trechos" no tempo do corte, para a legenda sumir onde a cena do animado já escreve a fala)
+  if (c.legenda) cfgCorte.legenda = { ...(cfgCorte.legenda || {}), ...c.legenda };
   if (LAY) { // o quadro já sai montado em 9:16: legenda e textos que pulam na altura certa do layout
     Object.assign(cfgCorte, { encaixe: 'cortar', focoX: 0.5, carimboY: CFG.carimboY ?? LAY.carimboY });
     cfgCorte.legenda = { ...(CFG.legenda || {}), y: LAY.legendaY };

@@ -105,6 +105,9 @@ nem recorte do vídeo deitado). Código: `motor\cortes-animado.mjs` + `motor\cor
   vídeo pronto já tem narração, música e efeitos), sem `layout`, `recorte`, `enxugar` nem `seguirRosto`. Os textos do próprio animado
   (placa, HUD, títulos) já aparecem no quadro em pé: use poucos carimbos (gancho no começo + chamada no fim), em cima (`carimboY` ~470)
   para não brigar com o HUD.
+- Animado cheio de texto na tela (listas, números, cinético): a legenda por cima encavala com a cena. Cada corte aceita
+  `"legenda": { "trechos": [[ini, fim]] }` (tempo do CORTE, somado trecho a trecho na compilação), que entra por cima da `legenda` geral:
+  copie os `legenda.trechos` do edicao.json da origem (onde ela só mostrava legenda sobre vídeo/gravação) convertidos para o corte.
 - O `cortes.mjs` desenha cada trecho com `animado.mjs --orientacao vertical --trecho a-b` (~1,3 s de espera por segundo de corte) e
   junta o som do `longo.mp4`. No mundo de blocos a câmera fica no mesmo lugar do vídeo deitado e só a lente fecha (`zoomVertical`
   2,2 = mostra ~1/2,2 da largura do plano aberto; close fecha menos). Prévia de um quadro: `animado.mjs --pasta <origem>
