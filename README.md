@@ -8,7 +8,7 @@
 Você manda o vídeo (ou só o roteiro), o VolktraEditor devolve pronto para postar:
 legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cortes e thumbnail.
 
-![Versão](https://img.shields.io/badge/versão-1.0.0-22F23C?style=for-the-badge&labelColor=000000)
+![Versão](https://img.shields.io/badge/versão-1.1.1-22F23C?style=for-the-badge&labelColor=000000)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22F23C?style=for-the-badge&labelColor=000000&logo=windows&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-22F23C?style=for-the-badge&labelColor=000000&logo=nodedotjs&logoColor=white)
 ![Formato](https://img.shields.io/badge/formato-9%3A16%20·%201080×1920-22F23C?style=for-the-badge&labelColor=000000)
@@ -557,7 +557,7 @@ Prévias reais, geradas pelo motor (cada estilo também sai deitado, em 16:9):
 Quem compra recebe o arquivo **`VolktraEditor-Kit-Premium-<versão>.zip`**. Dentro dele vêm:
 
 ```
-VolktraEditor-Kit-Premium-1.0.0\
+VolktraEditor-Kit-Premium-1.1.0\
 ├─ Instalar Kit Premium.bat
 ├─ LEIA-ME do Kit Premium.txt
 └─ premium\                  ← é ESTA pasta que vai para dentro do VolktraEditor
@@ -582,11 +582,11 @@ Ficou certo se existir o arquivo `VolktraEditor\premium\kit.json`. Para conferir
 
 ```powershell
 node motor\premium.mjs
-# Kit Premium instalado: Kit Premium VolktraEditor 1.0.0
+# Kit Premium instalado: Kit Premium VolktraEditor 1.1.0
 #   estilos 17 · paletas 25 · transições 25 · músicas 24 · efeitos 76 · ...
 ```
 
-> ⚠️ **Erro comum:** colar a pasta do .zip inteira (`VolktraEditor\VolktraEditor-Kit-Premium-1.0.0\premium`). Assim o programa
+> ⚠️ **Erro comum:** colar a pasta do .zip inteira (`VolktraEditor\VolktraEditor-Kit-Premium-1.1.0\premium`). Assim o programa
 > não acha o kit. A pasta `premium` precisa ficar **direto** dentro da pasta do VolktraEditor: `VolktraEditor\premium`.
 
 - **Kit novo:** é só instalar o .zip novo do mesmo jeito. A pasta `premium\` é trocada inteira, e os seus projetos, sons,
