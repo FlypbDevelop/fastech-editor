@@ -833,7 +833,7 @@
             <div class="c-baixados" id="c-baixados"></div>
             <p class="dica" style="margin:8px 0 0">Usa o mesmo arquivo (não baixa de novo). Se a fala já foi reconhecida, também não precisa reconhecer de novo.</p>
           </div>
-          <label class="ig-check" id="c-revisar-op" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera (ajuste não gasta Claude)"><input type="checkbox" id="c-revisar" checked> ✂ Revisar os cortes antes de gerar <small style="color:var(--texto-3)">(recomendado: ajuste começo e fim sem esperar o Claude)</small></label>
+          <label class="ig-check" id="c-revisar-op" title="A IA escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera (ajuste não gasta Claude)"><input type="checkbox" id="c-revisar" checked> ✂ Revisar os cortes antes de gerar <small style="color:var(--texto-3)">(recomendado: ajuste começo e fim sem esperar a IA)</small></label>
           <label class="ig-check escondido" id="c-chat-op" title="Momentos em que o chat explodiu (risadas, CLIPA, Super Chat) viram sinal forte de corte bom"><input type="checkbox" id="c-chat" checked> 💬 Usar o chat da live para achar os melhores momentos <small style="color:var(--texto-3)">(YouTube e Twitch ao vivo)</small></label>
           <div id="c-src-arquivo" style="margin-top:12px">
           <div class="soltar" id="c-soltar">
@@ -949,13 +949,13 @@
         </div>
         <div class="bloco largo">
           <h2><span class="num">6</span> O que você quer nos cortes <span class="opcional">opcional</span></h2>
-          <p class="dica">Assuntos, momentos, tom, o que evitar. Vazio = o Claude escolhe os melhores momentos sozinho.</p>
+          <p class="dica">Assuntos, momentos, tom, o que evitar. Vazio = a IA escolhe os melhores momentos sozinho.</p>
           <textarea class="campo baixo" id="c-roteiro" placeholder="Ex.:
 - Foco nas partes em que ele conta histórias engraçadas
 - Evitar a parte de propaganda (20:00 a 23:00)
 - Títulos curtos e chamativos"></textarea>
           <div class="linha-2">
-            <div><div class="rotulo">Chamada no final de cada corte</div><input class="campo" id="c-chamada" maxlength="40" placeholder="Ex.: EPISÓDIO COMPLETO NO CANAL · vazio = o Claude escolhe"></div>
+            <div><div class="rotulo">Chamada no final de cada corte</div><input class="campo" id="c-chamada" maxlength="40" placeholder="Ex.: EPISÓDIO COMPLETO NO CANAL · vazio = a IA escolhe"></div>
             <div><div class="rotulo">Música de fundo</div>
               <div class="atalhos unico" id="c-musica" style="margin-top:0"><button class="chip sel" data-v="">Nenhuma</button></div>
             </div>
@@ -1011,7 +1011,7 @@
             <button class="chip sel" data-v="auto">Auto (30–60 s)</button><button class="chip" data-v="30">Até 30 s</button><button class="chip" data-v="45">Até 45 s</button><button class="chip" data-v="60">Até 60 s</button><button class="chip" data-v="90">Até 90 s</button>
           </div>
           </div>
-          <label class="ig-check" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera"><input type="checkbox" id="ca-revisar" checked> 👀 Revisar os trechos antes de gerar</label>
+          <label class="ig-check" title="A IA escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera"><input type="checkbox" id="ca-revisar" checked> 👀 Revisar os trechos antes de gerar</label>
         </div>
         <div class="bloco">
           <h2><span class="num">3</span> Quadro em pé</h2>
@@ -1032,7 +1032,7 @@
 - Começar sempre com a placa do dia
 - Títulos curtos e chamativos"></textarea>
           <div class="rotulo">Chamada no final de cada corte</div>
-          <input class="campo" id="ca-chamada" maxlength="40" placeholder="Ex.: VÍDEO COMPLETO NO CANAL · vazio = o Claude escolhe">
+          <input class="campo" id="ca-chamada" maxlength="40" placeholder="Ex.: VÍDEO COMPLETO NO CANAL · vazio = a IA escolhe">
         </div>
       </div>
       <div class="acoes">
@@ -1175,7 +1175,7 @@
           </div>
         </div>
         <div class="rotulo" style="margin-top:20px">Chamada no final</div>
-        <input class="campo" id="t-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = o Claude escolhe">
+        <input class="campo" id="t-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = a IA escolhe">
       </div>
 
       </div>
@@ -1335,7 +1335,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
 
       <div class="bloco">
         <h2><span class="num">6</span> Materiais de apoio <span class="opcional">opcional</span></h2>
-        <p class="dica">Cards, quadros, ícones, prints, logo, fotos… Entram como cenas ou como ícones. Cite o nome do arquivo no roteiro para dizer onde usar (senão o Claude escolhe).</p>
+        <p class="dica">Cards, quadros, ícones, prints, logo, fotos… Entram como cenas ou como ícones. Cite o nome do arquivo no roteiro para dizer onde usar (senão a IA escolhe).</p>
         <div class="soltar" id="a-soltar-material">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           <div><b>Arraste as imagens aqui</b> ou clique para escolher</div>
@@ -1377,7 +1377,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
         <div class="linha-2" style="margin-top:20px">
           <div>
             <div class="rotulo">Chamada no final</div>
-            <input class="campo" id="a-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = o Claude escolhe">
+            <input class="campo" id="a-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = a IA escolhe">
           </div>
           <div>
             <div class="rotulo">Onde vai postar</div>
@@ -1478,7 +1478,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div class="atalhos unico" id="k-slides" style="margin-top:0"><button class="chip sel" data-v="auto">Auto</button><button class="chip" data-v="5">5</button><button class="chip" data-v="7">7</button><button class="chip" data-v="10">10</button></div>
           <div class="linha-2">
             <div><div class="rotulo">Seu @ (aparece nos slides)</div><input class="campo" id="k-perfil" maxlength="40" placeholder="@seuperfil"></div>
-            <div><div class="rotulo">Chamada no final</div><input class="campo" id="k-chamada" maxlength="60" placeholder="Ex.: Salva pra não esquecer · vazio = o Claude escolhe"></div>
+            <div><div class="rotulo">Chamada no final</div><input class="campo" id="k-chamada" maxlength="60" placeholder="Ex.: Salva pra não esquecer · vazio = a IA escolhe"></div>
           </div>
         </div>
         <div class="bloco">
@@ -2135,7 +2135,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
           <div>
             <div class="rotulo">Chamada no final <span class="opcional">opcional</span></div>
-            <input class="campo" id="r-chamada" maxlength="200" placeholder="Vazio = o Claude escolhe">
+            <input class="campo" id="r-chamada" maxlength="200" placeholder="Vazio = a IA escolhe">
           </div>
         </div>
         <div class="escondido" id="r-bloco-ganchos" style="margin-top:20px">
@@ -2522,7 +2522,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <div class="modal escondido" id="m-roteiro">
   <div class="painel-edicao">
     <div class="pe-topo">
-      <div><span class="status editando" id="pr-status">Escrevendo</span><h2>Roteiro com o Claude</h2><div class="meta" id="pr-tempo"></div></div>
+      <div><span class="status editando" id="pr-status">Escrevendo</span><h2>Roteiro com IA</h2><div class="meta" id="pr-tempo"></div></div>
     </div>
     <div class="pe-barra" id="pr-barra"><div></div></div>
     <div class="pe-etapas pr-etapas" id="pr-etapas"></div>
@@ -2632,7 +2632,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <div class="modal escondido" id="m-yt-sugestoes">
   <div class="painel-edicao" style="width:min(900px, calc(100vw - 32px))">
     <div class="pe-topo">
-      <div><span class="status editando" id="ysg-status">Escrevendo</span><h2>Sugestões do Claude</h2><div class="meta" id="ysg-etapa"></div></div>
+      <div><span class="status editando" id="ysg-status">Escrevendo</span><h2>Sugestões da IA</h2><div class="meta" id="ysg-etapa"></div></div>
     </div>
     <div class="yp-pedido" id="ysg-pedido">
       <input class="campo" id="ysg-extra" maxlength="400" placeholder="Opcional: direcionamento (ex.: foco em quem está começando; palavra-chave: bolo de pote)">
@@ -3862,7 +3862,7 @@ const AN = (() => {
   // transição: '' = a do estilo
   function desenharTransicoes() {
     const g = $('#a-transicao');
-    g.innerHTML = `<button class="chip ${!transicao ? 'sel' : ''}" data-v="" title="${estilo === 'livre' ? 'O Claude escolhe (ou usa as que você pedir no roteiro)' : 'A transição que combina com o estilo'}">${estilo === 'livre' ? 'Automática' : 'Do estilo'}</button>` +
+    g.innerHTML = `<button class="chip ${!transicao ? 'sel' : ''}" data-v="" title="${estilo === 'livre' ? 'A IA escolhe (ou usa as que você pedir no roteiro)' : 'A transição que combina com o estilo'}">${estilo === 'livre' ? 'Automática' : 'Do estilo'}</button>` +
       Object.entries(TRANSICOES).map(([id, x]) => `<button class="chip ${transicao === id ? 'sel' : ''}" data-v="${esc(id)}" title="${esc(x.desc)}">${esc(x.nome)}</button>`).join('');
     $$('.chip', g).forEach(c => c.onclick = () => { transicao = c.dataset.v; desenharTransicoes(); TR.marcar(transicao); });
   }
@@ -4907,7 +4907,7 @@ function excluirEstilo({ nome, estilo, pasta, fabrica }) {
   $('#ex-opcoes').innerHTML = estilo ? `
     <p style="margin:0">O estilo some de <b>Estilos de vídeo</b> e da escolha de estilo do <b>Vídeo animado</b>.
       Os vídeos que você já fez com ele <b>não mudam</b>.</p>
-    ${pasta ? `<p class="dica" style="margin:4px 0 0">A pasta <code>projetos\\estilo-${esc(pasta)}</code> (vídeos de exemplo e a análise do Claude) vai para a <b>Lixeira do Windows</b>.</p>` : ''}
+    ${pasta ? `<p class="dica" style="margin:4px 0 0">A pasta <code>projetos\\estilo-${esc(pasta)}</code> (vídeos de exemplo e a análise da IA) vai para a <b>Lixeira do Windows</b>.</p>` : ''}
     <p class="dica" style="margin:4px 0 0">Mudou de ideia? No fim de <b>Estilos de vídeo</b> aparece o botão para trazer ${fabrica ? 'ele' : 'o estilo'} de volta.</p>`
     : `<p style="margin:0">Apaga a pasta <code>projetos\\estilo-${esc(pasta)}</code>: os vídeos enviados e o que o Claude já fez com eles.</p>
     <p class="dica" style="margin:4px 0 0">Vai para a <b>Lixeira do Windows</b>: dá para recuperar de lá.</p>`;
@@ -5204,7 +5204,7 @@ async function mostrarPrevisto(id, el, ajuste = false) {
     const p = await (await fetch(`/api/projetos/${id}/previsto${ajuste ? '?ajuste=1' : ''}`)).json();
     if (!p.n || !p.segundos) return;
     el.innerHTML = `⏱ Pelas suas últimas ${p.n > 1 ? p.n + ' edições' : 'edição'} deste tipo, leva <b>~${minutos(p.segundos)}</b>`
-      + (p.turnos ? ` · ~${p.turnos} passos do Claude` : '')
+      + (p.turnos ? ` · ~${p.turnos} passos da IA` : '')
       + (p.custo ? ` · custo equivalente na API ~US$ ${p.custo.toFixed(2)} <span title="Num plano Pro/Max isso não é cobrado à parte: sai da cota de uso da sua conta.">(no plano Pro/Max, sai da sua cota)</span>` : '');
   } catch { }
 }
