@@ -37,6 +37,8 @@ if errorlevel 1 (
 rem ---------------------------------------------------------------- Claude Code
 echo.
 echo  [2/3] Conferindo o Claude Code...
+rem instalado mas fora do PATH ("claude não é reconhecido"): usa a pasta do instalador oficial; o instalar.mjs grava no PATH de vez
+where claude >nul 2>nul || if exist "%USERPROFILE%\.local\bin\claude.exe" set "PATH=%PATH%;%USERPROFILE%\.local\bin"
 where claude >nul 2>nul
 if not errorlevel 1 goto conferir
 echo  O Claude Code não está instalado. É ele que monta a edição dos vídeos

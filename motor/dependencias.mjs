@@ -14,6 +14,15 @@ export const PASTA_MODELOS_VOZ = path.join(RAIZ, 'modelos-voz');
 // todos os vídeos (video-*) e narrações (voz-*) ficam juntos em projetos\
 export const PROJETOS = path.join(RAIZ, 'projetos');
 
+// Claude Code: o instalador oficial põe o claude.exe em %USERPROFILE%\.local\bin, mas às vezes não acrescenta essa pasta
+// ao PATH ("claude não é reconhecido como comando"). Se o arquivo existe e a pasta não está no PATH, entra aqui
+// (vale para este processo e para tudo que ele chamar: "Editar agora", roteiro, instalador). O conserto de vez fica no instalar.mjs.
+export const PASTA_CLAUDE = process.env.USERPROFILE ? path.join(process.env.USERPROFILE, '.local', 'bin') : null;
+if (process.platform === 'win32' && PASTA_CLAUDE && fs.existsSync(path.join(PASTA_CLAUDE, 'claude.exe'))) {
+  const partes = (process.env.PATH || '').split(';').map((p) => path.resolve(p.trim() || '.').toLowerCase());
+  if (!partes.includes(path.resolve(PASTA_CLAUDE).toLowerCase())) process.env.PATH = `${process.env.PATH || ''};${PASTA_CLAUDE}`;
+}
+
 // --pasta video-NOME (ou projetos\video-NOME, ou caminho completo) → caminho da pasta.
 // Procura primeiro em projetos\; se não achar, usa a partir da pasta principal (ex.: interface\amostras-trabalho).
 export function resolverPasta(nome = '.') {

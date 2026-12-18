@@ -8,6 +8,10 @@
   (NVENC/QSV/AMF/x264), Edge/Chrome, three.js, copia Arial Black e Impact do `C:\Windows\Fonts` (são da Microsoft: não
   distribuir os arquivos), baixa os modelos do Whisper em `modelos-voz\` e confere o Claude Code. Grava `motor\instalacao.json`.
   `--sem-modelos` = só confere. Pode rodar de novo quando quiser.
+- **Claude instalado mas "não reconhecido como comando"**: o instalador oficial põe o `claude.exe` em `%USERPROFILE%\.local\bin`
+  e às vezes não acrescenta essa pasta ao PATH. O `instalar.mjs` grava a pasta no PATH do usuário (registro HKCU, sem administrador)
+  e o `motor\dependencias.mjs` (`PASTA_CLAUDE`) a soma ao PATH do processo, então o servidor e o "Editar agora" acham o Claude
+  mesmo antes de reinstalar. Para o cliente que já tem o programa: rodar o "Instalar VolktraEditor.bat" de novo resolve.
 - `package.json` tem `allowScripts` (npm 11+ bloqueia scripts de instalação): ffmpeg-static, onnxruntime-node, sharp,
   protobufjs precisam rodar. Se atualizar uma versão, atualizar ali também.
 - `Abrir VolktraEditor.bat` avisa para rodar o instalador se faltar `node_modules`.
