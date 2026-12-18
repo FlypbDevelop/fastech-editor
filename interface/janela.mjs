@@ -8,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync, execFile } from 'node:child_process';
 
-export { PASTA_APP } from '../motor/pasta-app.mjs';
+import { PASTA_APP } from '../motor/pasta-app.mjs';
+export { PASTA_APP };
 
 /** Edge (vem com o Windows) ou Chrome — pelos lugares padrão de instalação (variáveis do Windows, sem caminho fixo) */
 export function acharNavegador() {
