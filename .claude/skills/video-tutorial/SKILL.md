@@ -1,6 +1,6 @@
 ---
 name: video-tutorial
-description: Transforma gravações de tela em vídeo tutorial do VolktraEditor (tipo "tutorial": janela verde, PASSO N DE X, câmera com zoom, setas, cliques, destaques, borrão de dados pessoais). Use quando o pedido.json tiver tipo "tutorial" ou pedirem para editar uma gravação de tela / passo a passo.
+description: Transforma gravações de tela em vídeo tutorial do Fastech-Editor (tipo "tutorial": janela verde, PASSO N DE X, câmera com zoom, setas, cliques, destaques, borrão de dados pessoais). Use quando o pedido.json tiver tipo "tutorial" ou pedirem para editar uma gravação de tela / passo a passo.
 ---
 
 # Vídeo tutorial

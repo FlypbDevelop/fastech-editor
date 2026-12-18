@@ -1,6 +1,6 @@
 # Vídeo tutorial — detalhes técnicos
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## VÍDEO TUTORIAL
 Gravações de tela → vídeo vertical estilo tutorial. Pedido vem da interface ("Vídeo tutorial") com

@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'volktra-yt4-'));
-process.env.VOLKTRA_YT_DADOS = TMP;
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'fastech-yt4-'));
+process.env.FASTECH_YT_DADOS = TMP;
 const { abrirBanco } = await import('../armazem.mjs');
 const { criarCota } = await import('../cota.mjs');
 const { ESCOPOS } = await import('../oauth.mjs');

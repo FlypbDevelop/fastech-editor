@@ -1,11 +1,11 @@
 // =====================================================================================
-// VolktraEditor — EDITAR PELA INTERFACE (botão "Editar agora")
+// Fastech-Editor — EDITAR PELA INTERFACE (botão "Editar agora")
 // O servidor chama o Claude Code do próprio usuário em modo automático (claude -p), na pasta principal,
 // pedindo para editar video-<id> seguindo o CLAUDE.md. O andamento é lido ao vivo (stream-json)
 // e guardado em video-<id>\trabalho\claude.json (a tela consulta por /api/projetos/<id>/edicao).
 //
 // - Um vídeo por vez (fila). Cancelar mata o processo.
-// - Permissões: só lê/escreve arquivos na pasta do VolktraEditor e roda comandos "node" (os scripts do motor).
+// - Permissões: só lê/escreve arquivos na pasta do Fastech-Editor e roda comandos "node" (os scripts do motor).
 //   Não usa --dangerously-skip-permissions.
 // - O Claude não pode fazer perguntas (ninguém responde): decide e lista as dúvidas no resumo final.
 // =====================================================================================
@@ -99,7 +99,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
 
   function montarPrompt(id, ajuste, temSaida) {
     const base = [
-      'Você está rodando SOZINHO, chamado pelo botão "Editar agora" da interface do VolktraEditor.',
+      'Você está rodando SOZINHO, chamado pelo botão "Editar agora" da interface do Fastech-Editor.',
       'Não há ninguém para responder perguntas: nunca pergunte nada, decida da melhor forma e anote as dúvidas.',
       'Antes de cada etapa, escreva UMA frase curta dizendo o que vai fazer (ex.: "Reconhecendo a fala do vídeo...").',
       'A descrição (description) de cada comando também deve ser em português, curta (o usuário vê na tela).',
@@ -218,9 +218,9 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
 
   function traduzirErro(txt) {
     const t = String(txt || '');
-    if (/not logged in|\/login|authentication|invalid api key|oauth/i.test(t)) return 'O Claude Code não está conectado à sua conta. Abra um terminal na pasta do VolktraEditor, digite  claude  e entre com a sua conta. Depois tente de novo.';
+    if (/not logged in|\/login|authentication|invalid api key|oauth/i.test(t)) return 'O Claude Code não está conectado à sua conta. Abra um terminal na pasta do Fastech-Editor, digite  claude  e entre com a sua conta. Depois tente de novo.';
     if (/usage limit|rate limit|limit reached|quota|overloaded/i.test(t)) return 'O limite de uso da sua conta Claude acabou por agora (ou o serviço está ocupado). Espere um pouco e clique em "Tentar de novo".';
-    if (/ENOENT|not recognized|não é reconhecido/i.test(t)) return 'Não encontrei o Claude Code neste computador. Rode o "Instalar VolktraEditor.bat" de novo.';
+    if (/ENOENT|not recognized|não é reconhecido/i.test(t)) return 'Não encontrei o Claude Code neste computador. Rode o "Instalar Fastech-Editor.bat" de novo.';
     return t.slice(0, 600) || 'A edição parou sem explicar o motivo.';
   }
 
@@ -450,7 +450,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       if (!fs.existsSync(path.join(pasta(id), 'pedido.json')) && !fs.existsSync(path.join(pasta(id), 'edicao.json'))) throw new Error('Essa pasta não tem pedido.json.');
       const atual = ler(id);
       if (atual && (atual.status === 'editando' || atual.status === 'na-fila')) throw new Error('Esse vídeo já está sendo editado.');
-      if (!claudeInstalado()) throw new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar VolktraEditor.bat".');
+      if (!claudeInstalado()) throw new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar Fastech-Editor.bat".');
       const historico = atual?.historico || [];
       if (atual?.fim) historico.push({ inicio: atual.inicio, fim: atual.fim, status: atual.status, ajuste: atual.ajuste || null });
       const e = { status: 'na-fila', pedidoEm: Date.now(), ajuste: String(ajuste || '').trim().slice(0, 2000) || null, modelo: modelo || null, esforco: esforco || null, etapas: [], historico: historico.slice(-20) };

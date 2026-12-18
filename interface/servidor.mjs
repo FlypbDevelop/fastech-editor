@@ -1,4 +1,4 @@
-// VolktraEditor — servidor da interface gráfica (sem dependências, só Node).
+// Fastech-Editor — servidor da interface gráfica (sem dependências, só Node).
 // Uso: node interface\servidor.mjs   → abre em http://localhost:4600
 import http from 'node:http';
 import fs from 'node:fs';
@@ -33,9 +33,10 @@ import { criarMidia } from './midia.mjs';
 import { criarAtualizacoes } from './atualizacoes.mjs';
 import { temPremium, infoKit, PASTA_PREMIUM, sincronizarFontes, listarJsonKit, lerJsonKit } from '../motor/premium.mjs';
 import { planejarLimpeza, limpar as limparTemporarios } from './limpeza.mjs';
+import { envFastech } from '../motor/pasta-app.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const RAIZ = path.resolve(AQUI, '..');          // pasta principal do VolktraEditor
+const RAIZ = path.resolve(AQUI, '..');          // pasta principal do Fastech-Editor
 
 // ---------- abrir como PROGRAMA ----------
 //   --janela   (o .bat/atalho usa): o servidor roda escondido (sem a janela preta), abre a janela do app e fecha junto com ela
@@ -52,13 +53,13 @@ if (MODO_JANELA && !ARGS.includes('--filho') && !ARGS.includes('--console')) {
   const filho = spawn(process.execPath, [fileURLToPath(import.meta.url), ...ARGS, '--filho'], { detached: true, windowsHide: true, stdio: ['ignore', fd, fd], cwd: process.cwd() });
   filho.unref();
   const porta = Number(process.env.PORTA || 4600);
-  // espera o servidor escondido responder (ou outro VolktraEditor que já estava aberto) e fecha este console
+  // espera o servidor escondido responder (ou outro Fastech-Editor que já estava aberto) e fecha este console
   for (let i = 0; i < 80; i++) {
     await new Promise((ok) => setTimeout(ok, 500));
     try { if ((await fetch(`http://127.0.0.1:${porta}/api/info`)).ok) process.exit(0); } catch {}
     if (filho.exitCode !== null && filho.exitCode !== 0) break;
   }
-  console.log('\n  O VolktraEditor não conseguiu abrir. Últimas linhas do registro (' + arqLog + '):\n');
+  console.log('\n  O Fastech-Editor não conseguiu abrir. Últimas linhas do registro (' + arqLog + '):\n');
   try { console.log(fs.readFileSync(arqLog, 'utf8').split('\n').slice(-25).join('\n')); } catch {}
   process.exit(1);
 }
@@ -104,11 +105,11 @@ async function visuais() {
 }
 await visuais();
 const PORTA = Number(process.env.PORTA || 4600);
-// área YouTube (APIs oficiais do Google; dados em %APPDATA%\VolktraEditor\youtube) — interface\youtube\
+// área YouTube (APIs oficiais do Google; dados em %APPDATA%\Fastech-Editor\youtube) — interface\youtube\
 const youtube = await criarModuloYouTube({ porta: PORTA, lerCorpo, json });
 // tela "Atualizações" (motoratualizar.mjs): conferir/baixar/aplicar a versão nova e o Claude trazer de volta as mudanças do usuário
 const atualizacoes = criarAtualizacoes({ RAIZ, lerCorpo, json, trabalhoRodando: () => trabalhoRodando(), log: (...a) => console.log(...a),
-  sessaoOk: (req) => hostLocal(req, PORTA) && req.headers['x-volktra-sessao'] === SESSAO });
+  sessaoOk: (req) => hostLocal(req, PORTA) && req.headers['x-fastech-sessao'] === SESSAO });
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -506,10 +507,10 @@ async function paraLixeira(caminhos) {
   const ps = await new Promise((ok) => {
     const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
       'Add-Type -AssemblyName Microsoft.VisualBasic; $F = [Microsoft.VisualBasic.FileIO.FileSystem]; ' +
-      'foreach ($c in ($env:VOLKTRA_EXCLUIR | ConvertFrom-Json)) { ' +
+      'foreach ($c in ($env:FASTECH_EXCLUIR | ConvertFrom-Json)) { ' +
       "if (Test-Path -LiteralPath $c -PathType Container) { $F::DeleteDirectory($c, 'OnlyErrorDialogs', 'SendToRecycleBin') } " +
       "elseif (Test-Path -LiteralPath $c) { $F::DeleteFile($c, 'OnlyErrorDialogs', 'SendToRecycleBin') } }"],
-      { windowsHide: true, env: { ...process.env, VOLKTRA_EXCLUIR: JSON.stringify(caminhos) } });
+      { windowsHide: true, env: { ...process.env, FASTECH_EXCLUIR: JSON.stringify(caminhos) } });
     const t = setTimeout(() => p.kill(), 300_000);
     p.on('error', () => { clearTimeout(t); ok(false); });
     p.on('close', (c) => { clearTimeout(t); ok(c === 0); });
@@ -543,7 +544,7 @@ const servidor = http.createServer(async (req, res) => {
     // página principal com o token de sessão da API local do YouTube embutido (só para quem abriu por localhost)
     if ((rota === '/' || rota === '/index.html') && req.method === 'GET') {
       if (!hostLocal(req, PORTA)) { res.writeHead(403); return res.end(); }
-      const html = (await fsp.readFile(path.join(AQUI, 'publico', 'index.html'), 'utf8')).replace('__VOLKTRA_SESSAO__', SESSAO);
+      const html = (await fsp.readFile(path.join(AQUI, 'publico', 'index.html'), 'utf8')).replace('__FASTECH_SESSAO__', SESSAO);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(html);
     }
@@ -553,7 +554,7 @@ const servidor = http.createServer(async (req, res) => {
     if (rota === '/api/janela/saiu' && req.method === 'POST') { if (!hostLocal(req, PORTA)) { res.writeHead(403); return res.end(); } vigia?.saiu(); res.writeHead(204); return res.end(); }
     // link externo clicado dentro da janela do programa: abre no navegador do usuário (onde ele já está logado)
     if (rota === '/api/abrir-link' && req.method === 'POST') {
-      if (!hostLocal(req, PORTA) || req.headers['x-volktra-sessao'] !== SESSAO) return json(res, 403, { erro: 'Acesso negado.' });
+      if (!hostLocal(req, PORTA) || req.headers['x-fastech-sessao'] !== SESSAO) return json(res, 403, { erro: 'Acesso negado.' });
       const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
       let u; try { u = new URL(String(d.url || '')); } catch { return json(res, 400, { erro: 'Endereço inválido.' }); }
       if (!['http:', 'https:'].includes(u.protocol)) return json(res, 400, { erro: 'Endereço inválido.' });
@@ -562,7 +563,7 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (rota === '/icone') {
       const png = path.join(AQUI, 'icone.png');
-      return enviarArquivo(req, res, fs.existsSync(png) ? png : path.join(AQUI, 'logo.jpg'));
+      return enviarArquivo(req, res, fs.existsSync(png) ? png : path.join(AQUI, 'logo.svg'));
     }
 
     // pasta principal (a interface mostra os caminhos a partir dela)
@@ -789,11 +790,11 @@ const servidor = http.createServer(async (req, res) => {
       // estilo/transição que este servidor não conhece = servidor aberto antes de o estilo existir:
       // avisar em vez de trocar escondido pelo padrão (foi o que aconteceu com video-iphone/iphone3 em 11/11/2026)
       if (dados.formato === 'animado' && dados.estilo && dados.estilo !== 'livre' && !ESTILOS[dados.estilo])
-        return json(res, 400, { erro: `O estilo "${dados.estilo}" é novo e este servidor foi aberto antes dele existir. Feche a janela do VolktraEditor, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
+        return json(res, 400, { erro: `O estilo "${dados.estilo}" é novo e este servidor foi aberto antes dele existir. Feche a janela do Fastech-Editor, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
       if (dados.formato === 'carrossel' && dados.visual && !PALETAS[dados.visual])
-        return json(res, 400, { erro: 'Essa paleta de cores é nova e o VolktraEditor foi aberto antes dela existir. Feche a janela, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.' });
+        return json(res, 400, { erro: 'Essa paleta de cores é nova e o Fastech-Editor foi aberto antes dela existir. Feche a janela, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.' });
       if (dados.formato === 'animado' && dados.transicao && !TRANSICOES[dados.transicao])
-        return json(res, 400, { erro: `A transição "${dados.transicao}" é nova e este servidor foi aberto antes dela existir. Feche a janela do VolktraEditor, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
+        return json(res, 400, { erro: `A transição "${dados.transicao}" é nova e este servidor foi aberto antes dela existir. Feche a janela do Fastech-Editor, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
       const pasta = pastaDoProjeto(id);
       // "continuar": o projeto foi criado antes para baixar o vídeo pelo link; agora grava o pedido final mantendo o vídeo
       let existente = null;
@@ -851,7 +852,7 @@ const servidor = http.createServer(async (req, res) => {
         ...(dados.formato === 'somente-video' ? { enxugar: ['sim', 'zoom'].includes(dados.enxugar) ? dados.enxugar : 'nao' } : {}),
         // "Pessoa na câmera" (Editar novo vídeo): trocar o fundo / esconder o rosto → o app roda motor\fundo.mjs antes do Claude
         ...(['somente-video', 'video-narracao'].includes(dados.formato) && dados.fundoNovo ? (() => {
-          const tipo = ['volktra', 'preto', 'desfocado'].includes(dados.fundoNovo.tipo) ? dados.fundoNovo.tipo : false;
+          const tipo = dados.fundoNovo.tipo === 'volktra' ? 'fastech' : (['fastech', 'preto', 'desfocado'].includes(dados.fundoNovo.tipo) ? dados.fundoNovo.tipo : false);
           const rosto = ['mosaico', 'borrao'].includes(dados.fundoNovo.rosto) ? dados.fundoNovo.rosto : false;
           return tipo || rosto ? { fundoNovo: { tipo, rosto } } : {};
         })() : {}),
@@ -897,7 +898,7 @@ const servidor = http.createServer(async (req, res) => {
         ...(dados.formato === 'carrossel' ? {
           tipo: 'carrossel',
           formatoPost: dados.formatoPost === 'stories' ? 'stories' : 'feed',
-          visual: PALETAS[dados.visual] ? dados.visual : 'volktra',
+          visual: PALETAS[dados.visual] ? dados.visual : 'fastech',
           slides: ['auto', '5', '7', '10'].includes(String(dados.slides)) ? String(dados.slides) : 'auto',
           fonteTitulo: nomeSeguro(dados.fonteTitulo) && fs.existsSync(path.join(PASTA_FONTES, nomeSeguro(dados.fonteTitulo))) ? nomeSeguro(dados.fonteTitulo) : null,
           perfil: String(dados.perfil || '').trim().slice(0, 40),
@@ -988,7 +989,7 @@ const servidor = http.createServer(async (req, res) => {
     if (mb && req.method === 'POST') {
       const { ESTILOS } = await visuais();
       const estiloId = mb[1], x = ESTILOS[estiloId];
-      if (!x) return json(res, 404, { erro: 'Não achei esse estilo. Feche a janela do VolktraEditor, espere uns 30 segundos e abra de novo.' });
+      if (!x) return json(res, 404, { erro: 'Não achei esse estilo. Feche a janela do Fastech-Editor, espere uns 30 segundos e abra de novo.' });
       const d = JSON.parse((await lerCorpo(req, 50_000)) || '{}');
       const ajuste = String(d.ajuste || '').trim().slice(0, 2000);
       if (!ajuste) return json(res, 400, { erro: 'Escreva o que você quer mudar no estilo.' });
@@ -1346,7 +1347,7 @@ const servidor = http.createServer(async (req, res) => {
     // logo da raiz em qualquer formato (logo.png, logo.jpg, logo.jpeg ou logo.webp)
     if (rota === '/logo' || rota === '/logo.png') {
       // procura em interface\ (onde fica desde 11/11/2026) e, se não achar, na pasta principal
-      const achada = [AQUI, RAIZ].flatMap((p) => ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'].map((n) => path.join(p, n))).find((f) => fs.existsSync(f));
+      const achada = [AQUI, RAIZ].flatMap((p) => ['logo.svg', 'logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'].map((n) => path.join(p, n))).find((f) => fs.existsSync(f));
       return enviarArquivo(req, res, achada || path.join(RAIZ, 'logo.png'));
     }
     if (rota === '/fonte.ttf') return enviarArquivo(req, res, path.join(RAIZ, 'fontes', 'ariblk.ttf'));
@@ -1389,20 +1390,20 @@ async function enviarArquivo(req, res, arq, baixarComo = null) {
 servidor.requestTimeout = 0; // vídeos grandes podem demorar para enviar
 // abre a janela do programa (ou a aba, com --navegador)
 function abrirInterface() {
-  if (ARGS.includes('--sem-navegador') || process.env.VOLKTRA_SEM_NAVEGADOR === '1') return;
+  if (ARGS.includes('--sem-navegador') || envFastech('SEM_NAVEGADOR') === '1') return;
   const end = `http://localhost:${PORTA}`;
   if (ARGS.includes('--navegador')) return abrirNoNavegadorPadrao(end);
   abrirJanela(`${end}/?janela=1`, { log: console.log });
 }
 servidor.listen(PORTA, '127.0.0.1', () => {
   try { const n = sincronizarFontes(); if (n) console.log(`  Kit Premium: ${n} fontes copiadas para a biblioteca.`); } catch {}
-  console.log(`\n  VolktraEditor rodando em http://localhost:${PORTA}\n  ${MODO_JANELA ? '(fecha junto com a janela do programa)' : '(feche esta janela para desligar)'}\n`);
+  console.log(`\n  Fastech-Editor rodando em http://localhost:${PORTA}\n  ${MODO_JANELA ? '(fecha junto com a janela do programa)' : '(feche esta janela para desligar)'}\n`);
   abrirInterface();
 });
 servidor.on('error', e => {
   if (e.code === 'EADDRINUSE') {
     // já estava aberto: só abre outra janela para ele
-    console.log(`O VolktraEditor já está rodando em http://localhost:${PORTA}: abrindo a janela.`);
+    console.log(`O Fastech-Editor já está rodando em http://localhost:${PORTA}: abrindo a janela.`);
     abrirInterface();
     if (MODO_JANELA) setTimeout(() => process.exit(0), 1500);
   } else console.error(e);

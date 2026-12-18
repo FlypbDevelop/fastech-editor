@@ -1,4 +1,4 @@
-// VolktraEditor — comportamento do tema: menu recolhível (lembrado no navegador), dica dos ícones no menu recolhido,
+// Fastech-Editor — comportamento do tema: menu recolhível (lembrado no navegador), dica dos ícones no menu recolhido,
 // item ativo sempre visível no menu e a paleta "Ir para…" (Ctrl+K). Carregado por último (usa $, $$, irPara, YT).
 (() => {
   const corpo = document.body;
@@ -8,11 +8,11 @@
   const ehMini = () => corpo.classList.contains('menu-mini');
   const botaoRecolher = $('#lateral-recolher');
   const marcarRecolher = () => { botaoRecolher.title = ehMini() ? 'Abrir o menu' : 'Recolher o menu (só ícones)'; };
-  try { if (localStorage.getItem('volktra-menu-mini') === '1') corpo.classList.add('menu-mini'); } catch {}
+  try { if (localStorage.getItem('fastech-menu-mini') === '1') corpo.classList.add('menu-mini'); } catch {}
   marcarRecolher();
   botaoRecolher.onclick = () => {
     corpo.classList.toggle('menu-mini');
-    try { localStorage.setItem('volktra-menu-mini', ehMini() ? '1' : '0'); } catch {}
+    try { localStorage.setItem('fastech-menu-mini', ehMini() ? '1' : '0'); } catch {}
     marcarRecolher(); dica.classList.add('escondido');
   };
 
@@ -48,7 +48,7 @@
 
   /* ---------- janela do programa (aberto pelo atalho: ?janela=1) ---------- */
   if (new URLSearchParams(location.search).has('janela')) {
-    const SES = document.querySelector('meta[name="volktra-sessao"]')?.content || '';
+    const SES = document.querySelector('meta[name="fastech-sessao"]')?.content || '';
     // "estou aberta": o programa fecha sozinho quando a janela fecha
     // se o programa fechou (a janela ficou aberta sozinha), avisa em vez de mostrar telas e vídeos vazios
     let falhas = 0, caixa = null;
@@ -56,7 +56,7 @@
       if (sim && !caixa) {
         caixa = document.createElement('div');
         caixa.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);color:#fff;font:600 20px/1.5 system-ui,sans-serif;text-align:center;padding:40px';
-        caixa.innerHTML = '<div>⚠ O VolktraEditor foi fechado e esta janela ficou aberta sozinha.<br>Por isso os vídeos não aparecem.<br><br><span style="color:#22F23C">Feche esta janela e abra de novo pelo atalho VolktraEditor.</span></div>';
+        caixa.innerHTML = '<div>⚠ O Fastech-Editor foi fechado e esta janela ficou aberta sozinha.<br>Por isso os vídeos não aparecem.<br><br><span style="color:#00D4F5">Feche esta janela e abra de novo pelo atalho Fastech-Editor.</span></div>';
         document.body.appendChild(caixa);
       } else if (!sim && caixa) { caixa.remove(); caixa = null; location.reload(); }
     };
@@ -72,9 +72,9 @@
       let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }
       if (u.origin === location.origin || !/^https?:$/.test(u.protocol)) return;
       e.preventDefault();
-      fetch('/api/abrir-link', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Volktra-Sessao': SES }, body: JSON.stringify({ url: u.href }) });
+      fetch('/api/abrir-link', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Fastech-Sessao': SES }, body: JSON.stringify({ url: u.href }) });
     }, true);
-    document.title = 'VolktraEditor';
+    document.title = 'Fastech-Editor';
   }
 
   /* ---------- paleta "Ir para…" (Ctrl+K) ---------- */

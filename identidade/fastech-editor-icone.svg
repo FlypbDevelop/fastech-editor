@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Fastech-Editor">
+  <rect width="512" height="512" rx="112" fill="#141B4D"/>
+  <path fill="#00D4F5" d="M116 116h280v76H208v60h146v68H208v76h-92z"/>
+  <path fill="#141B4D" d="M238 116h12v34h-12zm48 0h12v34h-12zm48 0h12v34h-12zM226 252h10v30h-10zm40 0h10v30h-10zm40 0h10v30h-10z"/>
+  <path fill="#FF6A00" d="M238 356l64 36-64 36z"/>
+</svg>

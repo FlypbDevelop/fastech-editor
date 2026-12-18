@@ -1,6 +1,6 @@
 // =====================================================================================
-// VolktraEditor — ACOMPANHAR UMA LIVE AO VIVO (Cortes para Shorts)
-// Uso (na pasta principal do VolktraEditor):
+// Fastech-Editor — ACOMPANHAR UMA LIVE AO VIVO (Cortes para Shorts)
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\aovivo.mjs --pasta video-NOME --link URL      grava a live (a partir de AGORA) e reconhece a fala em blocos
 //   node motor\aovivo.mjs --pasta video-NOME --juntar        junta os pedaços já gravados em ao-vivo.mp4 (para os cortes)
 //   node motor\aovivo.mjs --pasta video-NOME --parar         pede para parar de gravar (a gravação termina e junta tudo)

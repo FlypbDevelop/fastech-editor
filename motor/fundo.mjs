@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — PESSOA NA CÂMERA: trocar o fundo e esconder o rosto. Tudo local e grátis, sem Python e sem IA paga.
+// Fastech-Editor — PESSOA NA CÂMERA: trocar o fundo e esconder o rosto. Tudo local e grátis, sem Python e sem IA paga.
 //   - recorte da pessoa: MODNet (Xenova/modnet, ~25 MB, baixado 1x para modelos-voz\), chamado direto no onnxruntime-node
 //     numa cópia pequena (384x224) do vídeo, a cada 2 quadros (~30 ms cada) → máscara em trabalho\fundo\mascara.mkv;
 //   - rosto: detector UltraFace (motor\modelos\rosto-rfb640.onnx, o mesmo do rosto.mjs), 5x por segundo, suavizado;
@@ -9,11 +9,11 @@
 // "video" (no edicao.json: "video": "trabalho/fundo.mp4" e "recorte": false). Se nada mudou, não refaz (trabalho\fundo\chave.json).
 //
 // Uso:
-//   node motor\fundo.mjs --pasta video-X [--de original.mp4] [--fundo volktra|preto|desfocado|nenhum] [--rosto mosaico|borrao|nenhum]
+//   node motor\fundo.mjs --pasta video-X [--de original.mp4] [--fundo fastech|preto|desfocado|nenhum] [--rosto mosaico|borrao|nenhum]
 //                        [--previa 12.5]   (só um quadro: trabalho\fundo-previa.jpg)   [--forcar]
 // Opções (nesta ordem): linha de comando > edicao.json "fundoNovo" > pedido.json "fundoNovo":
-//   { "tipo": "volktra"|"preto"|"desfocado"|false, "rosto": "mosaico"|"borrao"|false, "margem": 1.5, "bloco": 0 (auto),
-//     "marca": false (fundo volktra sem logo e sem o nome VOLKTRA; terminal: --sem-marca),
+//   { "tipo": "fastech"|"preto"|"desfocado"|false, "rosto": "mosaico"|"borrao"|false, "margem": 1.5, "bloco": 0 (auto),
+//     "marca": false (fundo fastech sem logo e sem o nome FASTECH; terminal: --sem-marca),
 //     "limpeza": 0.45 (0–0.7; tira pedaços do fundo real que vazam ao lado da pessoa: corta o meio transparente da máscara
 //                 e apaga pedaços soltos, longe do corpo; 0 = desligado) }
 //   ("mosaico": false, do formato antigo, = sem esconder o rosto)
@@ -43,10 +43,11 @@ const SAIDA = path.join(PASTA, arg('saida', 'trabalho/fundo.mp4'));
 const HORIZ = (CFG.orientacao || PED.orientacao) === 'horizontal';
 const W = HORIZ ? 1920 : 1080, H = HORIZ ? 1080 : 1920, FPS = 30;
 const norm = (v, lista, padrao) => (v === false || v === 'nenhum' || v === 'nao' ? false : lista.includes(v) ? v : padrao);
-const TIPO = norm(arg('fundo', OPC.tipo), ['volktra', 'preto', 'desfocado'], 'volktra');
+const TIPO_BRUTO = arg('fundo', OPC.tipo);
+const TIPO = norm(TIPO_BRUTO === 'volktra' ? 'fastech' : TIPO_BRUTO, ['fastech', 'preto', 'desfocado'], 'fastech');
 const ROSTO = norm(arg('rosto', OPC.rosto ?? (OPC.mosaico === false ? false : 'mosaico')), ['mosaico', 'borrao'], 'mosaico');
 const PREVIA = arg('previa', null);
-// "marca": false = fundo volktra sem a logo e sem o nome VOLKTRA nos textos do HUD (só o visual futurista preto e verde)
+// "marca": false = fundo fastech sem a logo e sem o nome FASTECH nos textos do HUD (só o visual futurista azul e ciano)
 const MARCA = !tem('sem-marca') && OPC.marca !== false;
 if (!TIPO && !ROSTO) { console.log('Nada a fazer (sem troca de fundo e sem esconder o rosto).'); process.exit(0); }
 
@@ -186,11 +187,11 @@ function rostosPorQuadro(achados, total) {
 
 // ------------------------------------------------------------------ fundo novo (imagem) e faixa de luz
 async function montarFundo() {
-  if (TIPO !== 'volktra' && TIPO !== 'preto') return null;
+  if (TIPO !== 'fastech' && TIPO !== 'preto') return null;
   const sharp = req('sharp');
   const arq = path.join(DIR, `fundo-${TIPO}-${W}x${H}.png`);
   if (TIPO === 'preto') { await sharp({ create: { width: W, height: H, channels: 3, background: '#000' } }).png().toFile(arq); return arq; }
-  const g = '#22F23C', cx = W / 2, hz = Math.round(H * 0.62);
+  const g = '#00D4F5', cx = W / 2, hz = Math.round(H * 0.62);
   let chao = '';
   for (let i = -14; i <= 14; i++) chao += `<line x1="${cx}" y1="${hz}" x2="${cx + i * W * 0.11}" y2="${H}" stroke="${g}" stroke-opacity="0.28" stroke-width="2"/>`;
   for (let k = 1; k <= 9; k++) { const y = hz + (H - hz) * Math.pow(k / 9, 1.9); chao += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${g}" stroke-opacity="${(0.12 + 0.25 * k / 9).toFixed(2)}" stroke-width="2"/>`; }
@@ -209,7 +210,7 @@ async function montarFundo() {
     <pattern id="grade" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="${g}" stroke-opacity="0.09" stroke-width="1.5"/></pattern>
     <linearGradient id="chaoF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset="0.35" stop-color="#000" stop-opacity="0"/></linearGradient>
   </defs>
-  <rect width="100%" height="100%" fill="#030805"/>
+  <rect width="100%" height="100%" fill="#0B1026"/>
   <rect width="100%" height="${hz}" fill="url(#grade)"/>
   <rect width="100%" height="100%" fill="url(#brilho)"/>
   ${chao}
@@ -219,21 +220,21 @@ async function montarFundo() {
   ${circuito(-1)}${circuito(1)}
   ${canto(m, m, 1, 1)}${canto(W - m, m, -1, 1)}${canto(m, H - m, 1, -1)}${canto(W - m, H - m, -1, -1)}
   <g font-family="Consolas, 'Courier New', monospace" font-size="${Math.round(Math.min(W, H) * 0.026)}" fill="${g}" fill-opacity="0.85">
-    <text x="${W - 70}" y="${H * 0.10}" text-anchor="end">${MARCA ? 'SYS://VOLKTRA_EDITOR' : 'SYS://CAM_FEED'}</text>
+    <text x="${W - 70}" y="${H * 0.10}" text-anchor="end">${MARCA ? 'SYS://FASTECH_EDITOR' : 'SYS://CAM_FEED'}</text>
     <text x="${W - 70}" y="${H * 0.10 + Math.min(W, H) * 0.036}" text-anchor="end">STATUS: ONLINE ●</text>
     <text x="70" y="${H - 70}">CAM_01 // ${HORIZ ? '1080P' : '9:16'}</text>
-    <text x="${W - 70}" y="${H - 70}" text-anchor="end">${MARCA ? 'VOLKTRA // ' : ''}REC ●</text>
+    <text x="${W - 70}" y="${H - 70}" text-anchor="end">${MARCA ? 'FASTECH // ' : ''}REC ●</text>
   </g>
 </svg>`;
   const camadas = [];
-  const logo = MARCA && ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'].map((f) => path.join(RAIZ, 'interface', f)).find((f) => fs.existsSync(f));
+  const logo = MARCA && ['logo.svg', 'logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'].map((f) => path.join(RAIZ, 'interface', f)).find((f) => fs.existsSync(f));
   if (logo) {
     const lw = Math.round(W * (HORIZ ? 0.22 : 0.42));
-    const img = await sharp(logo).trim({ background: '#000000', threshold: 30 }).resize({ width: lw }).png().toBuffer(); // só o letreiro
+    const img = await sharp(logo).trim().resize({ width: lw }).png().toBuffer(); // só o letreiro
     camadas.push({ input: img, left: 70, top: Math.round(H * (HORIZ ? 0.07 : 0.06)), blend: 'screen' });
   }
   await sharp(Buffer.from(svg)).composite(camadas).removeAlpha().png().toFile(arq);
-  // faixa de luz verde que desce pelo fundo (o ffmpeg move com overlay y=f(t))
+  // faixa de luz ciano que desce pelo fundo (o ffmpeg move com overlay y=f(t))
   const faixa = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="120"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="${g}" stop-opacity="0"/><stop offset="0.5" stop-color="${g}" stop-opacity="0.32"/><stop offset="1" stop-color="${g}" stop-opacity="0"/></linearGradient></defs>
     <rect width="100%" height="100%" fill="url(#f)"/></svg>`;
@@ -344,14 +345,14 @@ async function montar({ ss = 0, quadros, arqMascara, rs, destino, umQuadro = fal
     else {
       entradas.push('-loop', '1', '-framerate', String(FPS), '-i', imgFundo);
       const faixa = path.join(DIR, `faixa-${W}.png`);
-      if (TIPO === 'volktra' && fs.existsSync(faixa)) {
+      if (TIPO === 'fastech' && fs.existsSync(faixa)) {
         entradas.push('-loop', '1', '-framerate', String(FPS), '-i', faixa);
         partes.push(`[1:v][2:v]overlay=x=0:y='mod((t+${ss.toFixed(3)})*${Math.round(H / 4)},${H + 120})-120':shortest=1,format=gbrp[bg]`);
       } else partes.push('[1:v]format=gbrp[bg]');
       bg = '[bg]';
     }
     entradas.push('-i', arqMascara);
-    const im = TIPO === 'desfocado' ? 1 : TIPO === 'volktra' && fs.existsSync(path.join(DIR, `faixa-${W}.png`)) ? 3 : 2;
+    const im = TIPO === 'desfocado' ? 1 : TIPO === 'fastech' && fs.existsSync(path.join(DIR, `faixa-${W}.png`)) ? 3 : 2;
     // "limpeza" (0–0.7): corta o que a máscara deixou meio transparente (pedaço do fundo real ao lado da pessoa: fio, cadeira)
     // e encolhe 1 px da máscara pequena (~5 px na saída) para sumir com linhas finas
     const lp = Math.max(0, Math.min(0.7, +OPC.limpeza || 0));

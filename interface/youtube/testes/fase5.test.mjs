@@ -8,8 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'volktra-yt5-'));
-process.env.VOLKTRA_YT_DADOS = TMP;
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'fastech-yt5-'));
+process.env.FASTECH_YT_DADOS = TMP;
 const { abrirBanco } = await import('../armazem.mjs');
 const { criarCota } = await import('../cota.mjs');
 const { criarClienteGoogle, ErroGoogle } = await import('../google.mjs');

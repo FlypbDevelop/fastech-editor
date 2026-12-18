@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — limpeza da fala reconhecida pelo Whisper (usada pelo transcrever.mjs e pelo cortes.mjs)
+// Fastech-Editor — limpeza da fala reconhecida pelo Whisper (usada pelo transcrever.mjs e pelo cortes.mjs)
 //  - marcações de som que o Whisper escreve no lugar da fala: [Música], [Risos], (aplausos), ♪, e as que vêm
 //    quebradas em várias palavras ("[Som" "de" "porta]")
 //  - laços de alucinação: o Whisper repete a mesma palavra/frase sem parar em trecho com música/som de jogo

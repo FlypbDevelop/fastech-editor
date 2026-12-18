@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title Instalar VolktraEditor
+title Instalar Fastech-Editor
 cd /d "%~dp0"
 echo.
 echo  ==========================================================
-echo     VolktraEditor - instalação
+echo     Fastech-Editor - instalação
 echo  ==========================================================
 echo   Pode rodar de novo quando quiser: só instala o que faltar.
 echo.
@@ -56,7 +56,7 @@ node motor\instalar.mjs
 if errorlevel 1 goto erro
 
 echo.
-echo  Pronto! Para abrir: dois cliques em "Abrir VolktraEditor.bat".
+echo  Pronto! Para abrir: dois cliques em "Abrir Fastech-Editor.bat".
 where claude >nul 2>nul
 if not errorlevel 1 (
   echo  Se for a primeira vez com o Claude Code, abra um terminal nesta pasta,
@@ -79,7 +79,7 @@ for %%d in ("%ProgramFiles%\nodejs" "%LOCALAPPDATA%\Programs\nodejs") do (
 exit /b 1
 
 :sem_node
-echo  Falta o Node.js (o programa que roda o VolktraEditor).
+echo  Falta o Node.js (o programa que roda o Fastech-Editor).
 where node >nul 2>nul
 if not errorlevel 1 (
   echo  Achei um "node" que não funciona neste computador ^(resto de uma instalação antiga^):
@@ -98,7 +98,7 @@ if not errorlevel 1 (
   echo.
   goto node_ok
 )
-echo  Terminou a instalação do Node.js. FECHE esta janela e rode o "Instalar VolktraEditor.bat" de novo.
+echo  Terminou a instalação do Node.js. FECHE esta janela e rode o "Instalar Fastech-Editor.bat" de novo.
 echo  Se aparecer este mesmo aviso, reinicie o computador e rode de novo.
 pause
 exit /b 0

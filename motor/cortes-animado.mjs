@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — CORTES VERTICAIS DE UM VÍDEO ANIMADO HORIZONTAL (menu "Gerar cortes de vídeos horizontais animados")
+// Fastech-Editor — CORTES VERTICAIS DE UM VÍDEO ANIMADO HORIZONTAL (menu "Gerar cortes de vídeos horizontais animados")
 // O vídeo animado (feito do zero pelo animado.mjs) é DESENHADO DE NOVO em pé (1080x1920) só nos trechos escolhidos:
 // nada de fundo borrado nem de recorte do vídeo deitado. O som (narração + música + efeitos) vem do vídeo pronto.
 //

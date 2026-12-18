@@ -1,21 +1,21 @@
 // =====================================================================================
-// VolktraEditor — ATUALIZAÇÃO. Só Node puro: funciona mesmo com node_modules quebrado.
+// Fastech-Editor — ATUALIZAÇÃO. Só Node puro: funciona mesmo com node_modules quebrado.
 //
-// A versão nova vem SEMPRE do GitHub (ramo main de o-dev-oculto/volktra-editor):
+// A versão nova vem SEMPRE do GitHub (ramo main de FlypbDevelop/fastech-editor):
 //   - pasta clonada com git (tem .git e o git está instalado): git fetch + avança para o main do GitHub. Arquivo do programa
 //     mudado neste computador que a versão nova também muda → o do usuário é guardado (projetos\atualizacao-<versão>\seu\)
 //     e volta pelo Claude; mudanças em arquivos que a versão nova não mexe continuam onde estão. Commits locais ficam num ramo
-//     "volktra-antes-de-atualizar-<data>".
+//     "fastech-antes-de-atualizar-<data>".
 //   - pasta sem git (baixada como .zip): baixa o .zip do commit do GitHub e aplica com o mesmo cuidado do pacote .zip (abaixo).
-//     O commit instalado fica em %APPDATA%\VolktraEditor\atualizacao\github.json.
+//     O commit instalado fica em %APPDATA%\Fastech-Editor\atualizacao\github.json.
 //   "Tem atualização" = o commit do GitHub é mais novo que o instalado (não depende do número da versão).
 //
 //   node motor\atualizar.mjs --verificar          confere no GitHub se tem atualização
 //   node motor\atualizar.mjs --agora [--sem-npm]  confere no GitHub e já atualiza, sem perguntas
-//   node motor\atualizar.mjs --zip ARQ.zip        prepara e aplica um pacote .zip (VolktraEditor-x.y.z.zip)
+//   node motor\atualizar.mjs --zip ARQ.zip        prepara e aplica um pacote .zip (Fastech-Editor-x.y.z.zip)
 //   node motor\atualizar.mjs --aplicar            aplica a atualização já preparada (a tela "Atualizações" prepara)
 //        [--esperar PID] [--reabrir]               (a tela usa: espera o programa fechar, aplica e abre de novo)
-//   node motor\atualizar.mjs --assistente         o "Atualizar VolktraEditor.bat": rodando no pacote NOVO extraído,
+//   node motor\atualizar.mjs --assistente         o "Atualizar Fastech-Editor.bat": rodando no pacote NOVO extraído,
 //                                                 pergunta onde está a instalação antiga; rodando na instalação,
 //                                                 procura na internet ou pede o .zip
 //
@@ -27,7 +27,7 @@
 //       arquivo igual ao original → troca pelo novo · mudado aqui → instala o novo e guarda o do usuário em
 //       projetos\atualizacao-<versão>\seu\ (+ original\ = como veio) para o Claude trazer as mudanças de volta.
 //   - arquivo que saiu do programa só é apagado se ninguém mexeu nele. fontes\fontes.json é mesclado.
-//   - antes de trocar, guarda o que estava em %APPDATA%\VolktraEditor\atualizacao\backup-<de>-para-<para>\;
+//   - antes de trocar, guarda o que estava em %APPDATA%\Fastech-Editor\atualizacao\backup-<de>-para-<para>\;
 //     se algo falhar no meio, desfaz sozinho. package-lock.json mudou → roda "npm.cmd ci".
 // =====================================================================================
 import fs from 'node:fs';
@@ -40,14 +40,15 @@ import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PASTA_APP = path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor');
+export { PASTA_APP } from './pasta-app.mjs';
+import { PASTA_APP, envFastech } from './pasta-app.mjs';
 export const PASTA_ATU = path.join(PASTA_APP, 'atualizacao');
-// de onde vem a versão nova: o repositório do GitHub (VOLKTRA_REPO_ATUALIZACAO troca, VOLKTRA_GIT_ATUALIZACAO troca o endereço do git: testes)
-export const REPO = process.env.VOLKTRA_REPO_ATUALIZACAO || 'o-dev-oculto/volktra-editor';
-const RAMO = 'main';
-const URL_GIT = process.env.VOLKTRA_GIT_ATUALIZACAO || `https://github.com/${REPO}.git`;
-const REF_GIT = 'refs/volktra/atualizacao'; // onde o fetch guarda o main do GitHub quando o "origin" da pasta é outro
-const NOME_PACOTE = 'volktra-editor';
+// de onde vem a versão nova: o repositório do GitHub (FASTECH_REPO_ATUALIZACAO troca, FASTECH_GIT_ATUALIZACAO troca o endereço do git: testes)
+export const REPO = envFastech('REPO_ATUALIZACAO') || 'FlypbDevelop/fastech-editor';
+const RAMO = envFastech('RAMO_ATUALIZACAO') || 'main';
+const URL_GIT = envFastech('GIT_ATUALIZACAO') || `https://github.com/${REPO}.git`;
+const REF_GIT = 'refs/fastech/atualizacao'; // onde o fetch guarda o main do GitHub quando o "origin" da pasta é outro
+const NOME_PACOTE = 'fastech-editor';
 const MESCLAR_JSON = ['fontes/fontes.json'];
 const SEMPRE_TROCAR = ['motor/arquivos.json', 'motor/versoes-anteriores.json', 'package.json', 'package-lock.json'];
 
@@ -94,7 +95,7 @@ export function lerZip(arquivo) {
   if (fim < 0) throw new Error('Esse arquivo não é um .zip válido.');
   const total = buf.readUInt16LE(fim + 10);
   let pos = buf.readUInt32LE(fim + 16);
-  if (pos === 0xFFFFFFFF) throw new Error('Esse .zip usa um formato que o atualizador não lê (ZIP64). Use o pacote original do VolktraEditor.');
+  if (pos === 0xFFFFFFFF) throw new Error('Esse .zip usa um formato que o atualizador não lê (ZIP64). Use o pacote original do Fastech-Editor.');
   const entradas = [];
   for (let i = 0; i < total; i++) {
     if (buf.readUInt32LE(pos) !== 0x02014b50) throw new Error('O .zip está corrompido (baixe de novo).');
@@ -116,7 +117,7 @@ export function lerZip(arquivo) {
   return { entradas, dados };
 }
 
-/** extrai o pacote em `destino`, tirando a pasta de cima (VolktraEditor-x.y.z/). Recusa caminhos que saem da pasta. */
+/** extrai o pacote em `destino`, tirando a pasta de cima (Fastech-Editor-x.y.z/). Recusa caminhos que saem da pasta. */
 export function extrairPacote(arquivo, destino) {
   const { entradas, dados } = lerZip(arquivo);
   const arquivos = entradas.filter((e) => !e.nome.endsWith('/'));
@@ -199,7 +200,7 @@ export function preparar({ zip, pasta, raiz = RAIZ, origem = 'arquivo', forcar =
   if (zip) { extrairPacote(zip, arq.novo); novoDir = arq.novo; }
   const pkg = lerJson(path.join(novoDir, 'package.json'));
   if (pkg?.name !== NOME_PACOTE || !fs.existsSync(path.join(novoDir, 'interface', 'servidor.mjs')))
-    throw new Error('Esse arquivo não é um pacote do VolktraEditor (procure o VolktraEditor-x.y.z.zip que você recebeu).');
+    throw new Error('Esse arquivo não é um pacote do Fastech-Editor (procure o Fastech-Editor-x.y.z.zip que você recebeu).');
   const de = versaoDe(raiz), para = pkg.version;
   // do GitHub: a mesma versão com commits novos também vale (só não volta para uma versão mais velha)
   if (!forcar && compararVersoes(para, de) < (github ? 0 : 1)) throw new Error(`Esse pacote é a versão ${para}, e a instalada já é a ${de}. Nada para atualizar.`);
@@ -236,7 +237,7 @@ export function recuperar(log = console.log) {
     try { if (fs.existsSync(salvo)) copiar(salvo, alvo); else fs.rmSync(alvo, { force: true }); } catch (e) { log(`  não consegui voltar ${r}: ${e.message}`); }
   }
   fs.rmSync(arq.aplicando, { force: true });
-  log('Pronto: o VolktraEditor voltou para a versão ' + d.de + '.');
+  log('Pronto: o Fastech-Editor voltou para a versão ' + d.de + '.');
   return true;
 }
 
@@ -245,7 +246,7 @@ function mesclarFontes(local, novo) {
   return JSON.stringify({ ...a, ...b, ...Object.fromEntries(Object.entries(a).filter(([, v]) => /enviada/i.test(v?.origem || ''))) }, null, 1);
 }
 
-/** as bibliotecas mudaram? (compara o package-lock sem o número de versão do próprio VolktraEditor) */
+/** as bibliotecas mudaram? (compara o package-lock sem o número de versão do próprio Fastech-Editor) */
 function bibliotecasMudaram(localLock, novoLock, { textos = false } = {}) {
   const limpar = (x) => { let j; try { j = JSON.parse(textos ? x : fs.readFileSync(x, 'utf8')); } catch { return null; } delete j.version; if (j.packages?.['']) delete j.packages[''].version; return JSON.stringify(j); };
   const a = limpar(localLock), b = limpar(novoLock);
@@ -283,7 +284,7 @@ export function aplicar({ log = console.log, npm = true } = {}) {
     diario.feitos.push(r); gravarJson(arq.aplicando, diario);
     fazer(alvo);
   };
-  log(`Atualizando o VolktraEditor ${de} → ${prep.rotulo || para}...`);
+  log(`Atualizando o Fastech-Editor ${de} → ${prep.rotulo || para}...`);
   try {
     for (const r of [...plano.adicionar, ...plano.trocar, ...plano.conflitos]) passo(r, (alvo) => copiar(path.join(novoDir, r), alvo));
     for (const r of plano.mesclar) passo(r, (alvo) => fs.writeFileSync(alvo, mesclarFontes(alvo, path.join(novoDir, r))));
@@ -291,7 +292,7 @@ export function aplicar({ log = console.log, npm = true } = {}) {
   } catch (e) {
     log(`Erro ao trocar os arquivos: ${e.message}`);
     recuperar(log);
-    throw new Error(`Não consegui atualizar (${e.message}). Nada mudou: o VolktraEditor continua na versão ${de}. Feche o programa e tente de novo.`);
+    throw new Error(`Não consegui atualizar (${e.message}). Nada mudou: o Fastech-Editor continua na versão ${de}. Feche o programa e tente de novo.`);
   }
   fs.rmSync(arq.aplicando, { force: true });
   log(`  ${plano.adicionar.length} arquivos novos, ${plano.trocar.length + plano.mesclar.length} atualizados, ${plano.apagar.length} removidos.`);
@@ -314,7 +315,7 @@ export function aplicar({ log = console.log, npm = true } = {}) {
   let dependencias = null;
   if (precisaNpm) {
     dependencias = npm ? rodarNpm(raiz, log) : false;
-    if (!dependencias) log('ATENÇÃO: as bibliotecas não foram instaladas. Rode o "Instalar VolktraEditor.bat" antes de abrir o programa.');
+    if (!dependencias) log('ATENÇÃO: as bibliotecas não foram instaladas. Rode o "Instalar Fastech-Editor.bat" antes de abrir o programa.');
   }
 
   // guarda a cópia original desta versão (para comparar na próxima atualização) e limpa o que sobrou
@@ -331,7 +332,7 @@ export function aplicar({ log = console.log, npm = true } = {}) {
   const resultado = { de, para, rotulo: prep.rotulo || para, sha: prep.sha || null, idMescla, em: new Date().toISOString(), novidades: prep.novidades || [], conflitos: plano.conflitos,
     pastaMescla: pastaMescla ? rel(raiz, pastaMescla) : null, dependencias, backup };
   gravarJson(arq.ultima, resultado);
-  log(`Pronto! VolktraEditor ${prep.rotulo || para} instalado.`);
+  log(`Pronto! Fastech-Editor ${prep.rotulo || para} instalado.`);
   return resultado;
 }
 export const ultima = () => lerJson(arq.ultima);
@@ -355,7 +356,7 @@ export const temGit = (raiz = RAIZ) => fs.existsSync(path.join(raiz, '.git')) &&
 /** busca o main do GitHub (pelo "origin" se ele aponta para o repositório oficial; senão pelo endereço) → o ref local dele */
 function buscarGit(raiz) {
   const origem = (git(raiz, ['remote', 'get-url', 'origin'], { ok: true }) || '').trim().replace(/\.git$/i, '').replace(/\/+$/, '').toLowerCase();
-  if (!process.env.VOLKTRA_GIT_ATUALIZACAO && (origem.endsWith('/' + REPO.toLowerCase()) || origem.endsWith(':' + REPO.toLowerCase()))) {
+  if (!envFastech('GIT_ATUALIZACAO') && (origem.endsWith('/' + REPO.toLowerCase()) || origem.endsWith(':' + REPO.toLowerCase()))) {
     git(raiz, ['fetch', '--quiet', '--no-tags', 'origin', `+${RAMO}:refs/remotes/origin/${RAMO}`]);
     return `refs/remotes/origin/${RAMO}`;
   }
@@ -372,7 +373,7 @@ function anotarSha(raiz, sha) { const g = lerJson(arq.github) || {}; g[chaveRaiz
 
 async function githubApi(caminho) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/${caminho}`, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'VolktraEditor' }, signal: AbortSignal.timeout(20_000) });
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Fastech-Editor' }, signal: AbortSignal.timeout(20_000) });
   if (r.status === 403 || r.status === 429) throw new Error('o GitHub pediu para esperar (limite de consultas); tente de novo daqui a 1 hora');
   if (!r.ok) throw new Error(`o GitHub respondeu ${r.status}`);
   return r.json();
@@ -400,7 +401,7 @@ export async function verificarOnline({ raiz = RAIZ } = {}) {
       if (base && base !== sha) {
         try { const cmp = await githubApi(`compare/${base}...${sha}`); disponivel = cmp.ahead_by > 0; novidades = (cmp.commits || []).map((x) => titulo(x.commit?.message)).reverse(); } catch { }
       }
-      const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/package.json`, { headers: { 'User-Agent': 'VolktraEditor' }, signal: AbortSignal.timeout(20_000) });
+      const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/package.json`, { headers: { 'User-Agent': 'Fastech-Editor' }, signal: AbortSignal.timeout(20_000) });
       if (!r.ok) throw new Error(`o GitHub respondeu ${r.status}`);
       v = { modo: 'zip', sha, versao: (await r.json()).version, disponivel, novidades: novidades.filter(Boolean).slice(0, 30),
         data: c.commit?.committer?.date || null, zip: `https://codeload.github.com/${REPO}/zip/${sha}` };
@@ -442,8 +443,8 @@ export async function baixarEPreparar(info, aoProgresso = () => {}) {
   fs.mkdirSync(PASTA_ATU, { recursive: true });
   if (info.fonte === 'github' && info.modo === 'git' && temGit(RAIZ)) { aoProgresso({ baixado: 0, total: 0 }); return prepararGit(info); }
   if (info.fonte === 'github') { try { await prepararBaseGithub(RAIZ); } catch { fs.rmSync(arq.baseGithub, { force: true }); } }
-  const destino = path.join(PASTA_ATU, `VolktraEditor-${info.versao}.zip`), temp = destino + '.parcial';
-  const r = await fetch(info.zip, { headers: { 'User-Agent': 'VolktraEditor' } });
+  const destino = path.join(PASTA_ATU, `Fastech-Editor-${info.versao}.zip`), temp = destino + '.parcial';
+  const r = await fetch(info.zip, { headers: { 'User-Agent': 'Fastech-Editor' } });
   if (!r.ok || !r.body) throw new Error(`Não consegui baixar a atualização (o servidor respondeu ${r.status}).`);
   const total = Number(r.headers.get('content-length')) || info.tamanho || 0;
   const h = crypto.createHash('sha256'); const fd = fs.openSync(temp, 'w'); let n = 0;
@@ -493,7 +494,7 @@ function prepararGit(info, raiz = RAIZ) {
 
 function aplicarGit(prep, { log = console.log, npm = true } = {}) {
   const raiz = prep.raiz || RAIZ, sha = prep.sha, de = versaoDe(raiz), para = prep.para;
-  if (!temGit(raiz)) throw new Error('O git não está disponível nesta pasta. Rode o "Atualizar VolktraEditor.bat" de novo.');
+  if (!temGit(raiz)) throw new Error('O git não está disponível nesta pasta. Rode o "Atualizar Fastech-Editor.bat" de novo.');
   if (git(raiz, ['cat-file', '-e', `${sha}^{commit}`], { ok: true }) === null) buscarGit(raiz);
   const head = git(raiz, ['rev-parse', 'HEAD']).trim();
   if (head === sha) { descartar(); log('Já está na versão mais nova.'); return { de, para, rotulo: prep.rotulo, sha, em: new Date().toISOString(), novidades: [], conflitos: [], pastaMescla: null, dependencias: null }; }
@@ -503,21 +504,21 @@ function aplicarGit(prep, { log = console.log, npm = true } = {}) {
   fs.rmSync(backup, { recursive: true, force: true });
   const guardar = [...plano.descartar, ...plano.noCaminho];
   for (const r of guardar) { const f = path.join(raiz, r); if (fs.existsSync(f)) copiar(f, path.join(backup, r)); }
-  log(`Atualizando o VolktraEditor ${de} → ${prep.rotulo || para} (GitHub)...`);
+  log(`Atualizando o Fastech-Editor ${de} → ${prep.rotulo || para} (GitHub)...`);
   let ramoGuardado = null;
   try {
     if (plano.descartar.length) git(raiz, ['checkout', 'HEAD', '--', ...plano.descartar]);
     for (const r of plano.noCaminho) fs.rmSync(path.join(raiz, r), { force: true });
     if (git(raiz, ['merge-base', '--is-ancestor', 'HEAD', sha], { ok: true }) !== null) git(raiz, ['merge', '--ff-only', '--quiet', sha]);
     else { // tem commits feitos neste computador: ficam guardados num ramo, e a pasta vai para o main do GitHub
-      ramoGuardado = `volktra-antes-de-atualizar-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`;
+      ramoGuardado = `fastech-antes-de-atualizar-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`;
       git(raiz, ['branch', '-f', ramoGuardado, 'HEAD']);
       git(raiz, ['reset', '--keep', '--quiet', sha]);
     }
   } catch (e) {
     for (const r of guardar) { const s = path.join(backup, r); if (fs.existsSync(s)) copiar(s, path.join(raiz, r)); }
     log(`Erro ao atualizar: ${e.message}`);
-    throw new Error(`Não consegui atualizar (${e.message}). Nada mudou: o VolktraEditor continua como estava. Feche o programa e tente de novo.`);
+    throw new Error(`Não consegui atualizar (${e.message}). Nada mudou: o Fastech-Editor continua como estava. Feche o programa e tente de novo.`);
   }
   log(`  ${plano.adicionados.length} arquivos novos, ${plano.mudados.length} atualizados, ${plano.apagados.length} removidos.`);
   if (ramoGuardado) log(`  Os commits feitos neste computador ficaram no ramo "${ramoGuardado}".`);
@@ -543,7 +544,7 @@ function aplicarGit(prep, { log = console.log, npm = true } = {}) {
   let lockDepois = null; try { lockDepois = fs.readFileSync(path.join(raiz, 'package-lock.json'), 'utf8'); } catch { }
   if (!fs.existsSync(path.join(raiz, 'node_modules')) || bibliotecasMudaram(lockAntes, lockDepois, { textos: true })) {
     dependencias = npm ? rodarNpm(raiz, log) : false;
-    if (!dependencias) log('ATENÇÃO: as bibliotecas não foram instaladas. Rode o "Instalar VolktraEditor.bat" antes de abrir o programa.');
+    if (!dependencias) log('ATENÇÃO: as bibliotecas não foram instaladas. Rode o "Instalar Fastech-Editor.bat" antes de abrir o programa.');
   }
   const antigos = fs.readdirSync(PASTA_ATU).filter((n) => n.startsWith('backup-')).map((n) => ({ n, t: fs.statSync(path.join(PASTA_ATU, n)).mtimeMs })).sort((a, b) => b.t - a.t);
   for (const { n } of antigos.slice(2)) fs.rmSync(path.join(PASTA_ATU, n), { recursive: true, force: true });
@@ -551,7 +552,7 @@ function aplicarGit(prep, { log = console.log, npm = true } = {}) {
   const resultado = { de, para, rotulo: prep.rotulo || para, sha, idMescla, em: new Date().toISOString(), novidades: prep.novidades || [], conflitos: guardados,
     pastaMescla: pastaMescla ? rel(raiz, pastaMescla) : null, dependencias, backup, ramoGuardado };
   gravarJson(arq.ultima, resultado);
-  log(`Pronto! VolktraEditor ${prep.rotulo || para} instalado.`);
+  log(`Pronto! Fastech-Editor ${prep.rotulo || para} instalado.`);
   return resultado;
 }
 
@@ -569,14 +570,14 @@ function pergunta(texto) {
 const sim = async (texto) => /^s/i.test(await pergunta(`${texto} (S/N) `));
 function janelaWindows(tipo) {
   const script = tipo === 'pasta'
-    ? `Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Escolha a pasta onde o VolktraEditor ANTIGO está instalado (a que tem a pasta projetos)'; if ($d.ShowDialog() -eq 'OK') { $d.SelectedPath }`
-    : `Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.OpenFileDialog; $d.Title = 'Escolha o pacote VolktraEditor-x.y.z.zip'; $d.Filter = 'Pacote do VolktraEditor|*.zip'; if ($d.ShowDialog() -eq 'OK') { $d.FileName }`;
+    ? `Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Escolha a pasta onde o Fastech-Editor ANTIGO está instalado (a que tem a pasta projetos)'; if ($d.ShowDialog() -eq 'OK') { $d.SelectedPath }`
+    : `Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.OpenFileDialog; $d.Title = 'Escolha o pacote Fastech-Editor-x.y.z.zip'; $d.Filter = 'Pacote do Fastech-Editor|*.zip'; if ($d.ShowDialog() -eq 'OK') { $d.FileName }`;
   try { return execFileSync('powershell.exe', ['-STA', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; ' + script], { encoding: 'utf8' }).trim() || null; }
   catch { return null; }
 }
 async function esperarFechar() {
   while (await programaAberto()) {
-    console.log('\n O VolktraEditor está aberto. Feche a janela dele e espere uns 30 segundos.');
+    console.log('\n O Fastech-Editor está aberto. Feche a janela dele e espere uns 30 segundos.');
     await pergunta(' Depois aperte Enter para continuar... ');
   }
 }
@@ -589,15 +590,15 @@ function mostrarPreparada(p) {
 }
 
 async function assistente() {
-  console.log('\n ==========================================================\n    Atualizar o VolktraEditor\n ==========================================================');
+  console.log('\n ==========================================================\n    Atualizar o Fastech-Editor\n ==========================================================');
   let raiz = RAIZ, prep;
   const ehPacoteNovo = !fs.existsSync(path.join(RAIZ, 'node_modules')) && !fs.existsSync(path.join(RAIZ, 'motor', 'instalacao.json'));
   if (ehPacoteNovo) {
-    console.log(`\n Este é o pacote da versão ${versaoDe(RAIZ)}. Agora escolha a pasta onde o VolktraEditor que você já usa está instalado.`);
+    console.log(`\n Este é o pacote da versão ${versaoDe(RAIZ)}. Agora escolha a pasta onde o Fastech-Editor que você já usa está instalado.`);
     await pergunta(' Aperte Enter para abrir a janela de escolher a pasta... ');
     raiz = janelaWindows('pasta');
     if (!raiz) { console.log(' Nenhuma pasta escolhida.'); return 1; }
-    if (lerJson(path.join(raiz, 'package.json'))?.name !== NOME_PACOTE) { console.log(` A pasta ${raiz} não tem o VolktraEditor instalado (procure a que tem "Abrir VolktraEditor.bat" e a pasta projetos).`); return 1; }
+    if (![NOME_PACOTE, 'volktra-editor'].includes(lerJson(path.join(raiz, 'package.json'))?.name)) { console.log(` A pasta ${raiz} não tem o Fastech-Editor instalado (procure a que tem "Abrir Fastech-Editor.bat" e a pasta projetos).`); return 1; }
     if (path.resolve(raiz) === path.resolve(RAIZ)) { console.log(' Essa é a pasta deste pacote. Escolha a instalação antiga.'); return 1; }
     await esperarFechar();
     prep = preparar({ pasta: RAIZ, raiz, origem: 'pacote extraído' });
@@ -630,7 +631,7 @@ async function assistente() {
   const r = aplicar();
   if (ehPacoteNovo) {
     descartar();
-    console.log(`\n Tudo certo. Pode apagar esta pasta (${RAIZ}): o VolktraEditor atualizado é o de ${raiz}.`);
+    console.log(`\n Tudo certo. Pode apagar esta pasta (${RAIZ}): o Fastech-Editor atualizado é o de ${raiz}.`);
   }
   if (r.conflitos.length) console.log(' Abra o programa → menu Atualizações → "Trazer minhas mudanças de volta".');
   if (r.dependencias === false) return 1;
@@ -656,7 +657,7 @@ async function principal() {
   if (valor('zip')) { await esperarFechar(); mostrarPreparada(preparar({ zip: path.resolve(valor('zip')), forcar: tem('forcar') })); aplicar(); return 0; }
   if (tem('aplicar')) {
     const pid = Number(valor('esperar'));
-    if (pid) { console.log('Esperando o VolktraEditor fechar...'); for (let i = 0; i < 120 && vivo(pid); i++) await esperar(500); }
+    if (pid) { console.log('Esperando o Fastech-Editor fechar...'); for (let i = 0; i < 120 && vivo(pid); i++) await esperar(500); }
     for (let i = 0; i < 30 && await programaAberto(); i++) await esperar(1000);
     let codigo = 0;
     try {
@@ -667,10 +668,10 @@ async function principal() {
       }
     } catch (e) { console.log('\n' + e.message); codigo = 1; }
     if (tem('reabrir')) {
-      if (codigo) await pergunta('\n Aperte Enter para abrir o VolktraEditor... ');
+      if (codigo) await pergunta('\n Aperte Enter para abrir o Fastech-Editor... ');
       const p = spawn(process.execPath, [path.join(RAIZ, 'interface', 'servidor.mjs'), '--janela'], { cwd: RAIZ, detached: true, stdio: 'ignore', windowsHide: true });
       p.unref();
-      console.log('Abrindo o VolktraEditor...');
+      console.log('Abrindo o Fastech-Editor...');
       await esperar(1500);
     }
     return codigo;

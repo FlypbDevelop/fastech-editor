@@ -1,8 +1,8 @@
 // =====================================================================================
-// VolktraEditor — CONFERIR (serve para todos os vídeos e narrações)
+// Fastech-Editor — CONFERIR (serve para todos os vídeos e narrações)
 // O Claude não ouve nem assiste: este script mede o que dá para medir e avisa o que está fora do padrão.
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\conferir.mjs --pasta video-NOME                 confere o vídeo pronto (video_editado.mp4)
 //   node motor\conferir.mjs --pasta video-NOME --de ARQUIVO    confere outro arquivo (original, narração...)
 //   node motor\conferir.mjs --pasta video-NOME --palavras      lista as palavras do palavras.json com o número

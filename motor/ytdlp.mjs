@@ -1,7 +1,7 @@
 // =====================================================================================
-// VolktraEditor — baixar vídeo por LINK (YouTube, Twitch, Kick e os outros sites que o yt-dlp aceita) para os Cortes.
+// Fastech-Editor — baixar vídeo por LINK (YouTube, Twitch, Kick e os outros sites que o yt-dlp aceita) para os Cortes.
 // Usa o yt-dlp.exe (programa de linha de comando; roda sozinho, não precisa instalar Python). Ele fica em
-// %APPDATA%\VolktraEditor\bin\ (fora do pacote), é baixado do GitHub oficial no 1º uso e atualizado a cada 7 dias
+// %APPDATA%\Fastech-Editor\bin\ (fora do pacote), é baixado do GitHub oficial no 1º uso e atualizado a cada 7 dias
 // (os sites mudam e o yt-dlp antigo para de funcionar).
 // Responsabilidade do usuário: usar com vídeos/lives dele ou com permissão do dono (avisado na tela).
 //
@@ -14,8 +14,9 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ffmpeg, resolverPasta } from './dependencias.mjs';
+import { PASTA_APP } from './pasta-app.mjs';
 
-export const PASTA_BIN = path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor', 'bin');
+export const PASTA_BIN = path.join(PASTA_APP, 'bin');
 export const EXE = path.join(PASTA_BIN, process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
 const URL_EXE = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/' + (process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
 const ATUALIZAR_DIAS = 7;
@@ -119,7 +120,7 @@ export async function baixar({ pasta, link, de = null, ate = null, aoProgresso =
     '--no-playlist', '--no-warnings', '--newline', '--no-part', '--no-mtime',
     '-f', 'bv*[height<=1080][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b',
     '--merge-output-format', 'mp4', '--ffmpeg-location', path.dirname(ffmpeg()),
-    '--progress-template', 'download:VOLKTRA %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
+    '--progress-template', 'download:FASTECH %(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
     '-o', modelo,
   ];
   // trecho: o ffmpeg baixa só o pedaço COPIANDO o vídeo (sem --force-keyframes-at-cuts, que recodificava o trecho inteiro e
@@ -145,7 +146,7 @@ export async function baixar({ pasta, link, de = null, ate = null, aoProgresso =
   await rodar(args, {
     sinal, aoErro,
     aoLinha: (l) => {
-      const m = /^VOLKTRA\s+([\d.]+)%\|([^|]*)\|(.*)$/.exec(l.trim());
+      const m = /^FASTECH\s+([\d.]+)%\|([^|]*)\|(.*)$/.exec(l.trim());
       if (m) {
         const pct = +m[1];
         if (pct + 5 < ultimoPct) fase = 'audio'; // terminou o vídeo e começou o áudio

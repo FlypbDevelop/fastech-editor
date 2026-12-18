@@ -1,7 +1,7 @@
 // =====================================================================================
-// VolktraEditor — KIT PREMIUM (pasta premium\ na pasta principal)
+// Fastech-Editor — KIT PREMIUM (pasta premium\ na pasta principal)
 //
-// O VolktraEditor grátis vem com o MOTOR e os menus, e as bibliotecas vazias: o usuário cria os estilos
+// O Fastech-Editor grátis vem com o MOTOR e os menus, e as bibliotecas vazias: o usuário cria os estilos
 // (Importar biblioteca), importa sons e músicas, baixa fontes. O Kit Premium é uma pasta premium\ que já traz
 // tudo pronto. O motor carrega o kit sozinho quando a pasta existe; sem ela tudo continua funcionando.
 //
@@ -29,6 +29,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { envFastech } from './pasta-app.mjs';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PASTA_PREMIUM = path.join(RAIZ, 'premium');
@@ -36,8 +37,8 @@ export const PASTA_PREMIUM = path.join(RAIZ, 'premium');
 const lerJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 
 /** { nome, versao } do kit instalado, ou null */
-// VOLKTRA_SEM_PREMIUM=1 faz o programa agir como a versão grátis (para testar sem o kit)
-export const infoKit = () => (process.env.VOLKTRA_SEM_PREMIUM ? null : lerJson(path.join(PASTA_PREMIUM, 'kit.json')));
+// FASTECH_SEM_PREMIUM=1 faz o programa agir como a versão grátis (para testar sem o kit)
+export const infoKit = () => (envFastech('SEM_PREMIUM') ? null : lerJson(path.join(PASTA_PREMIUM, 'kit.json')));
 export const temPremium = () => !!infoKit();
 
 /** importa premium\<nome> (ex.: "musicas.mjs"); sem o kit (ou com erro) devolve null e o motor segue sem ele */
@@ -79,7 +80,7 @@ export function listarJsonKit(pasta) {
 }
 export const lerJsonKit = (rel) => (temPremium() ? lerJson(path.join(PASTA_PREMIUM, rel)) : null);
 
-/** fontes do programa (vêm no VolktraEditor grátis): Arial Black e Impact (o instalador copia do Windows) + as do carrossel */
+/** fontes do programa (vêm no Fastech-Editor grátis): Arial Black e Impact (o instalador copia do Windows) + as do carrossel */
 export const FONTES_DO_PROGRAMA = ['ariblk.ttf', 'impact.ttf', 'montserrat-900.ttf', 'poppins-500.ttf', 'instrument-serif-400i.ttf'];
 
 /** catálogo das fontes do kit (premium\fontes\fontes.json: origem e licença de cada uma) */
@@ -105,7 +106,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const kit = infoKit();
   if (!kit) {
     console.log('Kit Premium: não instalado (falta a pasta premium\\ com o kit.json).');
-    console.log('O VolktraEditor funciona sem ele: crie seus estilos, importe sons e músicas e baixe fontes pelos menus.');
+    console.log('O Fastech-Editor funciona sem ele: crie seus estilos, importe sons e músicas e baixe fontes pelos menus.');
     process.exit(0);
   }
   if (process.argv.includes('--fontes')) { console.log(`Fontes copiadas: ${sincronizarFontes()}`); process.exit(0); }

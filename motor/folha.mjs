@@ -1,6 +1,6 @@
 // =====================================================================================
-// VolktraEditor — folhas de teste (para conferir vídeos e achar coordenadas)
-// Uso (na pasta principal do VolktraEditor):
+// Fastech-Editor — folhas de teste (para conferir vídeos e achar coordenadas)
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\folha.mjs --pasta video-NOME                 tela.mp4 a cada 2 s, com grade e coordenadas
 //   node motor\folha.mjs --pasta video-NOME --cada 1        a cada 1 s
 //   node motor\folha.mjs --pasta video-NOME --t 12.5        um quadro só, tamanho cheio, grade fina
@@ -37,9 +37,9 @@ const FONTE = `'${path.join(RAIZ, 'fontes', 'ariblk.ttf').replace(/\\/g, '/').re
 
 // grade com os números em pixels do vídeo original
 function grade(esc, passo, tamFonte) {
-  const f = [`drawgrid=w=${passo * esc}:h=${passo * esc}:t=1:color=0x22F23C@0.55`];
-  for (let x = passo; x < VW; x += passo) f.push(`drawtext=fontfile=${FONTE}:text='${x}':x=${x * esc + 3}:y=3:fontsize=${tamFonte}:fontcolor=0x22F23C:borderw=2:bordercolor=black`);
-  for (let y = passo; y < VH; y += passo) f.push(`drawtext=fontfile=${FONTE}:text='${y}':x=3:y=${y * esc + 3}:fontsize=${tamFonte}:fontcolor=0x22F23C:borderw=2:bordercolor=black`);
+  const f = [`drawgrid=w=${passo * esc}:h=${passo * esc}:t=1:color=0x00D4F5@0.55`];
+  for (let x = passo; x < VW; x += passo) f.push(`drawtext=fontfile=${FONTE}:text='${x}':x=${x * esc + 3}:y=3:fontsize=${tamFonte}:fontcolor=0x00D4F5:borderw=2:bordercolor=black`);
+  for (let y = passo; y < VH; y += passo) f.push(`drawtext=fontfile=${FONTE}:text='${y}':x=3:y=${y * esc + 3}:fontsize=${tamFonte}:fontcolor=0x00D4F5:borderw=2:bordercolor=black`);
   return f.join(',');
 }
 const tempo = (tam) => `drawtext=fontfile=${FONTE}:text='%{pts\\:hms}':x=(w-tw)/2:y=h-th-8:fontsize=${tam}:fontcolor=white:box=1:boxcolor=black@0.7:boxborderw=6`;

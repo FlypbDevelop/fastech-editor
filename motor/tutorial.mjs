@@ -1,9 +1,9 @@
 // =====================================================================================
-// VolktraEditor — editor de VÍDEO TUTORIAL (serve para todos os tutoriais)
+// Fastech-Editor — editor de VÍDEO TUTORIAL (serve para todos os tutoriais)
 // Pega gravações de tela e monta um vídeo 9:16 (ou 16:9 com "orientacao": "horizontal") estilo tutorial: janela com a tela, câmera com
 // zoom que segue a ação, setas, cliques, destaques, "PASSO N", legenda da narração, música e sons.
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\tutorial.mjs --pasta video-NOME [--paralelo 3] [--ate tela|render]
 //   node motor\folha.mjs   --pasta video-NOME            (folha com grade p/ achar coordenadas)
 //

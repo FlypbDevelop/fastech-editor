@@ -1,6 +1,6 @@
-// VolktraEditor — abrir como PROGRAMA (janela própria), e não como aba do navegador.
+// Fastech-Editor — abrir como PROGRAMA (janela própria), e não como aba do navegador.
 // Usa o "modo aplicativo" do Edge (ou Chrome): janela sem abas e sem barra de endereço, com perfil próprio em
-// %APPDATA%\VolktraEditor\janela (não mistura com o navegador do usuário; lembra tamanho e posição da janela).
+// %APPDATA%\Fastech-Editor\janela (não mistura com o navegador do usuário; lembra tamanho e posição da janela).
 // Também: vigia se a janela foi fechada (a página manda um "estou aqui" a cada 4 s) para o programa fechar junto,
 // e cria o ícone + o atalho na Área de Trabalho.
 import fs from 'node:fs';
@@ -8,7 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync, execFile } from 'node:child_process';
 
-export const PASTA_APP = path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor');
+import { PASTA_APP } from '../motor/pasta-app.mjs';
+export { PASTA_APP };
 
 /** Edge (vem com o Windows) ou Chrome — pelos lugares padrão de instalação (variáveis do Windows, sem caminho fixo) */
 export function acharNavegador() {
@@ -32,7 +33,7 @@ export function abrirJanela(url, { log = () => {} } = {}) {
     const j = fs.existsSync(estado) ? JSON.parse(fs.readFileSync(estado, 'utf8')) : {};
     if (j.background_mode?.enabled !== false) { j.background_mode = { enabled: false }; fs.writeFileSync(estado, JSON.stringify(j)); }
   } catch {}
-  const args = [`--app=${url}`, `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--disable-features=Translate,msEdgeStartupBoost',
+  const args = [`--app=${url}`, `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-features=Translate,msEdgeStartupBoost',
     // janela minimizada/atrás de outra: sem isso o Edge segura o sinal da página (1 por minuto) e o programa fechava sozinho
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
   if (primeira) args.push('--window-size=1500,930');
@@ -59,7 +60,7 @@ export function criarVigia({ ocupado = () => null, aoFechar, log = () => {}, tol
     const trabalho = ocupado();
     if (trabalho) { if (avisado !== trabalho) { log(`Janela fechada, mas ainda ${trabalho}: termino em segundo plano antes de fechar.`); avisado = trabalho; } return; }
     clearInterval(timer);
-    log('Janela fechada: encerrando o VolktraEditor.');
+    log('Janela fechada: encerrando o Fastech-Editor.');
     aoFechar();
   }, 3000);
   timer.unref?.();
@@ -70,29 +71,29 @@ export function criarVigia({ ocupado = () => null, aoFechar, log = () => {}, tol
   };
 }
 
-/** ícone (V verde em fundo preto) em interface\icone.ico/.png — gerado com o ffmpeg e a fonte da biblioteca */
+/** ícone (F ciano em fundo azul-marinho) em interface\icone.ico/.png — gerado com o ffmpeg e a fonte da biblioteca */
 export function garantirIcone({ RAIZ, ffmpeg }) {
   const ico = path.join(RAIZ, 'interface', 'icone.ico'), png = path.join(RAIZ, 'interface', 'icone.png');
   if (fs.existsSync(ico) && fs.existsSync(png)) return { ico, png };
   const fonte = ['exo-2-900.ttf', 'russo-one-400.ttf', 'ariblk.ttf'].map((f) => path.join(RAIZ, 'fontes', f)).find((f) => fs.existsSync(f));
   if (!fonte) return null;
   const f = fonte.replace(/\\/g, '/').replace(/:/g, '\\:');
-  const filtro = `color=c=0x050605:s=256x256,format=rgba,drawbox=x=10:y=10:w=236:h=236:color=0x22F23C@0.16:t=fill,`
-    + `drawbox=x=10:y=10:w=236:h=236:color=0x22F23C@0.85:t=6,`
-    + `drawtext=fontfile='${f}':text='V':fontsize=190:fontcolor=0x22F23C:x=(w-tw)/2:y=(h-th)/2+6:shadowcolor=0x22F23C@0.5:shadowx=0:shadowy=0`;
+  const filtro = `color=c=0x141B4D:s=256x256,format=rgba,drawbox=x=10:y=10:w=236:h=236:color=0x00D4F5@0.16:t=fill,`
+    + `drawbox=x=10:y=10:w=236:h=236:color=0xFF6A00@0.9:t=6,`
+    + `drawtext=fontfile='${f}':text='F':fontsize=190:fontcolor=0x00D4F5:x=(w-tw)/2:y=(h-th)/2+6:shadowcolor=0x00D4F5@0.5:shadowx=0:shadowy=0`;
   const r1 = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', filtro, '-frames:v', '1', png], { windowsHide: true });
   if (r1.status !== 0) return null;
   const r2 = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-i', png, '-vf', 'scale=256:256', ico], { windowsHide: true });
   return r2.status === 0 ? { ico, png } : null;
 }
 
-/** atalho "VolktraEditor" na Área de Trabalho (abre minimizado: a janela do console some em 1 s) */
+/** atalho "Fastech-Editor" na Área de Trabalho (abre minimizado: a janela do console some em 1 s) */
 export function criarAtalho({ RAIZ, ico }) {
   if (process.platform !== 'win32') return null;
-  const bat = path.join(RAIZ, 'Abrir VolktraEditor.bat');
-  const ps = `$d=[Environment]::GetFolderPath('Desktop'); $l=Join-Path $d 'VolktraEditor.lnk';
+  const bat = path.join(RAIZ, 'Abrir Fastech-Editor.bat');
+  const ps = `$d=[Environment]::GetFolderPath('Desktop'); $l=Join-Path $d 'Fastech-Editor.lnk';
 $s=(New-Object -ComObject WScript.Shell).CreateShortcut($l); $s.TargetPath=$env:VE_BAT; $s.WorkingDirectory=$env:VE_RAIZ;
-$s.WindowStyle=7; $s.Description='VolktraEditor'; if ($env:VE_ICO) { $s.IconLocation=$env:VE_ICO + ',0' }; $s.Save(); Write-Output $l`;
+$s.WindowStyle=7; $s.Description='Fastech-Editor'; if ($env:VE_ICO) { $s.IconLocation=$env:VE_ICO + ',0' }; $s.Save(); Write-Output $l`;
   const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
     { encoding: 'utf8', windowsHide: true, env: { ...process.env, VE_BAT: bat, VE_RAIZ: RAIZ, VE_ICO: ico || '' } });
   return r.status === 0 ? r.stdout.trim() : null;

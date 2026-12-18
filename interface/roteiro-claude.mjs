@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — GERADOR DE ROTEIROS (menu "Roteiro")
+// Fastech-Editor — GERADOR DE ROTEIROS (menu "Roteiro")
 // O usuário dá a ideia, o Claude Code dele devolve o texto do roteiro para copiar e colar.
 // O roteiro NÃO é guardado (só os PERFIS de roteiro, em roteiro-perfis.mjs): roda numa pasta temporária, sem ferramentas (--tools ""), sem salvar a sessão
 // (--no-session-persistence) e o texto só volta para a tela.
@@ -121,7 +121,7 @@ export function perguntarClaude(prompt, { modelo: m = '', chave = 'roteiro', aoC
       const t = erro + texto;
       if (/not logged in|\/login|authentication|invalid api key|oauth/i.test(t)) return falha(new Error('O Claude Code não está conectado à sua conta. Abra um terminal, digite  claude  e entre com a sua conta.'));
       if (/usage limit|rate limit|limit reached|quota|overloaded/i.test(t)) return falha(new Error('O limite de uso da sua conta Claude acabou por agora (ou o serviço está ocupado). Espere um pouco.'));
-      if (/not recognized|não é reconhecido|ENOENT/i.test(t)) return falha(new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar VolktraEditor.bat".'));
+      if (/not recognized|não é reconhecido|ENOENT/i.test(t)) return falha(new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar Fastech-Editor.bat".'));
       falha(new Error(t.trim().slice(0, 400) || `O Claude parou sem responder (código ${codigo}).`));
     });
     proc.stdin.end(prompt);

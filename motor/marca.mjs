@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — MINHA MARCA (Brand Kit): cores, fontes, logo, vinhetas, legenda, chamada, @ e hashtags do cliente,
+// Fastech-Editor — MINHA MARCA (Brand Kit): cores, fontes, logo, vinhetas, legenda, chamada, @ e hashtags do cliente,
 // salvos uma vez e usados em todo vídeo, corte, vídeo animado, carrossel e thumbnail.
 // Pasta: projetos\marcas\<id>\  (marca.json + logo.png + intro.mp4 / outro.mp4). Várias marcas (agência); uma é a padrão.
 // marca.json:
@@ -31,7 +31,7 @@ export function lerMarca(id) {
   const arq = (n) => (n && fs.existsSync(path.join(dir, path.basename(n))) ? path.join(dir, path.basename(n)) : null);
   return {
     id: slug(id), nome: m.nome || id, padrao: !!m.padrao,
-    cores: { primaria: cor(m.cores?.primaria, '#22F23C'), secundaria: cor(m.cores?.secundaria, '#FFE500'), texto: cor(m.cores?.texto, '#FFFFFF'), fundo: cor(m.cores?.fundo, '#050605') },
+    cores: { primaria: cor(m.cores?.primaria, '#00D4F5'), secundaria: cor(m.cores?.secundaria, '#FF6A00'), texto: cor(m.cores?.texto, '#FFFFFF'), fundo: cor(m.cores?.fundo, '#0B1026') },
     fontes: { titulo: m.fontes?.titulo || null, texto: m.fontes?.texto || null },
     legenda: m.legenda || null,
     logo: arq(m.logo), logoPos: POSICOES.includes(m.logoPos) ? m.logoPos : 'sup-dir',
@@ -57,7 +57,7 @@ export function salvarMarca(dados) {
   const antes = lerMarca(id);
   const m = {
     nome: String(dados.nome || id).slice(0, 60), padrao: !!dados.padrao,
-    cores: { primaria: cor(dados.cores?.primaria, '#22F23C'), secundaria: cor(dados.cores?.secundaria, '#FFE500'), texto: cor(dados.cores?.texto, '#FFFFFF'), fundo: cor(dados.cores?.fundo, '#050605') },
+    cores: { primaria: cor(dados.cores?.primaria, '#00D4F5'), secundaria: cor(dados.cores?.secundaria, '#FF6A00'), texto: cor(dados.cores?.texto, '#FFFFFF'), fundo: cor(dados.cores?.fundo, '#0B1026') },
     fontes: { titulo: dados.fontes?.titulo ? path.basename(dados.fontes.titulo) : null, texto: dados.fontes?.texto ? path.basename(dados.fontes.texto) : null },
     legenda: dados.legenda && typeof dados.legenda === 'object' ? dados.legenda : null,
     logo: antes?.arquivos.logo || null, logoPos: POSICOES.includes(dados.logoPos) ? dados.logoPos : 'sup-dir',

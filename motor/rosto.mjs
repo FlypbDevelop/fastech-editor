@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — ROSTO SEMPRE ENQUADRADO: no corte 9:16 de um vídeo deitado (podcast, conversa, vlog), o recorte
+// Fastech-Editor — ROSTO SEMPRE ENQUADRADO: no corte 9:16 de um vídeo deitado (podcast, conversa, vlog), o recorte
 // SEGUE o rosto de quem fala, quadro a quadro. Tudo local e grátis: detector de rosto UltraFace (motor\modelos\rosto-rfb640.onnx,
 // licença MIT) no onnxruntime-node (já vem com o Whisper) + ffmpeg. Sem IA paga, sem Python.
 //

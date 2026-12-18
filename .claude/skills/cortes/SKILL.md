@@ -1,9 +1,9 @@
 ---
 name: cortes
-description: Transforma um vídeo longo (live, podcast, aula, entrevista) em vários vídeos curtos 9:16 do VolktraEditor — transcreve, escolhe os melhores trechos (gancho, ideia completa), enquadra, põe textos que pulam e chamada final, gera cortes\NN-titulo.mp4 + .srt + texto do post. Use quando o pedido.json tiver tipo "cortes" ou pedirem "cortes", "clipes", "Shorts de um vídeo longo".
+description: Transforma um vídeo longo (live, podcast, aula, entrevista) em vários vídeos curtos 9:16 do Fastech-Editor — transcreve, escolhe os melhores trechos (gancho, ideia completa), enquadra, põe textos que pulam e chamada final, gera cortes\NN-titulo.mp4 + .srt + texto do post. Use quando o pedido.json tiver tipo "cortes" ou pedirem "cortes", "clipes", "Shorts de um vídeo longo".
 ---
 
-# Cortes para Shorts (VolktraEditor)
+# Cortes para Shorts (Fastech-Editor)
 
 Regras gerais no CLAUDE.md; detalhes técnicos (live, chat, revisão, layout, rosto, link) em `referencia.md` (nesta pasta) — ler antes. Esta skill é o roteiro e o **critério de escolha dos trechos**.
 

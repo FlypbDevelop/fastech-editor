@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — TEMAS DA LEGENDA (servem para todos os vídeos)
+// Fastech-Editor — TEMAS DA LEGENDA (servem para todos os vídeos)
 // Usado pelo editar.mjs (vídeo) e pela interface (prévia), para os dois ficarem iguais.
 //
 // No edicao.json (ou pedido.json), dentro de "legenda":

@@ -76,7 +76,7 @@ details.bloco[open] > summary::after { content: " ▴"; }
 .yi-badge { position: absolute; left: 6px; top: 6px; font-size: 14px; font-weight: 800; padding: 2px 8px; border-radius: 7px; background: rgba(0,0,0,.85); color: var(--texto-2); }
 .yi-badge.n1 { color: var(--texto); }
 .yi-badge.n2 { background: var(--amarelo); color: #000; }
-.yi-badge.n3 { background: var(--verde); color: #000; box-shadow: 0 0 14px rgba(34,242,60,.5); }
+.yi-badge.n3 { background: var(--verde); color: #000; box-shadow: 0 0 14px rgba(0,212,245,.5); }
 .yi-corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .yi-titulo { font-weight: 700; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .yi-canal { font-size: 12px; color: var(--texto-2); display: flex; align-items: center; gap: 6px; }
@@ -253,10 +253,10 @@ details.bloco[open] > summary::after { content: " ▴"; }
 .yl-filtros .campo { padding: 9px 10px; font-size: 13px; }
 .yl-ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff2b2b; box-shadow: 0 0 8px #ff2b2b; margin-right: 4px; vertical-align: 1px; }
 .yl-grade { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-.yl-pos { position: absolute; left: 8px; top: 8px; font: 800 13px/1 "Exo 2", sans-serif; color: #fff; background: rgba(0, 0, 0, .75); padding: 5px 8px; border-radius: 7px; }
-.yl-aovivo { position: absolute; right: 8px; top: 8px; display: flex; align-items: center; gap: 6px; font: 800 11px/1 "Exo 2", sans-serif; letter-spacing: .08em; color: #fff; background: #e1191d; padding: 5px 8px; border-radius: 6px; box-shadow: 0 0 14px rgba(225, 25, 29, .6); }
+.yl-pos { position: absolute; left: 8px; top: 8px; font: 800 13px/1 "Inter", sans-serif; color: #fff; background: rgba(0, 0, 0, .75); padding: 5px 8px; border-radius: 7px; }
+.yl-aovivo { position: absolute; right: 8px; top: 8px; display: flex; align-items: center; gap: 6px; font: 800 11px/1 "Inter", sans-serif; letter-spacing: .08em; color: #fff; background: #e1191d; padding: 5px 8px; border-radius: 6px; box-shadow: 0 0 14px rgba(225, 25, 29, .6); }
 .yl-aovivo i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: yl-pisca 1.4s ease-in-out infinite; }
-.yl-prog { position: absolute; right: 8px; top: 8px; font: 800 11px/1 "Exo 2", sans-serif; color: #fff; background: rgba(0, 0, 0, .75); padding: 5px 8px; border-radius: 6px; letter-spacing: .06em; }
+.yl-prog { position: absolute; right: 8px; top: 8px; font: 800 11px/1 "Inter", sans-serif; color: #fff; background: rgba(0, 0, 0, .75); padding: 5px 8px; border-radius: 6px; letter-spacing: .06em; }
 .yl-audiencia { font-size: 13px; color: #ff6b6b; }
 .yl-audiencia b { font-size: 20px; color: #ff4d4d; margin-right: 4px; font-variant-numeric: tabular-nums; }
 .yl-audiencia.fria, .yl-audiencia.fria b { color: var(--texto); }

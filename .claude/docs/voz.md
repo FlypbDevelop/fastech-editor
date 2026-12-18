@@ -1,6 +1,6 @@
 # Aprimorador de voz
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## APRIMORADOR DE VOZ
 Menu **Aprimorar voz** (seção "Áudio"): o usuário envia a narração (.mp3/.wav/.m4a…) e o servidor processa

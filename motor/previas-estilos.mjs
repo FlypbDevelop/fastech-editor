@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — PRÉVIAS DOS ESTILOS DE VÍDEO (menu "Estilos de vídeo")
+// Fastech-Editor — PRÉVIAS DOS ESTILOS DE VÍDEO (menu "Estilos de vídeo")
 // Para cada estilo do motor\visuais.mjs gera 2 vídeos curtos (10 a 20 s) a partir do modelo dele em exemplos\:
 //   interface\publico\estilos\previas\<id>-vertical.mp4    (540x960)
 //   interface\publico\estilos\previas\<id>-horizontal.mp4  (960x540)

@@ -1,11 +1,11 @@
 // =====================================================================================
-// VolktraEditor — BANCO DE MÍDIA LIVRE (fotos e vídeos sem direitos autorais, por API oficial)
+// Fastech-Editor — BANCO DE MÍDIA LIVRE (fotos e vídeos sem direitos autorais, por API oficial)
 // Busca em bancos de mídia livre e baixa para materiais\ do vídeo, com o crédito do autor em materiais\creditos.txt.
 //   Pexels e Pixabay: precisam de uma chave GRÁTIS do próprio usuário (cadastrada na tela Banco de mídia, guardada no cofre do Windows)
 //   Openverse e Wikimedia Commons: sem chave (só fotos; licenças Creative Commons — o crédito vai junto)
 // Nada de IA: só busca em bancos de imagens/vídeos reais. Só o texto buscado vai para o banco (nada do usuário).
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\midia.mjs --buscar "praia ao pôr do sol" [--tipo foto|video] [--orientacao vertical|horizontal|qualquer]
 //                        [--bancos pexels,pixabay,openverse,wikimedia] [--qtd 8]      → lista numerada dos resultados
 //   node motor\midia.mjs --pasta video-X --buscar "..." --baixar 1,3                  → baixa esses números para materiais\
@@ -18,8 +18,9 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PASTA_APP, envFastech } from './pasta-app.mjs';
 
-const AGENTE = 'VolktraEditor/1.0 (editor de video local)';
+const AGENTE = 'Fastech-Editor/1.0 (editor de video local)';
 export const BANCOS = {
   pexels: { nome: 'Pexels', chave: true, tipos: ['foto', 'video'], site: 'https://www.pexels.com/api/', licenca: 'Licença Pexels (uso livre, inclusive comercial)',
     comoPegar: 'Entre em pexels.com/api, crie a conta grátis e clique em "Your API Key". Copie a chave e cole aqui.' },
@@ -30,7 +31,7 @@ export const BANCOS = {
 };
 
 // ---------- chaves (cofre do Windows: o mesmo DPAPI da área YouTube, outro arquivo) ----------
-const pastaMidia = () => { const p = process.env.VOLKTRA_MIDIA_DADOS || path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor', 'midia'); fs.mkdirSync(p, { recursive: true }); return p; };
+const pastaMidia = () => { const p = envFastech('MIDIA_DADOS') || path.join(PASTA_APP, 'midia'); fs.mkdirSync(p, { recursive: true }); return p; };
 let cofre = null;
 async function oCofre() {
   if (cofre) return cofre;

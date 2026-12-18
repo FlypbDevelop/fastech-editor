@@ -1,6 +1,6 @@
 # Bibliotecas: fontes, sons e músicas, temas da legenda
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## BIBLIOTECA DE FONTES
 - Pasta global `fontes\` (.ttf/.otf) + `fontes\fontes.json` (origem e licença de cada uma). Código: `motor\fontes.mjs`
@@ -42,7 +42,7 @@ importados pelo usuário. Filtro Tudo/Meus/Do programa, busca, e cada cartão mo
 
 ## TEMAS E CORES DA LEGENDA
 - Lista de temas em **`motor\temas.mjs`** (usado pelo `editar.mjs` e pela tela, via `/api/temas`). Padrão: **`classico`**
-  (branco + palavra falada em #FFE500). Os outros vêm do Kit Premium (`premium\temas.mjs`): volktra, fogo, neon, rosa, amarelo,
+  (branco + palavra falada em #FFE500). Os outros vêm do Kit Premium (`premium\temas.mjs`): fastech, fogo, neon, rosa, amarelo,
   caixa-verde, caixa-amarela, caixa-vermelha, caixa-roxa, karaoke, karaoke-verde, simples, simples-preto, palavra-gigante, gigante-verde,
   com-emoji, caixa-colorida, tremor.
 - `estilo` (jeito de destacar a palavra falada; o kit soma `gigante`, `emoji`, `colorida`, `tremer` — ver `premium\docs\kit.md`): `cor` (muda a cor) · `caixa` (caixa colorida atrás da palavra, medida

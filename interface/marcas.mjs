@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — MINHA MARCA no servidor (motor\marca.mjs guarda e aplica)
+// Fastech-Editor — MINHA MARCA no servidor (motor\marca.mjs guarda e aplica)
 //   GET    /api/marcas                         lista (a padrão primeiro)
 //   POST   /api/marcas                         { nome, padrao, cores, fontes, legenda, logoPos, logoTam, logoOpac, marcaDagua,
 //                                                vinhetasNosCortes, chamadaFinal, perfil, hashtags }  cria/atualiza
@@ -58,7 +58,7 @@ export async function rotasMarcas(req, res, rota, url, { json, lerCorpo }) {
     if (temArquivo && !papelUrl && req.method === 'PUT') {
       const ext = path.extname(String(url.searchParams.get('nome') || '')).toLowerCase();
       if (!EXT[papel]?.includes(ext)) return json(res, 400, { erro: papel === 'logo' ? 'A logo precisa ser PNG (de preferência com fundo transparente), JPG ou WEBP.' : 'A vinheta precisa ser um vídeo MP4, MOV ou WEBM.' }), true;
-      const tmp = path.join(os.tmpdir(), `volktra-marca-${Date.now()}${ext}`);
+      const tmp = path.join(os.tmpdir(), `fastech-marca-${Date.now()}${ext}`);
       await new Promise((ok, falha) => { const out = fs.createWriteStream(tmp); req.pipe(out); out.on('finish', ok); out.on('error', falha); req.on('error', falha); });
       return json(res, 200, publica(salvarArquivo(id, papel, tmp, ext))), true;
     }

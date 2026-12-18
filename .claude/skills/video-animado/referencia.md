@@ -1,6 +1,6 @@
 # Vídeo animado — detalhes técnicos (cenas, estilos, transições, motion design, 3D)
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## VÍDEO ANIMADO — feito do zero
 Vídeo explicativo/motion graphics **sem vídeo gravado**: o usuário manda o roteiro (ou só o assunto) e o Claude monta as
@@ -8,7 +8,7 @@ cenas. Narração e materiais de apoio (cards, quadros, ícones, prints, logo) s
 Pedido vem da interface (menu **Vídeo animado**) com `pedido.json` (`formato`/`tipo: "animado"`, `fala`: nenhuma|narracao,
 `visual`, `duracao`: auto|30|60|90|180, `chamadaFinal`, `materiais` = imagens em `projetos\video-X\materiais\`).
 - Código: `motor\animado.mjs` (campos explicados no topo) + `motor\animado.html` (desenha em canvas no Playwright, igual ao
-  tutorial: pedaços de 5 s, 3 em paralelo, retoma) + `motor\visuais.mjs` (paletas volktra|azul|dinheiro|roxo|fogo|claro|jornal|papel|neon
+  tutorial: pedaços de 5 s, 3 em paralelo, retoma) + `motor\visuais.mjs` (paletas fastech|azul|dinheiro|roxo|fogo|claro|jornal|papel|neon
   e ~60 ícones em linha; `node motor\visuais.mjs` lista). O acabamento (música, sons, narração, legenda, -14 LUFS) é o `editar.mjs`.
 - Cenas: titulo, texto, lista, numero, cards, comparacao, passos, grafico, tabela, imagem, alerta, pergunta, final,
   cinetico, terminal e **3d** (elementos 3D — ver "ELEMENTOS 3D").

@@ -1,10 +1,10 @@
 // =====================================================================================
-// VolktraEditor — JUNTAR VÁRIOS VÍDEOS EM UM (serve para todos os vídeos)
+// Fastech-Editor — JUNTAR VÁRIOS VÍDEOS EM UM (serve para todos os vídeos)
 // Quando o pedido tem mais de um vídeo: junta na ordem da lista "videos" do pedido.json.
 // Todos ficam do tamanho do primeiro (os de outra proporção entram inteiros, com barras pretas),
 // 30 fps, áudio 48 kHz estéreo (vídeo sem som ganha silêncio). Qualidade alta: o editar.mjs grava de novo depois.
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\juntar.mjs --pasta video-NOME                         usa a lista "videos" do pedido.json
 //   node motor\juntar.mjs --pasta video-NOME --videos a.mp4,b.mp4    lista na mão (arquivos da pasta do vídeo)
 //   --saida juntado.mp4   (padrão)  → depois use "video": "juntado.mp4" no edicao.json

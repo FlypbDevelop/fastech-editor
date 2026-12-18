@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — gera as PRÉVIAS da aba "Transições" do painel (uma vez; refazer se mudar alguma transição)
+// Fastech-Editor — gera as PRÉVIAS da aba "Transições" do painel (uma vez; refazer se mudar alguma transição)
 // Usa o próprio motor (animado.mjs) para montar um vídeo com todas as trocas e corta um clipe curto de cada uma.
 //   node motor\amostras-transicoes.mjs
 // Saída: interface\publico\transicoes\<nome>.mp4 (270x480, sem som, em loop na tela)

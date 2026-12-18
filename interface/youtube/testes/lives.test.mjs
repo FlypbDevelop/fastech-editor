@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-process.env.VOLKTRA_YT_DADOS = fs.mkdtempSync(path.join(os.tmpdir(), 'volktra-yt-lv-'));
+process.env.FASTECH_YT_DADOS = fs.mkdtempSync(path.join(os.tmpdir(), 'fastech-yt-lv-'));
 const { abrirBanco } = await import('../armazem.mjs');
 const { criarCota } = await import('../cota.mjs');
 const { criarLives, parametrosLive, normalizarFiltrosLive, cardLive, ordenarLives } = await import('../lives.mjs');

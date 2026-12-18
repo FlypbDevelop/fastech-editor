@@ -1,6 +1,6 @@
 # Cortes para Shorts — detalhes técnicos
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## CORTES PARA SHORTS
 Menu **Cortes para Shorts**: um vídeo longo (live, podcast, aula, entrevista) vira vários vídeos curtos 9:16 com o padrão de
@@ -48,7 +48,7 @@ edição. Pedido: `pedido.json` `tipo: "cortes"` + `modo` (separados | melhores)
   grava. Meus vídeos: linha "🔴 Gravando · X min" + botão **Live** (painel: frequência, Gerar cortes agora, Parar, Continuar gravando
   se o programa foi fechado no meio). `pedido.aovivo` = live (o "Editar agora" não retranscreve).
 - **Vídeo por LINK** (YouTube, Twitch, Kick…): `motor\ytdlp.mjs` usa o **yt-dlp.exe** (roda sozinho, sem Python instalado), baixado do
-  GitHub oficial no 1º uso para `%APPDATA%\VolktraEditor\bin\` e atualizado a cada 7 dias. Na tela: "Ver vídeo" (`POST /api/link/info`:
+  GitHub oficial no 1º uso para `%APPDATA%\Fastech-Editor\bin\` e atualizado a cada 7 dias. Na tela: "Ver vídeo" (`POST /api/link/info`:
   título, canal, duração; live ainda no ar é recusada) → trecho opcional (começo/fim) → "Baixar" cria a pasta do projeto e baixa para
   `original.mp4` (até 1080p; `POST/GET/DELETE /api/projetos/<id>/baixar` = começar/progresso/cancelar) → "Enviar" regrava o pedido
   (`continuar: true`) mantendo `videos`, `link`, `trecho` e `origem`. A tela avisa: só lives/vídeos do usuário ou com permissão.

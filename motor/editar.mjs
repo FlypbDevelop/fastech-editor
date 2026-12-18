@@ -1,10 +1,10 @@
 // =====================================================================================
-// VolktraEditor — editor de vídeo (serve para TODOS os vídeos)
+// Fastech-Editor — editor de vídeo (serve para TODOS os vídeos)
 // Coloca legenda palavra a palavra, textos que pulam, zoom de impacto e efeitos sonoros
 // gerados por código. Sai em 1080x1920 (vertical, padrão) ou 1920x1080 ("orientacao": "horizontal",
 // YouTube longo), 30 fps, H.264 (placa de vídeo) + AAC, -14 LUFS.
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\transcrever.mjs --pasta video-NOME          (1x: gera video-NOME\palavras.json)
 //   node motor\editar.mjs --pasta video-NOME               (gera video-NOME\video_editado.mp4)
 //

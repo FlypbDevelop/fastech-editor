@@ -1,6 +1,6 @@
 ---
 name: motion-graphics
-description: Animações e grafismos do VolktraEditor — textos que pulam (carimbos), zoom de impacto, flash final, legenda animada (temas e destaque) e, nos tutoriais, câmera, setas, cliques, destaques e borrões. Use ao decidir onde, quando e como entram os elementos animados de um vídeo, ou ao ajustar posição/tamanho/cor deles.
+description: Animações e grafismos do Fastech-Editor — textos que pulam (carimbos), zoom de impacto, flash final, legenda animada (temas e destaque) e, nos tutoriais, câmera, setas, cliques, destaques e borrões. Use ao decidir onde, quando e como entram os elementos animados de um vídeo, ou ao ajustar posição/tamanho/cor deles.
 ---
 
 # Motion graphics

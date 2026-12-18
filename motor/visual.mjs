@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — MOMENTOS DE IMAGEM: acha no vídeo longo (live, gameplay) as mudanças bruscas na TELA
+// Fastech-Editor — MOMENTOS DE IMAGEM: acha no vídeo longo (live, gameplay) as mudanças bruscas na TELA
 // (morte, vitória, susto, explosão, tela de "game over"), além da fala e do áudio. Só ffmpeg + contas em Node.
 //
 // Uso (na pasta principal):

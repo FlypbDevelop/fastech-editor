@@ -1,8 +1,8 @@
 // =====================================================================================
-// VolktraEditor — CORTES: um vídeo longo (live, podcast, aula, vídeo do YouTube) vira vários vídeos curtos 9:16
+// Fastech-Editor — CORTES: um vídeo longo (live, podcast, aula, vídeo do YouTube) vira vários vídeos curtos 9:16
 // com o padrão de edição (legenda palavra a palavra, textos que pulam, zoom, sons, -14 LUFS).
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\transcrever.mjs --pasta video-NOME            fala do vídeo longo inteiro → palavras.json
 //   node motor\cortes.mjs --pasta video-NOME --texto         transcrição em parágrafos com tempo (para escolher os cortes)
 //   node motor\cortes.mjs --pasta video-NOME                 gera todos os cortes
