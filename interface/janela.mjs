@@ -33,7 +33,7 @@ export function abrirJanela(url, { log = () => {} } = {}) {
     const j = fs.existsSync(estado) ? JSON.parse(fs.readFileSync(estado, 'utf8')) : {};
     if (j.background_mode?.enabled !== false) { j.background_mode = { enabled: false }; fs.writeFileSync(estado, JSON.stringify(j)); }
   } catch {}
-  const args = [`--app=${url}`, `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--disable-features=Translate,msEdgeStartupBoost',
+  const args = [`--app=${url}`, `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-features=Translate,msEdgeStartupBoost',
     // janela minimizada/atrás de outra: sem isso o Edge segura o sinal da página (1 por minuto) e o programa fechava sozinho
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
   if (primeira) args.push('--window-size=1500,930');
