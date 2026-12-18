@@ -45,7 +45,7 @@ import { PASTA_APP, envFastech } from './pasta-app.mjs';
 export const PASTA_ATU = path.join(PASTA_APP, 'atualizacao');
 // de onde vem a versão nova: o repositório do GitHub (FASTECH_REPO_ATUALIZACAO troca, FASTECH_GIT_ATUALIZACAO troca o endereço do git: testes)
 export const REPO = envFastech('REPO_ATUALIZACAO') || 'FlypbDevelop/fastech-editor';
-const RAMO = envFastech('RAMO_ATUALIZACAO') || 'identidade-fastech';
+const RAMO = envFastech('RAMO_ATUALIZACAO') || 'main';
 const URL_GIT = envFastech('GIT_ATUALIZACAO') || `https://github.com/${REPO}.git`;
 const REF_GIT = 'refs/fastech/atualizacao'; // onde o fetch guarda o main do GitHub quando o "origin" da pasta é outro
 const NOME_PACOTE = 'fastech-editor';
