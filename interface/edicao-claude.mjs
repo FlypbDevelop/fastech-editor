@@ -23,7 +23,7 @@ const MAX_ETAPAS = 300;
 import { MODELOS, ESFORCOS, resolver, argsModelo, esforcoSuportado, escolha as escolhaClaude } from './claude-escolha.mjs';
 import { MOTORES, escolhaIA, resolverMotor, resolverModeloOpenCode } from './ia-escolha.mjs';
 import { infoOpenCode, rodarOpenCode, traduzirErroOpenCode } from './opencode.mjs';
-import { PASTA_PREMIUM } from '../motor/premium.mjs';
+import { PASTA_PREMIUM, temPremium } from '../motor/premium.mjs';
 export { MODELOS };
 
 // opcoes (para usar o mesmo motor em outras tarefas, ex.: "Importar biblioteca" = criar um estilo novo):
@@ -441,6 +441,12 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       'Não faça perguntas: ninguém vai responder. Decida e anote as dúvidas na mensagem final.',
       'Permissões: só arquivos dentro da pasta do Fastech-Editor e comandos node/Get-ChildItem/Get-Content/ls/cat.',
       'Antes de cada etapa, escreva uma frase curta em português dizendo o que vai fazer.',
+      temPremium()
+        ? 'Kit Premium: INSTALADO. Não precisa conferir a pasta premium de novo; use só os recursos que o pedido/skill indicar.'
+        : 'Kit Premium: NÃO instalado. Não procure nem confira a pasta premium; use somente os recursos gratuitos do motor.',
+      'Trabalhe direto, sem exploração desnecessária: leia o pedido, o roteiro e a skill do tipo de vídeo (com a referência dela).',
+      'Não leia o código-fonte do motor (motor/*.mjs, motor/*.html) nem procure arquivos repetidos, salvo se um comando falhar ou a skill mandar.',
+      'Faça no máximo uma rodada de prévia/ajuste visual antes de renderizar, salvo erro claro. Prefira ícones e elementos prontos do motor a criar SVG novo.',
       '',
       promptBase,
     ].join('\n');
