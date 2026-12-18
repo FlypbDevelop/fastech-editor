@@ -1,6 +1,6 @@
 ---
 name: audio
-description: Áudio do VolktraEditor — aprimorar a narração (voz.mjs), efeitos sonoros e música gerados por código, ducking (som abaixa na fala) e volume -14 LUFS. Use ao tratar narração, escolher sons/música de um vídeo, mexer em volumes ou conferir o volume final.
+description: Áudio do Fastech-Editor — aprimorar a narração (voz.mjs), efeitos sonoros e música gerados por código, ducking (som abaixa na fala) e volume -14 LUFS. Use ao tratar narração, escolher sons/música de um vídeo, mexer em volumes ou conferir o volume final.
 ---
 
 # Áudio (tudo gerado/processado por código — nada de IA paga, nada baixado)

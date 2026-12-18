@@ -4,9 +4,9 @@
 
 /*
 !/.gitignore
-!/Abrir VolktraEditor.bat
-!/Instalar VolktraEditor.bat
-!/Atualizar VolktraEditor.bat
+!/Abrir Fastech-Editor.bat
+!/Instalar Fastech-Editor.bat
+!/Atualizar Fastech-Editor.bat
 !/LEIA-ME.txt
 !/README.md
 !/.github/
@@ -18,6 +18,7 @@
 !/fontes/
 !/exemplos/
 !/licencas/
+!/identidade/
 !/.claude/
 /.claude/*
 !/.claude/skills/

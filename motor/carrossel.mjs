@@ -1,6 +1,6 @@
 // =====================================================================================
-// VolktraEditor — CARROSSEL / POST: slides em imagem (PNG) para Instagram, TikTok (modo foto), LinkedIn...
-// Feito por código (HTML desenhado no navegador do Playwright), com as paletas, ícones e fontes do VolktraEditor.
+// Fastech-Editor — CARROSSEL / POST: slides em imagem (PNG) para Instagram, TikTok (modo foto), LinkedIn...
+// Feito por código (HTML desenhado no navegador do Playwright), com as paletas, ícones e fontes do Fastech-Editor.
 //
 // Uso (na pasta principal):
 //   node motor\carrossel.mjs --pasta video-NOME            gera carrossel\01.png, 02.png... + folha de conferência
@@ -9,7 +9,7 @@
 // edicao.json (modelo: exemplos\carrossel\edicao.json):
 //   tipo "carrossel"
 //   formato     "feed" (1080x1350, 4:5 — padrão do feed) | "stories" (1080x1920, 9:16 — Stories, TikTok foto)
-//   paleta      nome da paleta (motor\visuais.mjs: volktra, azul, dinheiro, roxo, fogo, claro, papel, neon...) + "cores" por cima
+//   paleta      nome da paleta (motor\visuais.mjs: fastech, azul, dinheiro, roxo, fogo, claro, papel, neon...) + "cores" por cima
 //   fonteTitulo / fonteTexto   arquivos da biblioteca fontes\ (padrão montserrat-900.ttf / poppins-500.ttf)
 //   perfil      "@seuperfil" (aparece no topo de cada slide e no final)
 //   numerar     true (padrão) = "2/7" no canto
@@ -46,7 +46,7 @@ const STORIES = CFG.formato === 'stories';
 const W = 1080, H = STORIES ? 1920 : 1350;
 // área segura: no stories o topo/base ficam com a interface do app (mesmas safe zones dos vídeos)
 const TOPO = STORIES ? 250 : 70, BASE = STORIES ? 350 : 70, LADO = 84;
-const P = resolverPaleta(CFG.paleta || 'volktra', CFG.cores);
+const P = resolverPaleta(CFG.paleta || 'fastech', CFG.cores);
 const TRAB = path.join(PASTA, 'trabalho'), SAIDA = path.join(PASTA, 'carrossel');
 fs.mkdirSync(TRAB, { recursive: true }); fs.mkdirSync(SAIDA, { recursive: true });
 const fonteUrl = (f) => pathToFileURL(path.join(RAIZ, 'fontes', path.basename(f))).href;

@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — LAYOUT DE LIVE para os cortes 9:16 (gameplay com webcam).
+// Fastech-Editor — LAYOUT DE LIVE para os cortes 9:16 (gameplay com webcam).
 // O vídeo original (16:9, com a webcam em algum canto) vira 1080x1920 com a cam e o jogo separados:
 //   tipo  "cam-jogo"        webcam em cima, jogo embaixo (o clássico)
 //         "jogo-cam"        jogo em cima, webcam embaixo
@@ -49,7 +49,7 @@ export function filtroLayout(layout, VW, VH, { W = 1080, H = 1920, FPS = 30 } = 
   const fx = L.focoX.toFixed(3);
   const crop = (r) => `crop=${r.w}:${r.h}:${r.x}:${r.y}`;
   const preencher = (w, h, foco = '0.5') => `scale=${w}:${h}:force_original_aspect_ratio=increase:flags=lanczos,crop=${w}:${h}:(iw-${w})*${foco}:(ih-${h})/2,setsar=1`;
-  const EMENDA = 'drawbox=x=0:y=%Y%:w=iw:h=6:color=0x22F23C@0.95:t=fill';
+  const EMENDA = 'drawbox=x=0:y=%Y%:w=iw:h=6:color=0x00D4F5@0.95:t=fill';
   let filtro, legendaY, carimboY, faixas;
   if (L.tipo === 'cam-jogo' || L.tipo === 'jogo-cam') {
     const Hc = par(H * L.proporcaoCam), Hg = H - Hc;
@@ -65,7 +65,7 @@ export function filtroLayout(layout, VW, VH, { W = 1080, H = 1920, FPS = 30 } = 
     const Wc = par(W * 0.42), hc = par(Wc * cam.h / cam.w), borda = 6;
     const x = L.canto === 'esq' ? 40 : W - Wc - 40, y = 270;
     filtro = `[0:v]fps=${FPS},split=2[c0][j0];[j0]${crop(jogo)},${preencher(W, H, fx)}[fundo];`
-      + `[c0]${crop(cam)},scale=${Wc - borda * 2}:${hc - borda * 2}:flags=lanczos,setsar=1,pad=${Wc}:${hc}:${borda}:${borda}:color=0x22F23C[cam];`
+      + `[c0]${crop(cam)},scale=${Wc - borda * 2}:${hc - borda * 2}:flags=lanczos,setsar=1,pad=${Wc}:${hc}:${borda}:${borda}:color=0x00D4F5[cam];`
       + `[fundo][cam]overlay=${x}:${y}[v]`;
     legendaY = L.legenda === 'meio' ? 980 : L.legenda === 'cima' ? Math.min(1300, y + hc + 120) : 1440;
     carimboY = Math.min(1180, y + hc + 230);

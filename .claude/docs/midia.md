@@ -1,13 +1,13 @@
 # Banco de mídia livre (fotos e vídeos sem direitos autorais)
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 - Menu **Banco de mídia** (seção Áudio) e janela `#m-midia` (Editor de cenas → 🔎 Buscar no banco de mídia). Código: `motor\midia.mjs`
   (busca + download + chaves; também linha de comando), `interface\midia.mjs` (rotas `/api/midia/*`), `interface\publico\midia.js`/`midia.css`.
 - Bancos, só por API oficial: **Pexels** e **Pixabay** (fotos e vídeos; chave GRÁTIS da conta do próprio usuário, testada e guardada no
-  cofre do Windows em `%APPDATA%\VolktraEditor\midia\cofre.dat`, o mesmo DPAPI da área YouTube), **Openverse** e **Wikimedia Commons**
+  cofre do Windows em `%APPDATA%\Fastech-Editor\midia\cofre.dat`, o mesmo DPAPI da área YouTube), **Openverse** e **Wikimedia Commons**
   (só fotos, sem chave; só licenças que deixam usar em vídeo monetizado e recortar). Nada de IA: são fotos e vídeos reais.
-- Só o texto buscado vai para o banco. Cache de 24 h por busca em `%APPDATA%\VolktraEditor\midia\cache` (o Pixabay pede).
+- Só o texto buscado vai para o banco. Cache de 24 h por busca em `%APPDATA%\Fastech-Editor\midia\cache` (o Pixabay pede).
 - O arquivo vai para `projetos\video-X\materiais\<banco>-<id>.<ext>` e o crédito (autor, licença, página) para `materiais\creditos.txt`.
   Licença CC BY/BY-SA pede crédito: **avisar o usuário para pôr o creditos.txt na descrição do vídeo**.
 - O servidor só baixa o que ele mesmo achou numa busca (a tela manda banco + id, nunca um endereço).

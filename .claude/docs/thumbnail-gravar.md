@@ -1,13 +1,13 @@
 # Thumbnail e Gravar narração
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## THUMBNAIL
 Menu **Thumbnail** (não usa o Claude): editor na janela (`interface\publico\ferramentas.js`, canvas). Imagem de 4 origens:
 quadro de um vídeo de um **projeto** (editado, original ou corte; rota `/projetos/<id>/arq/<arquivo>`), quadro de um **vídeo
 anexado** (qualquer arquivo do PC, lido na hora, sem copiar), **imagem anexada** ou **🎨 Fundo pronto** (gerado por código no
 canvas, `gerarFundo`; cor principal + cor do fundo; "🎲 Variar" troca a semente). O programa tem só o **Degradê**; os outros fundos
-(Volktra, Circuito, Grade 3D, Aurora, Raios, Listras, Pontinhos) são do **Kit Premium** (`premium\publico\thumb-fundos.js`, `window.FUNDOS_KIT`,
+(Fastech, Circuito, Grade 3D, Aurora, Raios, Listras, Pontinhos) são do **Kit Premium** (`premium\publico\thumb-fundos.js`, `window.FUNDOS_KIT`,
 servido em `/thumb-fundos.js` só com o kit; a tela junta ao Degradê). Fundo novo para o kit vai nesse arquivo. Quadro: tira com 10 miniaturas do vídeo
 inteiro (clicar), passos de 1 quadro e de 1 s, barra de tempo. **Imagens por cima** (várias, `st.camadas`; PNG do usuário: rosto
 recortado, logo, produto): pelo bloco 6, **soltas direto na thumbnail** (entram onde caíram) ou Ctrl+V; cada uma com posição,

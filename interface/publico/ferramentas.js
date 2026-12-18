@@ -1,4 +1,4 @@
-// VolktraEditor — telas: Cortes para Shorts, Carrossel/post, Thumbnail, Gravar narração (teleprompter)
+// Fastech-Editor — telas: Cortes para Shorts, Carrossel/post, Thumbnail, Gravar narração (teleprompter)
 // e a janela de cortes/slides prontos. Carregado DEPOIS do script principal do index.html: usa as funções dele
 // ($, $$, esc, slug, irPara, enviarPedido, criarLegenda, criarListaVideos, ligarSoltar, ligarOpcoes, previaPasta,
 //  prepararBotao, valorUnico, escolherUnico, FONTES, familiaCss, aoMudarFontes, PROJETOS, V...).
@@ -6,7 +6,7 @@
 /* ================= CORTES PARA SHORTS (pedido tipo "cortes" → motor\cortes.mjs) ================= */
 const CT = (() => {
   const form = $('#tela-cortes .formulario');
-  const SES = document.querySelector('meta[name="volktra-sessao"]')?.content || '';
+  const SES = document.querySelector('meta[name="fastech-sessao"]')?.content || '';
   let enxugar = 'sim', leg = null, origem = 'arquivo', tipoLayout = 'normal';
   let link = { info: null, projeto: null, baixado: false, timer: null, aovivo: false, previa: null };
   // áreas marcadas (frações do quadro original)
@@ -212,7 +212,7 @@ const CT = (() => {
   // a mesma conta do motor\layout.mjs (em escala 1/4)
   function desenharPrevia() {
     const W = 270, H = 480, k = W / 1080;
-    pctx.fillStyle = '#050605'; pctx.fillRect(0, 0, W, H);
+    pctx.fillStyle = '#0B1026'; pctx.fillRect(0, 0, W, H);
     if (!quadro.videoWidth || tipoLayout === 'normal') {
       pctx.fillStyle = '#5c675d'; pctx.font = '600 13px Segoe UI'; pctx.textAlign = 'center';
       pctx.fillText(tipoLayout === 'normal' ? 'Normal: o corte segue' : 'Anexe o vídeo', W / 2, H / 2 - 8);
@@ -236,14 +236,14 @@ const CT = (() => {
     } else if (tipoLayout === 'jogo-cam-canto') {
       pinta(ret.jogo, 0, 0, W, H);
       const Wc = 1080 * 0.42, hc = Wc * (ret.cam.h * VH) / (ret.cam.w * VW), x = valorUnico($('#c-canto')) === 'esq' ? 40 : 1080 - Wc - 40;
-      pctx.fillStyle = '#22F23C'; pctx.fillRect(x * k, 270 * k, Wc * k, hc * k);
+      pctx.fillStyle = '#00D4F5'; pctx.fillRect(x * k, 270 * k, Wc * k, hc * k);
       pinta(ret.cam, (x + 6) * k, (270 + 6) * k, (Wc - 12) * k, (hc - 12) * k);
       legY = legPos === 'meio' ? 980 : legPos === 'cima' ? Math.min(1300, 270 + hc + 120) : 1440;
     } else {
       pinta(tipoLayout === 'cam' ? ret.cam : ret.jogo, 0, 0, W, H);
       legY = legPos === 'meio' ? 960 : legPos === 'cima' ? 330 : 1440;
     }
-    if (emenda !== null) { pctx.fillStyle = '#22F23C'; pctx.fillRect(0, emenda * k - 1.5, W, 3); }
+    if (emenda !== null) { pctx.fillStyle = '#00D4F5'; pctx.fillRect(0, emenda * k - 1.5, W, 3); }
     // áreas cobertas pelo app + a legenda
     pctx.fillStyle = 'rgba(255,60,60,.18)'; pctx.fillRect(0, 0, W, 250 * k); pctx.fillRect(0, H - 350 * k, W, 350 * k);
     pctx.font = '900 19px "Arial Black", sans-serif'; pctx.textAlign = 'center'; pctx.textBaseline = 'middle'; pctx.lineJoin = 'round';
@@ -342,7 +342,7 @@ const CT = (() => {
 /* ================= CARROSSEL / POST (pedido tipo "carrossel" → motor\carrossel.mjs) ================= */
 const KR = (() => {
   const form = $('#tela-carrossel .formulario');
-  let formato = 'feed', visual = 'volktra', PAL = {}, fonte = 'montserrat-900.ttf';
+  let formato = 'feed', visual = 'fastech', PAL = {}, fonte = 'montserrat-900.ttf';
   const FONTES_TITULO = ['montserrat-900.ttf', 'anton-400.ttf', 'bebas-neue-400.ttf', 'ariblk.ttf', 'archivo-black-400.ttf', 'bricolage-grotesque-800.ttf', 'russo-one-400.ttf', 'permanent-marker-400.ttf', 'dela-gothic-one-400.ttf', 'lilita-one-400.ttf'];
   const mats = [];
   const validar = () => botao();
@@ -591,7 +591,7 @@ const TH = (() => {
     return c;
   }
   // ---------- fundos prontos (gerados por código) ----------
-  // o programa tem o Degradê; os outros (Volktra, Circuito, Grade 3D, Aurora...) vêm do Kit Premium: premium\publico\thumb-fundos.js
+  // o programa tem o Degradê; os outros (Fastech, Circuito, Grade 3D, Aurora...) vêm do Kit Premium: premium\publico\thumb-fundos.js
   const FUNDOS = { degrade: { nome: 'Degradê', desenhar({ x, w, h, c1, c2, R, luz, vinheta }) {
     const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h);
     luz(w * 0.2, h * 0.15, R * 0.45, '#ffffff', 0.18); vinheta(0.45);
@@ -627,7 +627,7 @@ const TH = (() => {
     const kit = window.FUNDOS_KIT; if (!kit || typeof kit !== 'object') return;
     const todos = Object.fromEntries([...Object.entries(kit).filter(([, f]) => typeof f?.desenhar === 'function'), ['degrade', FUNDOS.degrade]]);
     for (const k of Object.keys(FUNDOS)) delete FUNDOS[k]; Object.assign(FUNDOS, todos); // os do kit primeiro, o Degradê no fim
-    if (!escolheuFundo && st.fundo.tipo === 'degrade' && FUNDOS.volktra) st.fundo.tipo = 'volktra';
+    if (!escolheuFundo && st.fundo.tipo === 'degrade' && (FUNDOS.fastech || FUNDOS.volktra)) st.fundo.tipo = FUNDOS.fastech ? 'fastech' : 'volktra';
     $('#th-fundos').innerHTML = ''; fundoCache = null;
     if (origem === 'fundo') { desenharFundosProntos(); desenhar(); }
   };
@@ -655,7 +655,7 @@ const TH = (() => {
     if (origem === 'fundo') st.foto = fundoAtual();
     if (!st.foto) {
       const g = ctx.createLinearGradient(0, 0, W(), H());
-      g.addColorStop(0, '#1b2a1d'); g.addColorStop(1, '#050605');
+      g.addColorStop(0, '#1b2a1d'); g.addColorStop(1, '#0B1026');
       ctx.fillStyle = g; ctx.fillRect(ax, ay, aw, ah);
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.font = `600 ${Math.round(H() * 0.035)}px Segoe UI`; ctx.textAlign = 'center';
       ctx.fillText('escolha um vídeo, uma foto ou um fundo pronto', ax + aw / 2, ay + ah * 0.3);
@@ -1043,7 +1043,7 @@ const TH = (() => {
     if (focoAtivo()) { // mira do ponto de foco (arrastável); não sai na imagem salva
       const p = pos('foco'), x = p.x * w, y = p.y * h, r = Math.min(w, h) * 0.035;
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#22F23C'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#00D4F5'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.moveTo(x - r * 1.6, y); ctx.lineTo(x + r * 1.6, y); ctx.moveTo(x, y - r * 1.6); ctx.lineTo(x, y + r * 1.6); ctx.stroke();
       caixas.foco = [x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2];
     }
@@ -1052,10 +1052,10 @@ const TH = (() => {
     for (const c of sel) {
       if (!c) continue;
       ctx.setLineDash([14, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeRect(c[0], c[1], c[2], c[3]);
-      ctx.lineDashOffset = 12; ctx.strokeStyle = '#22F23C'; ctx.strokeRect(c[0], c[1], c[2], c[3]); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      ctx.lineDashOffset = 12; ctx.strokeStyle = '#00D4F5'; ctx.strokeRect(c[0], c[1], c[2], c[3]); ctx.setLineDash([]); ctx.lineDashOffset = 0;
     }
     const a = alcaBorrao();
-    if (a) { ctx.fillStyle = '#22F23C'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(...a); ctx.fill(); ctx.stroke(); }
+    if (a) { ctx.fillStyle = '#00D4F5'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(...a); ctx.fill(); ctx.stroke(); }
     if (st.fmt === '16x9') {
       ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.beginPath(); ctx.roundRect(w - 118, h - 56, 104, 42, 8); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = '600 26px Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('12:34', w - 66, h - 35);
@@ -1457,8 +1457,8 @@ const TH = (() => {
     st.modelo = sortear(Object.keys(MODELOS)); escolherUnico($('#th-modelos'), st.modelo);
     aplicarPreset(sortear(Object.keys(PRESETS).filter((k) => k !== 'limpo')));
     escolherUnico($('#th-estilo-texto'), sortear(['classico', 'duplo', '3d', 'neon', 'metal', 'longa', 'etiqueta']));
-    $('#th-cor-fx').value = sortear(['#FFE500', '#FF2D2D', '#00E5FF', '#22F23C', '#FF2BD6', '#FF8A00']);
-    $('#th-cor-painel').value = sortear(['#FFE500', '#FF2D2D', '#22F23C', '#00E5FF', '#FFFFFF']);
+    $('#th-cor-fx').value = sortear(['#FFE500', '#FF2D2D', '#00E5FF', '#00D4F5', '#FF2BD6', '#FF8A00']);
+    $('#th-cor-painel').value = sortear(['#FFE500', '#FF2D2D', '#00D4F5', '#00E5FF', '#FFFFFF']);
     $('#th-giro').value = Math.round(Math.random() * 8 - 6);
     $$('#th-presets .chip').forEach((c) => c.classList.remove('sel'));
     desenhar();
@@ -1811,7 +1811,7 @@ const RV = (() => {
       max.forEach((v, j) => { const h = v / m * H * 0.45; g.fillRect(x(j * bl), H - h, Math.max(1, x(bl) - k), h); });
     }
     lista().forEach((c, i) => {
-      g.fillStyle = i === sel ? 'rgba(255,214,10,.85)' : c.descartado ? 'rgba(140,140,140,.45)' : 'rgba(34,242,60,.6)';
+      g.fillStyle = i === sel ? 'rgba(255,214,10,.85)' : c.descartado ? 'rgba(140,140,140,.45)' : 'rgba(0,212,245,.6)';
       for (const [j, q] of (c.trechos || [c]).entries()) {
         g.fillRect(x(q.inicio), 4 * k, Math.max(2 * k, x(q.fim) - x(q.inicio)), 16 * k);
         if (i === sel && c.trechos && j === selT) { g.strokeStyle = '#fff'; g.lineWidth = 2 * k; g.strokeRect(x(q.inicio), 4 * k, Math.max(2 * k, x(q.fim) - x(q.inicio)), 16 * k); }
@@ -1910,7 +1910,7 @@ const MK = (() => {
   }
   function preencher(m) {
     atual = m;
-    const d = m || { nome: '', padrao: !marcas.length, cores: { primaria: '#22F23C', secundaria: '#FFE500', texto: '#FFFFFF', fundo: '#050605' }, fontes: {}, legenda: null, logoPos: 'sup-dir', logoTam: 14, logoOpac: 0.9, marcaDagua: true, vinhetasNosCortes: false, chamadaFinal: '', perfil: '', hashtags: [] };
+    const d = m || { nome: '', padrao: !marcas.length, cores: { primaria: '#00D4F5', secundaria: '#FFE500', texto: '#FFFFFF', fundo: '#0B1026' }, fontes: {}, legenda: null, logoPos: 'sup-dir', logoTam: 14, logoOpac: 0.9, marcaDagua: true, vinhetasNosCortes: false, chamadaFinal: '', perfil: '', hashtags: [] };
     $('#mk-nome').value = d.nome; $('#mk-nome').disabled = !!m; $('#mk-padrao').checked = d.padrao;
     for (const k of ['primaria', 'secundaria', 'texto', 'fundo']) $('#mk-cor-' + k).value = d.cores[k];
     opcoesFontes('#mk-fonte-titulo', d.fontes.titulo, '(do estilo do vídeo)'); opcoesFontes('#mk-fonte-texto', d.fontes.texto, '(do estilo do vídeo)');
@@ -2166,14 +2166,14 @@ const SN = (() => {
 
 /* ================= ATUALIZAÇÕES (rotas /api/atualizacao/*; motor\atualizar.mjs) ================= */
 const AT = (() => {
-  const SES = document.querySelector('meta[name="volktra-sessao"]')?.content || '';
+  const SES = document.querySelector('meta[name="fastech-sessao"]')?.content || '';
   let timer = null, d = null;
   const msg = (t, tipo = '') => { $('#at-msg').textContent = t || ''; $('#at-msg').className = 'msg-fonte ' + tipo; };
   const mostra = (sel, sim) => $(sel).classList.toggle('escondido', !sim);
   const dia = (iso) => iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
   const mb = (b) => (b / 1048576).toFixed(1) + ' MB';
   async function chamar(url, opcoes = {}) {
-    const r = await fetch(url, { ...opcoes, headers: { 'X-Volktra-Sessao': SES, ...(opcoes.headers || {}) } });
+    const r = await fetch(url, { ...opcoes, headers: { 'X-Fastech-Sessao': SES, ...(opcoes.headers || {}) } });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não deu certo.');
     return j;
@@ -2183,7 +2183,7 @@ const AT = (() => {
 
   function desenhar() {
     if (!d) return;
-    $('#at-instalada').textContent = 'VolktraEditor ' + d.instalada;
+    $('#at-instalada').textContent = 'Fastech-Editor ' + d.instalada;
     const on = d.online, prep = d.preparada, bx = d.baixando;
     const nova = prep || (on?.disponivel ? on : null);
     marcarMenu(!!nova);
@@ -2212,7 +2212,7 @@ const AT = (() => {
     mostra('#at-ultima', !!u);
     if (u) {
       $('#at-ultima-txt').innerHTML = `<p>${esc(u.de)} → <b>${esc(u.rotulo || u.para)}</b> em ${dia(u.em)}.</p>`
-        + (u.dependencias === false ? '<div class="aviso">⚠ As bibliotecas não foram instaladas. Feche o programa e rode o "Instalar VolktraEditor.bat".</div>' : '');
+        + (u.dependencias === false ? '<div class="aviso">⚠ As bibliotecas não foram instaladas. Feche o programa e rode o "Instalar Fastech-Editor.bat".</div>' : '');
       const m = d.mescla;
       mostra('#at-mescla', !!m);
       if (m) {
@@ -2256,7 +2256,7 @@ const AT = (() => {
   $('#at-baixar').onclick = async () => { try { d = await chamar('/api/atualizacao/baixar', { method: 'POST' }); desenhar(); } catch (e) { msg(e.message, 'erro'); } };
   $('#at-descartar').onclick = async () => { try { d = await chamar('/api/atualizacao/descartar', { method: 'POST' }); desenhar(); } catch (e) { msg(e.message, 'erro'); } };
   $('#at-aplicar').onclick = async () => {
-    if (!confirm('Atualizar agora?\n\nO VolktraEditor vai fechar, instalar a versão nova e abrir de novo sozinho. Seus vídeos e projetos não são mexidos.')) return;
+    if (!confirm('Atualizar agora?\n\nO Fastech-Editor vai fechar, instalar a versão nova e abrir de novo sozinho. Seus vídeos e projetos não são mexidos.')) return;
     try { await chamar('/api/atualizacao/aplicar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmado: true }) }); }
     catch (e) { msg(e.message, 'erro'); return; }
     mostra('#at-cobertura', true);

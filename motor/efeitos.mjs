@@ -1,9 +1,9 @@
 // =====================================================================================
-// VolktraEditor — EFEITOS SONOROS (gerados por código + os importados pelo usuário na biblioteca sons\)
+// Fastech-Editor — EFEITOS SONOROS (gerados por código + os importados pelo usuário na biblioteca sons\)
 // Usado pelo editar.mjs (acabamento de todos os vídeos). Cada som varia um pouco a cada vez (tom, volume, lado);
 // o sorteio é fixo por nome + tempo, então refazer o vídeo dá o mesmo áudio.
 //
-// Uso pelo terminal (na pasta principal do VolktraEditor):
+// Uso pelo terminal (na pasta principal do Fastech-Editor):
 //   node motor\efeitos.mjs                 lista os efeitos (do programa e os seus)
 //   node motor\efeitos.mjs --amostras      gera as amostras de ouvir da tela (premium\publico\efeitos\<nome>.mp3)
 //   node motor\efeitos.mjs --tocar boom    grava efeito-boom.wav na pasta atual

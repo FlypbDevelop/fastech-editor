@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 560" role="img" aria-label="Fastech-Editor">
+  <rect x="60" y="60" width="440" height="440" rx="96" fill="#141B4D"/>
+  <path fill="#00D4F5" d="M160 160h240v65H239v51h125v59H239v65h-79z"/>
+  <path fill="#141B4D" d="M265 160h10v29h-10zm41 0h10v29h-10zm41 0h10v29h-10zM255 276h9v26h-9zm34 0h9v26h-9zm34 0h9v26h-9z"/>
+  <path fill="#FF6A00" d="M265 366l55 31-55 31z"/>
+  <text x="560" y="268" font-family="Sora, Inter, Segoe UI, sans-serif" font-size="150" font-weight="800" fill="#F5F7FF">Fastech</text>
+  <rect x="566" y="286" width="134" height="10" fill="#FF6A00"/>
+  <text x="566" y="392" font-family="Sora, Inter, Segoe UI, sans-serif" font-size="92" font-weight="800" letter-spacing="8" fill="#00D4F5">EDITOR</text>
+</svg>

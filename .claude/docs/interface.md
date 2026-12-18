@@ -1,13 +1,13 @@
 # Interface gráfica (servidor, tela, "Editar agora")
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## Interface gráfica
-- Abrir com dois cliques em **`Abrir VolktraEditor.bat`** ou no atalho **VolktraEditor** da Área de Trabalho (criado pelo
+- Abrir com dois cliques em **`Abrir Fastech-Editor.bat`** ou no atalho **Fastech-Editor** da Área de Trabalho (criado pelo
   instalador, com o ícone `interface\icone.ico`). Servidor Node puro, sem dependências; só escuta em 127.0.0.1.
 - **Abre como programa** (`interface\janela.mjs`): o `.bat` roda `node interface\servidor.mjs --janela` → o servidor sobe
-  **escondido** (registro em `%APPDATA%\VolktraEditor\servidor.log`), o console fecha e a interface abre no **modo aplicativo do
-  Edge/Chrome** (janela própria, sem abas, perfil separado em `%APPDATA%\VolktraEditor\janela`, tamanho lembrado).
+  **escondido** (registro em `%APPDATA%\Fastech-Editor\servidor.log`), o console fecha e a interface abre no **modo aplicativo do
+  Edge/Chrome** (janela própria, sem abas, perfil separado em `%APPDATA%\Fastech-Editor\janela`, tamanho lembrado).
   A página (`?janela=1`) manda um sinal a cada 4 s (`/api/janela/sinal`); sem sinal por ~90 s o programa **fecha sozinho** (fechar a janela de verdade manda `/api/janela/saiu` → fecha em ~8 s). A janela abre com `--disable-background-timer-throttling` e afins: minimizada/atrás de outra, o Edge segurava o sinal (1 por minuto) e o programa fechava com a janela aberta (vídeos e telas vazios). Se o sinal falha 2x, a página mostra um aviso para abrir de novo pelo atalho —
   mas nunca no meio de edição do Claude, upload do YouTube ou voz (termina em segundo plano). Abrir de novo com ele rodando
   só abre outra janela. Links externos clicados na janela abrem no navegador do usuário (`/api/abrir-link`).

@@ -1,4 +1,4 @@
-// VolktraEditor — APRIMORADOR DE VOZ (tudo local, só ffmpeg; nada de IA paga).
+// Fastech-Editor — APRIMORADOR DE VOZ (tudo local, só ffmpeg; nada de IA paga).
 // Limpa a narração gravada pelo usuário e deixa com som de microfone profissional.
 //
 // Uso no terminal:

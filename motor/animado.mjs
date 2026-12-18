@@ -1,11 +1,11 @@
 // =====================================================================================
-// VolktraEditor — VÍDEO ANIMADO (feito do zero, sem precisar de vídeo gravado)
+// Fastech-Editor — VÍDEO ANIMADO (feito do zero, sem precisar de vídeo gravado)
 // Monta um vídeo explicativo 100% desenhado por código a partir de uma lista de CENAS:
 // título, frases, listas, números que contam, cards, comparações, passo a passo, gráficos,
 // tabelas, alertas, perguntas, imagens enviadas pelo usuário e final com chamada.
 // Narração do usuário é OPCIONAL (sem ela: só textos, música e efeitos). Nada de voz por IA.
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\animado.mjs --pasta video-NOME              gera video_editado.mp4
 //   node motor\animado.mjs --pasta video-NOME --previa     1 quadro por cena → trabalho\previa-*.jpg (rápido; --em 12.5,30 = só esses segundos)
 //   node motor\animado.mjs --pasta video-NOME --t 12.5     um quadro grande → trabalho\quadro-12.5.jpg
@@ -21,7 +21,7 @@
 //   orientacao  "vertical" (padrão, 1080x1920) | "horizontal" (1920x1080)
 //   estilo      padrao (explicativo) | cinetico (tipografia em movimento) | pixel (Pixel Pop) | noticia (telejornal) |
 //               caderno (anotação à mão) | neon (synthwave)  — ver node motor\visuais.mjs
-//   visual      paleta: volktra | azul | dinheiro | roxo | fogo | claro | cinema | pixel | pixel-azul (padrão: a do estilo)
+//   visual      paleta: fastech | azul | dinheiro | roxo | fogo | claro | cinema | pixel | pixel-azul (padrão: a do estilo)
 //   apresentador (opcional) { poses: { acenando: "materiais/eu-1.png", ... }, padrao: "acenando", lado: direita|esquerda, tamanho: 0.3 }
 //               personagem/foto do usuário no canto; cada cena escolhe "pose" (false = some)
 //   cores       (opcional) troca cores da paleta: { "acento": "#FF0000", "acento2": "ouro" }
@@ -488,10 +488,10 @@ const TEM_3D = cenas.some((c) => c.tipo === '3d' || TIPOS_3D_TELA.includes(c.tip
 const PASTA_THREE = path.join(RAIZ, 'node_modules', 'three');
 const TEM_BLOCOS = cenas.some((c) => c.tipo === 'blocos');
 const BLOCOS_3D = cenas.some((c) => c.tipo === 'blocos' && (c.modo || CFG.blocos?.modo || '3d') !== '2d');
-if (TEM_BLOCOS && !fs.existsSync(path.join(MOTOR, 'blocos.js'))) problemas.push('Cena "blocos": esse tipo de cena não faz parte desta versão do VolktraEditor.');
-if (BLOCOS_3D && !fs.existsSync(path.join(PASTA_THREE, 'build', 'three.module.js'))) problemas.push('Falta a biblioteca three.js (3D). Rode o "Instalar VolktraEditor.bat".');
+if (TEM_BLOCOS && !fs.existsSync(path.join(MOTOR, 'blocos.js'))) problemas.push('Cena "blocos": esse tipo de cena não faz parte desta versão do Fastech-Editor.');
+if (BLOCOS_3D && !fs.existsSync(path.join(PASTA_THREE, 'build', 'three.module.js'))) problemas.push('Falta a biblioteca three.js (3D). Rode o "Instalar Fastech-Editor.bat".');
 if (TEM_3D && !ARQ_TRES) problemas.push('Os elementos 3D ("3d", "fundo3d") fazem parte do Kit Premium (pasta premium\\).');
-else if (TEM_3D && !fs.existsSync(path.join(PASTA_THREE, 'build', 'three.module.js'))) problemas.push('Falta a biblioteca three.js (3D). Rode o "Instalar VolktraEditor.bat".');
+else if (TEM_3D && !fs.existsSync(path.join(PASTA_THREE, 'build', 'three.module.js'))) problemas.push('Falta a biblioteca three.js (3D). Rode o "Instalar Fastech-Editor.bat".');
 // apresentador (personagem do usuário): imagens das poses
 const AP = CFG.apresentador || null;
 if (AP) for (const arq of Object.values(AP.poses || {})) imagens.add(arq);

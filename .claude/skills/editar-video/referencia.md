@@ -1,6 +1,6 @@
 # Editar vídeo — detalhes técnicos (somente vídeo, webcam, vídeo + narração)
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ### Formato "somente vídeo"
 - Usa o padrão de legenda, textos que pulam, zoom e efeitos descrito acima, com o áudio original do vídeo.
@@ -11,18 +11,18 @@
   `zoom: true` = jump cut com zoom 1,0 ↔ 1,12 a cada corte). O `editar.mjs` usa os dois sozinho; **os tempos dos carimbos
   passam a ser os do vídeo enxuto** (`palavras_enxuto.json`). `"manter": [índices]` impede cortar palavras.
 - **Pessoa na câmera: trocar o fundo / esconder o rosto** (Editar novo vídeo → bloco "🎭 Pessoa na câmera" → `pedido.fundoNovo =
-  { tipo: volktra|preto|desfocado|false, rosto: mosaico|borrao|false }`). **O app roda `motor\fundo.mjs` ANTES do Claude** (`prepararFundo`
+  { tipo: fastech|preto|desfocado|false, rosto: mosaico|borrao|false }`). **O app roda `motor\fundo.mjs` ANTES do Claude** (`prepararFundo`
   no `edicao-claude.mjs`, com andamento) → `trabalho\fundo.mp4` (já com o `recorte` do pedido, no tamanho da saída, com o som). No edicao.json:
   `"video": "trabalho/fundo.mp4"` e `"recorte": false` (o editar.mjs não recorta vídeo de `trabalho\`). Se o pedido não marcou mas o roteiro
-  pedir ("troca o fundo", "borra meu rosto"), rode `node motor\fundo.mjs --pasta video-X [--fundo volktra|preto|desfocado|nenhum]
+  pedir ("troca o fundo", "borra meu rosto"), rode `node motor\fundo.mjs --pasta video-X [--fundo fastech|preto|desfocado|nenhum]
   [--rosto mosaico|borrao|nenhum] [--previa T]` (ou `"fundoNovo"` no edicao.json) — **não escreva outro script para isso**.
   Como funciona (rápido: vídeo de 36 s ≈ 50 s): 1ª passada numa cópia pequena — máscara da pessoa com o MODNet (`Xenova/modnet`, baixado 1x
   para `modelos-voz\`, chamado direto no onnxruntime-node em 384x224, a cada 2 quadros) → `trabalho\fundo\mascara.mkv`, e rosto com o
   UltraFace (`rosto.mjs`) 5x/s, interpolado e suavizado; 2ª passada só no ffmpeg: `maskedmerge` (pessoa por cima do fundo) + mosaico/borrão
   numa caixa que segue o rosto (`sendcmd` com `crop@r`/`overlay@r`, rodando com cwd em `trabalho\fundo`). Não refaz se nada mudou
-  (`trabalho\fundo\chave.json`; `--forcar` refaz). Fundo `volktra` = preto + verde, grade, HUD, logo e uma faixa de luz descendo.
+  (`trabalho\fundo\chave.json`; `--forcar` refaz). Fundo `fastech` = preto + verde, grade, HUD, logo e uma faixa de luz descendo.
   Nunca processar quadro inteiro em JavaScript puro (o 1º jeito levou ~1,2 s por quadro).
-  `"marca": false` no `fundoNovo` = fundo volktra sem logo e sem o nome VOLKTRA. **Pedaço do fundo real aparecendo ao lado da pessoa**
+  `"marca": false` no `fundoNovo` = fundo fastech sem logo e sem o nome FASTECH. **Pedaço do fundo real aparecendo ao lado da pessoa**
   (mesa, fio, cadeira): `"limpeza": 0.45` no `fundoNovo` (corta o meio transparente da máscara, apaga pedaços soltos longe do corpo e,
   com câmera parada, o que for igual à "foto do fundo real").
 - `"focoX"` (0–1) no edicao.json = onde fica o centro quando o vídeo é cortado para caber (`encaixe: "cortar"`); `"focoY"` idem.

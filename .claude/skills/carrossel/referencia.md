@@ -1,6 +1,6 @@
 # Carrossel / post — detalhes técnicos
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## CARROSSEL / POST
 Menu **Carrossel / post**: slides em imagem feitos por código (HTML desenhado no Playwright). Pedido: `tipo: "carrossel"` +

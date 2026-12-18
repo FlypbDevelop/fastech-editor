@@ -1,4 +1,4 @@
-VolktraEditor - componentes de terceiros e licencas
+Fastech-Editor - componentes de terceiros e licencas
 ====================================================
 
 INCLUIDOS NESTE PACOTE
@@ -28,4 +28,4 @@ FONTES DO WINDOWS (nao vem dentro do pacote)
   Arial Black e Impact sao da Microsoft. O instalador copia do Windows do proprio comprador
   (C:\Windows\Fonts) para uso local.
 
-Navegador: o VolktraEditor usa o Microsoft Edge ou o Google Chrome que ja estao no computador.
+Navegador: o Fastech-Editor usa o Microsoft Edge ou o Google Chrome que ja estao no computador.

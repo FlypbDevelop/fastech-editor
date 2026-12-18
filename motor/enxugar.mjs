@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — ENXUGAR vídeo falado: corta pausas, vícios ("éé", "hum") e palavras repetidas ("eu eu")
+// Fastech-Editor — ENXUGAR vídeo falado: corta pausas, vícios ("éé", "hum") e palavras repetidas ("eu eu")
 // e (opcional) faz o jump cut com zoom alternado a cada corte.
 //
 // Uso (depois do transcrever.mjs e das "correcoes" no edicao.json):

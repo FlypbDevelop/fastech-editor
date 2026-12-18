@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — PERFIS DE ROTEIRO (menu "Roteiro")
+// Fastech-Editor — PERFIS DE ROTEIRO (menu "Roteiro")
 // Um perfil = a "linha" de um canal: textos-modelo (roteiros anexados ou guardados da tela) + regras do canal
 // + as escolhas padrão (tipo, duração, tom, público, chamada). Escolher o perfil faz o Claude seguir sempre o mesmo jeito.
 // Pasta: projetos\perfis-roteiro\<id>.json  (fica em projetos\: a atualização não mexe)

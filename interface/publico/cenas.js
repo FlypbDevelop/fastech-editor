@@ -1,4 +1,4 @@
-// VolktraEditor — EDITOR DE CENAS do vídeo animado (interface\editor-cenas.mjs no servidor)
+// Fastech-Editor — EDITOR DE CENAS do vídeo animado (interface\editor-cenas.mjs no servidor)
 // Linha do tempo das CENAS: mudar textos, duração, transição e ordem; apagar, dividir, duplicar, cena nova.
 // "Ver a cena" desenha um quadro com as mudanças; "Prévia de 10 s" desenha um trecho curto. "Aplicar e gerar" grava no edicao.json
 // e o motor só desenha de novo os pedaços de 5 s que mudaram (faixa "Refazer" mostra quais, e o rodapé o tempo previsto).
@@ -19,7 +19,7 @@ const CE = (() => {
     alerta: { tipo: 'alerta', titulo: 'ATENÇÃO', txt: 'Algo *importante* aqui' }, pergunta: { tipo: 'pergunta', txt: 'QUAL VOCÊ ESCOLHE?', opcoes: ['Opção 1', 'Opção 2'] },
     final: { tipo: 'final', txt: 'SEGUE PRA|MAIS DICAS!', sub: 'e manda pra quem precisa ver' },
   };
-  const CORES_TIPO = ['#22F23C', '#00D1FF', '#FFC400', '#FF5C8A', '#A78BFA', '#FF8A3D', '#3AD6C5'];
+  const CORES_TIPO = ['#00D4F5', '#00D1FF', '#FFC400', '#FF5C8A', '#A78BFA', '#FF8A3D', '#3AD6C5'];
   let id = null, E = null, S = null, hist = [], ligado = false, raf = null, pps = 20, arrasto = null, timerJob = null, timerEst = null, est = null, tempoPorId = {}, seq = 0, estPedida = 0;
   const v = () => $c('#ce-video');
   const fmt = (t) => { t = Math.max(0, t || 0); return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`; };
@@ -27,7 +27,7 @@ const CE = (() => {
   const novoId = () => 'c' + (++seq);
   const narrado = () => !!E?.narracao;
   // servidor aberto antes de uma atualização não conhece as rotas novas e responde texto ('não encontrado'): avisa em vez de 'Unexpected token'
-  async function lerJson(r) { const t = await r.text(); try { return JSON.parse(t); } catch { throw new Error(r.status === 404 ? 'O programa aberto é de antes desta atualização. Feche o VolktraEditor (todas as janelas), espere uns segundos e abra de novo.' : (t.trim().slice(0, 200) || 'resposta inválida do programa')); } }
+  async function lerJson(r) { const t = await r.text(); try { return JSON.parse(t); } catch { throw new Error(r.status === 404 ? 'O programa aberto é de antes desta atualização. Feche o Fastech-Editor (todas as janelas), espere uns segundos e abra de novo.' : (t.trim().slice(0, 200) || 'resposta inválida do programa')); } }
 
   // ---------- tempos: os do motor (estimativa) por cena; enquanto não chegam, uma conta aproximada ----------
   function tempos() {

@@ -1,7 +1,7 @@
 // Área YouTube da interface — fala só com o servidor local (/api/youtube/*), nunca direto com o Google.
-// O token de sessão vem embutido na página pelo servidor (<meta name="volktra-sessao">).
+// O token de sessão vem embutido na página pelo servidor (<meta name="fastech-sessao">).
 const YT = (() => {
-  const SESSAO = document.querySelector('meta[name="volktra-sessao"]')?.content || '';
+  const SESSAO = document.querySelector('meta[name="fastech-sessao"]')?.content || '';
   const q = (s) => document.querySelector('#tela-youtube ' + s);
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = (n) => Number(n || 0).toLocaleString('pt-BR');
@@ -11,7 +11,7 @@ const YT = (() => {
   async function api(caminho, { metodo = 'GET', corpo } = {}) {
     const r = await fetch('/api/youtube/' + caminho, {
       method: metodo,
-      headers: { 'X-Volktra-Sessao': SESSAO, ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { 'X-Fastech-Sessao': SESSAO, ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}) },
       body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
     });
     const d = await r.json().catch(() => ({}));
@@ -120,7 +120,7 @@ const YT = (() => {
       const canal = estado.conexoes.find((c) => c.id === id);
       if (b.dataset.acao === 'reconectar') return conectar(id, canal.permissoes);
       if (b.dataset.acao === 'remover') {
-        if (!confirm(`Remover o canal "${canal.titulo}" do VolktraEditor?\n\nO acesso também é revogado no Google. Os vídeos do canal não são afetados.`)) return;
+        if (!confirm(`Remover o canal "${canal.titulo}" do Fastech-Editor?\n\nO acesso também é revogado no Google. Os vídeos do canal não são afetados.`)) return;
         try { await api('conexoes/' + id, { metodo: 'DELETE' }); await carregar(); msg('#yt-msg-canal', 'ok', 'Canal removido.'); }
         catch (e) { msg('#yt-msg-canal', 'erro', esc(e.message)); }
       }
@@ -512,7 +512,7 @@ const YT = (() => {
   const tamanhoArq = (b) => (b >= 1e9 ? (b / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' GB' : (b / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB');
   /** lê uma resposta NDJSON ao vivo (etapa/texto/fim/erro) */
   async function aoVivo(caminho, corpo, aoEvento, sinal) {
-    const r = await fetch('/api/youtube/' + caminho, { method: 'POST', signal: sinal, headers: { 'X-Volktra-Sessao': SESSAO, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const r = await fetch('/api/youtube/' + caminho, { method: 'POST', signal: sinal, headers: { 'X-Fastech-Sessao': SESSAO, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw Object.assign(new Error(d.erro || 'Erro ' + r.status), d); }
     const leitor = r.body.getReader(), dec = new TextDecoder();
     let resto = '';
@@ -598,7 +598,7 @@ const YT = (() => {
   const U = (() => {
     let itens = [], assinatura = '', timer = null, canalPadrao = '';
     const thumbs = new Map(); // id → { nome, url }
-    try { canalPadrao = localStorage.getItem('volktra-yt-canal-upload') || ''; } catch {}
+    try { canalPadrao = localStorage.getItem('fastech-yt-canal-upload') || ''; } catch {}
     const ROT = { rascunho: 'Rascunho', 'na-fila': 'Na fila', enviando: 'Enviando', pausado: 'Pausado', thumb: 'Aplicando thumb', pronto: 'Enviado', erro: 'Erro' };
     const COR = { rascunho: 'aguardando', 'na-fila': 'na-fila', enviando: 'editando', pausado: 'aguardando', thumb: 'editando', pronto: 'pronto', erro: 'erro' };
     const pct = (it) => (it.tamanho ? Math.floor((it.enviado / it.tamanho) * 100) : 0);
@@ -608,7 +608,7 @@ const YT = (() => {
       const c = thumbs.get(it.id);
       if (c?.nome === it.thumb) return c.url;
       try {
-        const r = await fetch(`/api/youtube/uploads/${it.id}/thumb`, { headers: { 'X-Volktra-Sessao': SESSAO } });
+        const r = await fetch(`/api/youtube/uploads/${it.id}/thumb`, { headers: { 'X-Fastech-Sessao': SESSAO } });
         if (!r.ok) return null;
         const url = URL.createObjectURL(await r.blob());
         if (c) URL.revokeObjectURL(c.url);
@@ -720,7 +720,7 @@ const YT = (() => {
     async function enviarArrastados(arqs) {
       for (const f of arqs) {
         msg('#yu-msg', '', `Copiando ${esc(f.name)}…`);
-        const r = await fetch(`/api/youtube/uploads/arquivo?nome=${encodeURIComponent(f.name)}&conexaoId=${encodeURIComponent(canalPadrao)}`, { method: 'PUT', headers: { 'X-Volktra-Sessao': SESSAO }, body: f });
+        const r = await fetch(`/api/youtube/uploads/arquivo?nome=${encodeURIComponent(f.name)}&conexaoId=${encodeURIComponent(canalPadrao)}`, { method: 'PUT', headers: { 'X-Fastech-Sessao': SESSAO }, body: f });
         if (!r.ok) { msg('#yu-msg', 'erro', esc((await r.json().catch(() => ({}))).erro || 'Falhou ao copiar ' + f.name)); return; }
       }
       msg('#yu-msg', 'ok', `✔ ${arqs.length} vídeo(s) na fila como rascunho.`);
@@ -774,7 +774,7 @@ const YT = (() => {
       }
     }
     function ligar() {
-      q('#yu-canal').onchange = (e) => { canalPadrao = e.target.value; try { localStorage.setItem('volktra-yt-canal-upload', canalPadrao); } catch {} topo(); };
+      q('#yu-canal').onchange = (e) => { canalPadrao = e.target.value; try { localStorage.setItem('fastech-yt-canal-upload', canalPadrao); } catch {} topo(); };
       q('#yu-arquivos').onclick = () => adicionarPor('uploads/escolher', { modo: 'arquivos' }, 'Escolha os vídeos na janela do Windows (pode estar atrás desta janela)…');
       q('#yu-pasta').onclick = () => adicionarPor('uploads/escolher', { modo: 'pasta' }, 'Escolha a pasta na janela do Windows (pode estar atrás desta janela)…');
       q('#yu-projetos').onclick = abrirProjetos;
@@ -1005,7 +1005,7 @@ const YT = (() => {
       }
     }
     function ligar() {
-      q('#ye-canal').onchange = (e) => { canal = e.target.value; try { localStorage.setItem('volktra-yt-canal-coment', canal); } catch {} carregar(); };
+      q('#ye-canal').onchange = (e) => { canal = e.target.value; try { localStorage.setItem('fastech-yt-canal-coment', canal); } catch {} carregar(); };
       q('#ye-filtro').onchange = (e) => { filtro = e.target.value; carregar(); };
       q('#ye-recarregar').onclick = () => carregar();
       q('#ye-mais').onclick = () => carregar(true);
@@ -1024,7 +1024,7 @@ const YT = (() => {
       ligar,
       abrir() {
         const ok = (estado?.conexoes || []).filter((c) => c.status === 'ok');
-        if (!canal) { try { canal = localStorage.getItem('volktra-yt-canal-coment') || ''; } catch {} }
+        if (!canal) { try { canal = localStorage.getItem('fastech-yt-canal-coment') || ''; } catch {} }
         if (!ok.find((c) => c.id === canal)) canal = ok[0]?.id || '';
         q('#ye-canal').innerHTML = opcoesCanais(canal, 'edicao');
         if (!itens.length) carregar();
@@ -1277,7 +1277,7 @@ const YT = (() => {
       pedindo = new AbortController();
       try {
         const r = await fetch('/api/youtube/ideias/parecidas', { method: 'POST', signal: pedindo.signal,
-          headers: { 'X-Volktra-Sessao': SESSAO, 'Content-Type': 'application/json' },
+          headers: { 'X-Fastech-Sessao': SESSAO, 'Content-Type': 'application/json' },
           body: JSON.stringify({ videoId: video.id, extra: m('#yp-extra').value, modelo: typeof MODELO !== 'undefined' ? MODELO : '' }) });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Erro ' + r.status);
         const leitor = r.body.getReader(), dec = new TextDecoder();

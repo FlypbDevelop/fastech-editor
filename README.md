@@ -1,26 +1,26 @@
 <div align="center">
 
-<img src="interface/logo.jpg" alt="VolktraEditor" width="180">
+<img src="identidade/fastech-editor-logo-horizontal.svg" alt="Fastech-Editor" width="520">
 
-# VolktraEditor
+# Fastech-Editor
 
-**A sua máquina de conteúdo para Reels, TikTok, YouTube Shorts e Kwai.**<br>
-Você manda o vídeo (ou só o roteiro), o VolktraEditor devolve pronto para postar:
+**Vídeo pronto, direto do seu PC.**<br>
+Você manda o vídeo (ou só o roteiro), o Fastech-Editor devolve pronto para postar:
 legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cortes e thumbnail.
 
-![Versão](https://img.shields.io/badge/versão-1.1.1-22F23C?style=for-the-badge&labelColor=000000)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-22F23C?style=for-the-badge&labelColor=000000&logo=windows&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-22F23C?style=for-the-badge&labelColor=000000&logo=nodedotjs&logoColor=white)
-![Formato](https://img.shields.io/badge/formato-9%3A16%20·%201080×1920-22F23C?style=for-the-badge&labelColor=000000)
-![Local](https://img.shields.io/badge/roda-100%25%20no%20seu%20PC-22F23C?style=for-the-badge&labelColor=000000)
+![Versão](https://img.shields.io/badge/versão-1.2.0-00D4F5?style=for-the-badge&labelColor=000000)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-00D4F5?style=for-the-badge&labelColor=141B4D&logo=windows&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-00D4F5?style=for-the-badge&labelColor=141B4D&logo=nodedotjs&logoColor=white)
+![Formato](https://img.shields.io/badge/formato-9%3A16%20·%201080×1920-00D4F5?style=for-the-badge&labelColor=141B4D)
+![Local](https://img.shields.io/badge/roda-100%25%20no%20seu%20PC-00D4F5?style=for-the-badge&labelColor=141B4D)
 
 <br>
 
 <table>
 <tr>
 <td align="center" width="34%">
-<img src=".github/readme/apresentacao-vertical.webp" alt="Vídeo de apresentação do VolktraEditor, feito pelo próprio VolktraEditor" width="300"><br>
-<sub><b>Este vídeo foi feito pelo próprio VolktraEditor</b><br>
+<img src=".github/readme/apresentacao-vertical.webp" alt="Vídeo de apresentação do projeto original" width="300"><br>
+<sub><b>Vídeo de demonstração do projeto original</b><br>
 <a href=".github/readme/videos/apresentacao-vertical.mp4">▶ vídeo completo com som (MP4, 41 s)</a></sub>
 </td>
 <td align="center" width="66%">
@@ -31,6 +31,12 @@ legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cor
 </table>
 
 </div>
+
+> **Origem e crédito:** o Fastech-Editor é a personalização, neste fork, do projeto gratuito
+> [VolktraEditor](https://github.com/o-dev-oculto/volktra-editor), de O Dev Oculto. O programa original é gratuito;
+> a rentabilização apresentada pelo criador é o Kit Premium opcional. Esta branch troca nome, logo, cores,
+> instaladores, pasta de dados e atualizador para a identidade Fastech, mantendo compatibilidade com projetos
+> existentes e com a pasta `premium` do kit.
 
 ---
 
@@ -58,7 +64,7 @@ legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cor
 
 ## O que é
 
-O **VolktraEditor** é um editor de vídeos **verticais (9:16)** feito para quem produz conteúdo para redes sociais
+O **Fastech-Editor** é um editor de vídeos **verticais (9:16)** feito para quem produz conteúdo para redes sociais
 e não quer passar horas na linha do tempo. Ele roda **inteiro no seu computador**, abre numa janela própria e usa o
 **[Claude Code](https://claude.com/claude-code)** como "editor-chefe": o Claude lê o seu pedido, escreve o roteiro de edição,
 escolhe os momentos-chave e confere o vídeo pronto antes de entregar.
@@ -146,7 +152,7 @@ Vídeos em pé dentro de um vídeo deitado entram inteiros no meio, com fundo bo
 
 ## Tour pelas telas
 
-> Clique em cada item para abrir o print. Os prints são da **versão grátis**, a não ser onde está escrito "Kit Premium".
+> Clique em cada item para abrir o print. Alguns prints e vídeos de demonstração foram herdados do projeto original e ainda mostram a identidade verde anterior; a interface do Fastech-Editor usa azul-marinho, ciano e laranja. Os prints são da **versão grátis**, a não ser onde está escrito "Kit Premium".
 
 ### Edição
 
@@ -347,7 +353,7 @@ Nada é publicado sem a sua confirmação.
 <summary><b>Atualizações</b> — busca a versão nova direto do GitHub, sem mexer nos seus projetos</summary>
 <br>
 
-Dois cliques em **`Atualizar VolktraEditor.bat`** (ou menu **Atualizações**): ele confere o `main` deste repositório, mostra o que mudou
+Dois cliques em **`Atualizar Fastech-Editor.bat`** (ou menu **Atualizações**): ele confere a branch `identidade-fastech` deste repositório, mostra o que mudou
 (os títulos dos commits) e atualiza. Pasta clonada com `git clone` → usa o git; pasta baixada como .zip → baixa o .zip novo do GitHub.
 Arquivos do programa que você mudou (estilos criados por você) ficam guardados em `projetos\atualizacao-…\` para o Claude trazer de volta.
 
@@ -369,7 +375,7 @@ No pé do menu você escolhe também **qual modelo do Claude** edita e **quanto 
 
 ```mermaid
 flowchart LR
-    A[Você: vídeo, narração<br/>ou só o roteiro] --> B[Janela do VolktraEditor<br/>pedido.json]
+    A[Você: vídeo, narração<br/>ou só o roteiro] --> B[Janela do Fastech-Editor<br/>pedido.json]
     B --> C[Whisper local<br/>fala → palavras.json]
     C --> D[Claude Code<br/>monta o edicao.json]
     D --> E[Motor Node.js<br/>legenda · carimbos · zoom · sons · música]
@@ -412,23 +418,23 @@ trechos da legenda em que ficou com dúvida.
 
 ### Opção 1 — pelo pacote (.zip)
 
-1. Extraia o `.zip` numa pasta qualquer (ex.: `Documentos\VolktraEditor`).
-2. Dê **dois cliques em `Instalar VolktraEditor.bat`**. Ele:
+1. Extraia o `.zip` numa pasta qualquer (ex.: `Documentos\Fastech-Editor`).
+2. Dê **dois cliques em `Instalar Fastech-Editor.bat`**. Ele:
    - confere/instala o **Node.js**;
    - instala as bibliotecas (`npm.cmd ci`);
    - oferece instalar o **Claude Code**;
    - descobre o melhor **codificador de vídeo** da sua placa;
    - baixa os modelos de reconhecimento de fala (Whisper) para `modelos-voz\`;
    - copia as fontes Arial Black e Impact do seu Windows;
-   - cria o atalho **VolktraEditor** na Área de Trabalho.
-3. Pronto. Abra pelo atalho da Área de Trabalho (ou por `Abrir VolktraEditor.bat`).
+   - cria o atalho **Fastech-Editor** na Área de Trabalho.
+3. Pronto. Abra pelo atalho da Área de Trabalho (ou por `Abrir Fastech-Editor.bat`).
 
 ### Opção 2 — pelo Git
 
 ```powershell
-git clone https://github.com/o-dev-oculto/volktra-editor.git
-cd volktra-editor
-.\"Instalar VolktraEditor.bat"
+git clone https://github.com/FlypbDevelop/fastech-editor.git
+cd fastech-editor
+.\"Instalar Fastech-Editor.bat"
 ```
 
 > No Windows, use sempre **`npm.cmd`** e **`npx.cmd`** (o PowerShell bloqueia `npm`/`npx` por política de scripts).
@@ -439,7 +445,7 @@ O instalador pode ser rodado de novo quando quiser: ele só confere o que já es
 
 ## Primeiro vídeo em 5 minutos
 
-1. Abra o **VolktraEditor**.
+1. Abra o **Fastech-Editor**.
 2. Vá em **Editar novo vídeo** e dê um nome (ex.: `minha-dica`).
 3. Escolha a proporção (**vertical 9:16** ou **horizontal 16:9**) e o formato:
    - **Somente vídeo** — a fala já está no vídeo;
@@ -478,7 +484,7 @@ fps, codecs, volume, picos, silêncios, textos encavalados e **ritmo** (trechos 
 
 ## Versão grátis × Kit Premium
 
-O **VolktraEditor é grátis**: o motor e **todos os menus** vêm completos. As bibliotecas é que começam vazias,
+O **Fastech-Editor é grátis**: o motor e **todos os menus** vêm completos. As bibliotecas é que começam vazias,
 para você montar as suas.
 
 | | Versão grátis | Com o Kit Premium |
@@ -486,7 +492,7 @@ para você montar as suas.
 | Motor, menus, legenda, cortes, tutorial, carrossel, thumbnail, editores, YouTube | ✅ | ✅ |
 | Estilos de vídeo animado | Explicativo + os que você criar | 17 estilos prontos com exemplos |
 | Transições | corte | 25 |
-| Paletas de cor | volktra | 25 |
+| Paletas de cor | fastech | 25 |
 | Músicas geradas por código | as suas (importadas) | 24 receitas (lofi, funk, phonk, piseiro, sertanejo, gospel, terror, natal…) |
 | Efeitos sonoros | os seus (importados) | 76 efeitos + 16 ambientes |
 | Temas de legenda | clássico | 18 temas + jeitos gigante, emoji, colorida e tremer |
@@ -560,25 +566,25 @@ Quem compra recebe o arquivo **`VolktraEditor-Kit-Premium-<versão>.zip`**. Dent
 VolktraEditor-Kit-Premium-1.1.0\
 ├─ Instalar Kit Premium.bat
 ├─ LEIA-ME do Kit Premium.txt
-└─ premium\                  ← é ESTA pasta que vai para dentro do VolktraEditor
+└─ premium\                  ← é ESTA pasta que vai para dentro do Fastech-Editor
 ```
 
 **Jeito fácil (recomendado)**
 
 1. Extraia o `.zip` em qualquer pasta (ex.: Downloads).
 2. Dê **dois cliques em `Instalar Kit Premium.bat`**.
-3. Escolha a pasta onde o VolktraEditor está instalado (a que tem o `Abrir VolktraEditor.bat`).
-4. Feche e abra o VolktraEditor de novo. Pronto: os estilos, transições, músicas, efeitos, temas de legenda, fontes e modelos
+3. Escolha a pasta onde o Fastech-Editor está instalado (a que tem o `Abrir Fastech-Editor.bat`).
+4. Feche e abra o Fastech-Editor de novo. Pronto: os estilos, transições, músicas, efeitos, temas de legenda, fontes e modelos
    do kit já aparecem nos menus.
 
 **Jeito manual (arrastar a pasta)**
 
 1. Extraia o `.zip`.
 2. Abra a pasta extraída e **copie a pasta `premium`** (a de dentro, não a pasta `VolktraEditor-Kit-Premium-…` inteira)
-   para dentro da pasta do VolktraEditor, ao lado de `motor\`, `interface\` e `Abrir VolktraEditor.bat`.
-3. Feche e abra o VolktraEditor. Na primeira abertura ele copia sozinho as fontes do kit para a biblioteca de fontes.
+   para dentro da pasta do Fastech-Editor, ao lado de `motor\`, `interface\` e `Abrir Fastech-Editor.bat`.
+3. Feche e abra o Fastech-Editor. Na primeira abertura ele copia sozinho as fontes do kit para a biblioteca de fontes.
 
-Ficou certo se existir o arquivo `VolktraEditor\premium\kit.json`. Para conferir pelo terminal:
+Ficou certo se existir o arquivo `Fastech-Editor\premium\kit.json`. Para conferir pelo terminal:
 
 ```powershell
 node motor\premium.mjs
@@ -586,8 +592,8 @@ node motor\premium.mjs
 #   estilos 17 · paletas 25 · transições 25 · músicas 24 · efeitos 76 · ...
 ```
 
-> ⚠️ **Erro comum:** colar a pasta do .zip inteira (`VolktraEditor\VolktraEditor-Kit-Premium-1.1.0\premium`). Assim o programa
-> não acha o kit. A pasta `premium` precisa ficar **direto** dentro da pasta do VolktraEditor: `VolktraEditor\premium`.
+> ⚠️ **Erro comum:** colar a pasta do .zip inteira (`Fastech-Editor\VolktraEditor-Kit-Premium-1.1.0\premium`). Assim o programa
+> não acha o kit. A pasta `premium` precisa ficar **direto** dentro da pasta do Fastech-Editor: `Fastech-Editor\premium`.
 
 - **Kit novo:** é só instalar o .zip novo do mesmo jeito. A pasta `premium\` é trocada inteira, e os seus projetos, sons,
   fontes e estilos criados por você não são mexidos (eles ficam fora dela).
@@ -602,10 +608,10 @@ node motor\premium.mjs
 ## Estrutura das pastas
 
 ```
-VolktraEditor\
-├─ Abrir VolktraEditor.bat       abre o programa
-├─ Instalar VolktraEditor.bat    instala / confere tudo
-├─ Atualizar VolktraEditor.bat   atualiza uma instalação antiga
+Fastech-Editor\
+├─ Abrir Fastech-Editor.bat       abre o programa
+├─ Instalar Fastech-Editor.bat    instala / confere tudo
+├─ Atualizar Fastech-Editor.bat   atualiza uma instalação antiga
 ├─ LEIA-ME.txt                   guia rápido
 ├─ CLAUDE.md                     regras do projeto para o Claude Code
 ├─ .claude\skills\  .claude\docs\  como o Claude edita cada tipo de vídeo
@@ -707,8 +713,8 @@ As versões das bibliotecas são **fixas** de propósito: o motor é testado nel
 
 - **Pelo programa:** menu **Atualizações → Procurar atualização** (ou "Tenho o arquivo .zip") → **Atualizar agora**.
   Ele fecha, atualiza e abre sozinho.
-- **Pelo pacote:** extraia a versão nova em qualquer pasta, rode o `Atualizar VolktraEditor.bat` **dessa pasta nova** e
-  escolha onde o VolktraEditor já está instalado.
+- **Pelo pacote:** extraia a versão nova em qualquer pasta, rode o `Atualizar Fastech-Editor.bat` **dessa pasta nova** e
+  escolha onde o Fastech-Editor já está instalado.
 
 Nunca são tocados: `projetos\`, `sons\`, `modelos-voz\`, `premium\`, as suas fontes e marcas. Se você mudou um arquivo do programa
 (ex.: criou um estilo), a sua versão é guardada em `projetos\atualizacao-<versão>\` e o botão
@@ -721,8 +727,8 @@ Nunca são tocados: `projetos\`, `sons\`, `modelos-voz\`, `premium\`, as suas fo
 <details>
 <summary><b>O programa não abre</b></summary>
 
-Rode o `Instalar VolktraEditor.bat` de novo (ele conserta o que faltar). O registro do servidor fica em
-`%APPDATA%\VolktraEditor\servidor.log`. Para reiniciar: feche a janela, espere uns 30 segundos e abra pelo atalho.
+Rode o `Instalar Fastech-Editor.bat` de novo (ele conserta o que faltar). O registro do servidor fica em
+`%APPDATA%\Fastech-Editor\servidor.log`. Para reiniciar: feche a janela, espere uns 30 segundos e abra pelo atalho.
 </details>
 
 <details>
@@ -756,8 +762,8 @@ O vídeo original provavelmente é de baixa resolução: esticado para 1080×192
 <details>
 <summary><b>Um estilo, transição ou música não apareceu</b></summary>
 
-Na versão grátis só vêm o estilo Explicativo, a transição corte e a paleta volktra; músicas e efeitos são os que você importar.
-O que faltar o motor pula com um aviso. Com o Kit Premium, confira se a pasta está em `VolktraEditor\premium` (veja
+Na versão grátis só vêm o estilo Explicativo, a transição corte e a paleta fastech; músicas e efeitos são os que você importar.
+O que faltar o motor pula com um aviso. Com o Kit Premium, confira se a pasta está em `Fastech-Editor\premium` (veja
 [Como instalar o Kit Premium](#como-instalar-o-kit-premium)).
 </details>
 
@@ -771,7 +777,7 @@ No PowerShell use `npm.cmd` e `npx.cmd` em vez de `npm` e `npx`.
 
 ## Licenças de terceiros
 
-O VolktraEditor usa bibliotecas e modelos de código aberto. A lista completa, com a licença de cada um, está em
+O Fastech-Editor usa bibliotecas e modelos de código aberto. A lista completa, com a licença de cada um, está em
 [`licencas/TERCEIROS.txt`](licencas/TERCEIROS.txt); a licença de cada fonte fica em `licencas\fontes\`.
 
 | Componente | Licença |
@@ -795,8 +801,8 @@ Arial Black e Impact são da Microsoft e **não** vêm no pacote: o instalador c
 
 <div align="center">
 
-Feito com 💚 e muito café para quem cria conteúdo.
+Feito com 💙 e muito café para quem cria conteúdo.
 
-**VolktraEditor** · vídeo pronto para postar, direto do seu PC.
+**Fastech-Editor** · vídeo pronto para postar, direto do seu PC.
 
 </div>

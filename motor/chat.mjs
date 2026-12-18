@@ -1,6 +1,6 @@
 // =====================================================================================
-// VolktraEditor — CHAT DA LIVE como sinal de momento bom (Cortes para Shorts)
-// Uso (na pasta principal do VolktraEditor):
+// Fastech-Editor — CHAT DA LIVE como sinal de momento bom (Cortes para Shorts)
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\chat.mjs --pasta video-NOME              baixa o chat do link do pedido (replay do YouTube) e analisa
 //   node motor\chat.mjs --pasta video-NOME --analisar   só refaz a análise (trabalho\chat.json)
 // De onde vem o chat:

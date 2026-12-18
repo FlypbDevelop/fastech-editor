@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — BIBLIOTECA DE SONS (efeitos e músicas do USUÁRIO; serve para todos os vídeos)
+// Fastech-Editor — BIBLIOTECA DE SONS (efeitos e músicas do USUÁRIO; serve para todos os vídeos)
 // Fica na pasta sons\ (como a biblioteca de fontes): sons\efeitos\ e sons\musicas\ + o catálogo sons\sons.json
 // (nome, de onde veio, licença, volume). Os efeitos e músicas do programa continuam gerados por código
 // (motor\efeitos.mjs e motor\musica.mjs); estes são os que o usuário importa (dele ou livres de direitos).
@@ -11,7 +11,7 @@
 //
 // Nos vídeos (edicao.json): efeito pelo id em "som"/"sons" (igual aos do programa) e música em "musica": "<id>".
 //
-// Uso pelo terminal (na pasta principal do VolktraEditor):
+// Uso pelo terminal (na pasta principal do Fastech-Editor):
 //   node motor\sons.mjs                                         lista a biblioteca
 //   node motor\sons.mjs --importar "C:\caminho\som.mp3" [--tipo efeito|musica] [--nome "Meu whoosh"]
 // =====================================================================================

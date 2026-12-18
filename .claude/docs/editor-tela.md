@@ -1,6 +1,6 @@
 # Editor de linha do tempo (🎬 Editor)
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## EDITOR DE LINHA DO TEMPO (na tela, sem o Claude)
 Botão **🎬 Editor** em Meus vídeos (vídeos `somente-video` e `video-narracao` já editados). Código: `interface\editor-tela.mjs` (rotas

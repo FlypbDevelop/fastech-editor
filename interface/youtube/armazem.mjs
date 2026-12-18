@@ -1,14 +1,15 @@
 // Módulo YouTube — onde ficam os dados locais (SQLite nativo do Node: node:sqlite).
-// Pasta: %APPDATA%\VolktraEditor\youtube\ (fora da pasta do programa: não vai no pacote de venda e
-// sobrevive a reinstalar). VOLKTRA_YT_DADOS troca a pasta (usado nos testes).
+// Pasta: %APPDATA%\Fastech-Editor\youtube\ (fora da pasta do programa: não vai no pacote de venda e
+// sobrevive a reinstalar). FASTECH_YT_DADOS troca a pasta (usado nos testes).
 // Tokens e credenciais NUNCA ficam aqui: vão no cofre (cofre.mjs).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PASTA_APP, envFastech } from '../../motor/pasta-app.mjs';
 
 export function pastaDados() {
-  const p = process.env.VOLKTRA_YT_DADOS
-    || path.join(process.env.APPDATA || path.join(os.homedir(), '.config'), 'VolktraEditor', 'youtube');
+  const p = envFastech('YT_DADOS')
+    || path.join(PASTA_APP, 'youtube');
   fs.mkdirSync(p, { recursive: true });
   return p;
 }
@@ -45,7 +46,7 @@ export async function abrirBanco(arquivo) {
   if (banco && !arquivo) return banco;
   let DatabaseSync;
   try { ({ DatabaseSync } = await import('node:sqlite')); }
-  catch { throw new Error(`A área YouTube precisa do Node 22.13 ou mais novo (este é o ${process.version}). Rode o "Instalar VolktraEditor.bat" de novo.`); }
+  catch { throw new Error(`A área YouTube precisa do Node 22.13 ou mais novo (este é o ${process.version}). Rode o "Instalar Fastech-Editor.bat" de novo.`); }
   const db = new DatabaseSync(arquivo || path.join(pastaDados(), 'youtube.db'));
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec(ESQUEMA);

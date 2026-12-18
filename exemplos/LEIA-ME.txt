@@ -1,4 +1,4 @@
-EXEMPLOS DO VOLKTRAEDITOR
+EXEMPLOS DO FASTECHEDITOR
 =========================
 
 Cada pasta e um modelo pronto de "edicao.json" (o arquivo com os ajustes de um video).

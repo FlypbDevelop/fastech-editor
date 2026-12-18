@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-process.env.VOLKTRA_YT_DADOS = fs.mkdtempSync(path.join(os.tmpdir(), 'volktra-yt-an-'));
+process.env.FASTECH_YT_DADOS = fs.mkdtempSync(path.join(os.tmpdir(), 'fastech-yt-an-'));
 const { abrirBanco } = await import('../armazem.mjs');
 const { criarAnalise, dadosEmTexto, promptAnalise } = await import('../analise.mjs');
 

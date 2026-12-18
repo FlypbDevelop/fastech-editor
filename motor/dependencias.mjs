@@ -1,7 +1,7 @@
 // =====================================================================================
-// VolktraEditor — onde ficam as bibliotecas (serve para todos os scripts do motor)
-// Tudo vem do node_modules da pasta principal (instalado pelo "Instalar VolktraEditor.bat").
-// Nenhum script deve apontar para caminhos fixos de disco (E:\...): o VolktraEditor roda em qualquer pasta.
+// Fastech-Editor — onde ficam as bibliotecas (serve para todos os scripts do motor)
+// Tudo vem do node_modules da pasta principal (instalado pelo "Instalar Fastech-Editor.bat").
+// Nenhum script deve apontar para caminhos fixos de disco (E:\...): o Fastech-Editor roda em qualquer pasta.
 // =====================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,7 @@ export function resolverPasta(nome = '.') {
 }
 
 const req = createRequire(path.join(RAIZ, 'package.json'));
-const INSTALAR = 'Rode o "Instalar VolktraEditor.bat" (dois cliques) e tente de novo.';
+const INSTALAR = 'Rode o "Instalar Fastech-Editor.bat" (dois cliques) e tente de novo.';
 // nos scripts de terminal: mostra a mensagem sem a "sujeira" do erro e fecha
 const sair = (e) => { console.error(`\n${e.message}\n`); process.exit(1); };
 

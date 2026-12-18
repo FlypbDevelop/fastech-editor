@@ -1,6 +1,6 @@
 // =====================================================================================
-// VolktraEditor — transcreve a fala de um vídeo com o Whisper local (tempo de cada palavra)
-// Uso (na pasta principal do VolktraEditor):
+// Fastech-Editor — transcreve a fala de um vídeo com o Whisper local (tempo de cada palavra)
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\transcrever.mjs --pasta video-NOME [--video ARQUIVO.mp4] [--modelo Xenova/whisper-small] [--janela 10|20]
 //                              [--paralelo N]
 // O vídeo vem do --video ou do "video"/"narracao" do edicao.json (ou do pedido.json). Gera video-NOME\palavras.json

@@ -1,6 +1,6 @@
 # Minha marca (Brand Kit)
 
-> Parte do CLAUDE.md do VolktraEditor (as regras gerais continuam lá). Ler antes de mexer nesta área.
+> Parte do CLAUDE.md do Fastech-Editor (as regras gerais continuam lá). Ler antes de mexer nesta área.
 
 ## MINHA MARCA (Brand Kit)
 Menu **Minha marca** (Biblioteca). Código: `motor\marca.mjs` (ler/salvar/aplicar) + `interface\marcas.mjs` (rotas `/api/marcas`). Cada marca em

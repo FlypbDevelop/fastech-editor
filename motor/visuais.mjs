@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — VISUAIS do vídeo animado (paletas de cores + ícones desenhados por código)
+// Fastech-Editor — VISUAIS do vídeo animado (paletas de cores + ícones desenhados por código)
 // Usado pelo motor\animado.mjs (manda para a página animado.html) e pela interface (/api/visuais).
 //
 //   node motor\visuais.mjs            lista as paletas e os nomes dos ícones
@@ -12,13 +12,15 @@
 import { fileURLToPath } from 'node:url';
 import { carregarPremium } from './premium.mjs';
 
-// O PROGRAMA traz só o básico: a paleta Volktra, o estilo Explicativo e o corte seco.
+// O PROGRAMA traz só o básico: a paleta Fastech, o estilo Explicativo e o corte seco.
 // Estilos, paletas e transições prontos vêm do KIT PREMIUM (premium\visuais.mjs) ou são criados pelo usuário
 // (menu Importar biblioteca / Estilos de vídeo → o Claude acrescenta aqui, nas listas abaixo).
 export const PALETAS = {
-  volktra:  { nome: 'Volktra (preto e verde)', fundo: ['#050605', '#0b160d'], acento: '#22F23C', acento2: '#FFE500', texto: '#FFFFFF', fraco: '#9DB5A1', card: 'rgba(255,255,255,0.06)', borda: 'rgba(34,242,60,0.55)', grade: 'rgba(34,242,60,0.06)' },
+  fastech:  { nome: 'Fastech (azul e ciano)', fundo: ['#0B1026', '#141B4D'], acento: '#00D4F5', acento2: '#FF6A00', texto: '#F5F7FF', fraco: '#A8B0D1', card: 'rgba(255,255,255,0.06)', borda: 'rgba(0,212,245,0.55)', grade: 'rgba(0,212,245,0.06)' },
 };
-export const PALETA_PADRAO = 'volktra';
+// projetos antigos podem pedir a paleta pelo nome anterior
+PALETAS.volktra = PALETAS.fastech;
+export const PALETA_PADRAO = 'fastech';
 
 // ESTILOS DE EDIÇÃO do vídeo animado
 //   fonteTitulo  títulos e palavras grandes · fonteTexto  texto corrido (null = Segoe UI negrito)

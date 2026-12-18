@@ -1,11 +1,11 @@
 // =====================================================================================
-// VolktraEditor — RITMO: acha os TRECHOS PARADOS de um vídeo pronto (onde a pessoa costuma sair do vídeo)
+// Fastech-Editor — RITMO: acha os TRECHOS PARADOS de um vídeo pronto (onde a pessoa costuma sair do vídeo)
 // O Claude não assiste: este script mede o vídeo segundo a segundo e junta 4 sinais:
 //   troca de plano (corte), movimento na tela, fala (legenda.srt / palavras.json) e som que acontece (pancada, efeito, música subindo).
 // Trecho parado = vários segundos seguidos sem corte, quase sem movimento, sem fala e sem som novo.
 // Plano longo = o mesmo plano por muito tempo (mesmo com fala): bom lugar para um corte, zoom ou texto.
 //
-// Uso (na pasta principal do VolktraEditor):
+// Uso (na pasta principal do Fastech-Editor):
 //   node motor\ritmo.mjs --pasta video-NOME                  confere o vídeo pronto (video_editado.mp4)
 //   node motor\ritmo.mjs --pasta video-NOME --de ARQUIVO     outro arquivo (ex.: cortes\01-x.mp4)
 //   --parado 6  --plano 12                                   limites em segundos (padrão: 6 e 12 no vídeo longo; 3 e 6 em Shorts até 3 min)

@@ -1,6 +1,6 @@
 ---
 name: escutar-fala
-description: Reconhece e corrige a fala de vídeos e narrações do VolktraEditor com o Whisper local (palavras.json, correcoes do edicao.json, legenda.srt). Use quando precisar transcrever, legendar, conferir o que foi dito, corrigir palavras erradas da legenda ou achar o tempo de uma fala.
+description: Reconhece e corrige a fala de vídeos e narrações do Fastech-Editor com o Whisper local (palavras.json, correcoes do edicao.json, legenda.srt). Use quando precisar transcrever, legendar, conferir o que foi dito, corrigir palavras erradas da legenda ou achar o tempo de uma fala.
 ---
 
 # Escutar a fala (Whisper local)

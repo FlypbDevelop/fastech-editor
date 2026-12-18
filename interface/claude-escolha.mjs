@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — MODELO e ESFORÇO do Claude (a escolha do usuário vale para TUDO que o app pede ao Claude)
+// Fastech-Editor — MODELO e ESFORÇO do Claude (a escolha do usuário vale para TUDO que o app pede ao Claude)
 // A tela manda a escolha (POST /api/claude/escolha) quando o usuário troca o seletor e ao abrir; o servidor guarda em
 // projetos\claude-escolha.json (a atualização não mexe em projetos\). Todo "claude -p" do app pega os argumentos daqui:
 // Editar agora, ajustes, cortes (inclusive as rodadas automáticas da live), estilos, roteiro, YouTube, mesclar atualização.

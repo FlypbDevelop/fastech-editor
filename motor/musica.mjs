@@ -1,5 +1,5 @@
 // =====================================================================================
-// VolktraEditor — MÚSICA DE FUNDO gerada por código (sem baixar nada; usada pelo editar.mjs)
+// Fastech-Editor — MÚSICA DE FUNDO gerada por código (sem baixar nada; usada pelo editar.mjs)
 //
 // Este arquivo é o MOTOR (acordes, timbres, bateria, baixo, estrutura). As receitas das músicas prontas (MUSICAS) vêm
 // do Kit Premium (premium\musicas.mjs); receitas novas criadas pelo usuário com o Claude entram em RECEITAS/MUSICAS abaixo.

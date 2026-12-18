@@ -1,9 +1,9 @@
 ---
 name: editar-video
-description: Edita um vídeo do VolktraEditor de ponta a ponta (formatos "somente vídeo" e "vídeo + narração") — monta o edicao.json, transcreve, corrige a legenda, escolhe os textos que pulam, gera o video_editado.mp4, confere e cria o .bat. Use sempre que pedirem para editar, refazer ou ajustar um vídeo de uma pasta video-*, inclusive pelo botão "Editar agora".
+description: Edita um vídeo do Fastech-Editor de ponta a ponta (formatos "somente vídeo" e "vídeo + narração") — monta o edicao.json, transcreve, corrige a legenda, escolhe os textos que pulam, gera o video_editado.mp4, confere e cria o .bat. Use sempre que pedirem para editar, refazer ou ajustar um vídeo de uma pasta video-*, inclusive pelo botão "Editar agora".
 ---
 
-# Editar vídeo (VolktraEditor)
+# Editar vídeo (Fastech-Editor)
 
 O CLAUDE.md tem as regras (padrão aprovado, formatos, pastas); `referencia.md` (nesta pasta) tem os detalhes de pausas, fundo/rosto, recorte, webcam e vídeo + narração — ler antes. Esta skill é o **roteiro de trabalho** e o
 **critério editorial** — o que faz um vídeo curto prender a atenção.

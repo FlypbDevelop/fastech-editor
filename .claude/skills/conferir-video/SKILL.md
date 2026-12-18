@@ -1,6 +1,6 @@
 ---
 name: conferir-video
-description: Confere um vídeo pronto do VolktraEditor antes de entregar — formato (1080x1920/1920x1080, 30 fps, H.264+AAC), volume -14 LUFS, silêncios, legenda e textos que pulam dentro das safe zones, sobreposições e dados pessoais na tela. Use sempre depois de gerar ou refazer um video_editado.mp4, ou quando pedirem para revisar/checar um vídeo.
+description: Confere um vídeo pronto do Fastech-Editor antes de entregar — formato (1080x1920/1920x1080, 30 fps, H.264+AAC), volume -14 LUFS, silêncios, legenda e textos que pulam dentro das safe zones, sobreposições e dados pessoais na tela. Use sempre depois de gerar ou refazer um video_editado.mp4, ou quando pedirem para revisar/checar um vídeo.
 ---
 
 # Conferir o vídeo pronto

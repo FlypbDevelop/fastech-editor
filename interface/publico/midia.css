@@ -1,4 +1,4 @@
-/* VolktraEditor — banco de mídia livre (midia.js) */
+/* Fastech-Editor — banco de mídia livre (midia.js) */
 .bm-busca { display: grid; grid-template-columns: minmax(0, 1fr) 130px 170px auto; gap: 8px; align-items: center; }
 .bm-destino { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--texto-2); }
 .bm-destino label { display: flex; gap: 8px; align-items: center; }

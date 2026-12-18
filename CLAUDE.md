@@ -1,7 +1,7 @@
-# VolktraEditor
+# Fastech-Editor
 
 ## Visão geral
-VolktraEditor é uma máquina de geração de conteúdo digital para marketing em redes sociais
+Fastech-Editor é uma máquina de geração de conteúdo digital para marketing em redes sociais
 (Instagram, TikTok, YouTube Shorts, Kwai etc.). O objetivo é produzir, de forma automatizada
 e em escala, conteúdo pronto para publicação nessas plataformas.
 O código usa caminhos relativos: funciona em qualquer pasta e em qualquer PC.
@@ -63,7 +63,7 @@ Todo conteúdo gerado é **mobile-first, vertical, proporção 9:16**.
 
 ### VERSÃO GRÁTIS × KIT PREMIUM
 - O programa (motor + todos os menus) é grátis e vem com as **bibliotecas vazias**: só o estilo `padrao` (Explicativo), a transição
-  `corte`, a paleta `volktra`, o tema de legenda `classico` e as fontes do programa. O usuário cria o resto: estilos (Importar biblioteca),
+  `corte`, a paleta `fastech`, o tema de legenda `classico` e as fontes do programa. O usuário cria o resto: estilos (Importar biblioteca),
   sons e músicas (Sons e músicas), fontes (Fontes).
 - O **Kit Premium** é a pasta **`premium\`** na pasta principal (`premium\kit.json` = instalado). O motor soma o que tem lá sozinho
   (`motor\premium.mjs`): estilos, paletas e transições, as músicas e os efeitos gerados por código, temas e jeitos de legenda, filtros de cor,
@@ -166,7 +166,7 @@ O usuário diz qual formato quer ANTES de pedir a edição. **Se ele não disser
   só mudar lá se o usuário pedir mudança para TODOS os vídeos. Ajustes de um vídeo só vão no `edicao.json` dele.
 - Bibliotecas: `package.json` na pasta principal, instaladas em `node_modules\`. Os scripts pegam tudo via
   **`motor\dependencias.mjs`** (ffmpeg, playwright, transformers). **Nunca usar caminhos fixos de disco** (`C:\...`, `E:\...`):
-  o VolktraEditor tem que rodar em qualquer pasta/PC.
+  o Fastech-Editor tem que rodar em qualquer pasta/PC.
 
 
 ## SKILLS DO PROJETO E CONFERÊNCIA
@@ -187,7 +187,7 @@ O que é GLOBAL fica fora, na pasta principal; o que é de UM vídeo fica na pas
 **Todos os vídeos e narrações ficam juntos em `projetos\`** (`projetos\video-*`, `projetos\voz-*`) — nunca soltos na
 pasta principal. A pasta principal fica só com:
 ```
-Abrir VolktraEditor.bat · Instalar VolktraEditor.bat · Atualizar VolktraEditor.bat · LEIA-ME.txt · README.md · CLAUDE.md · package.json · package-lock.json
+Abrir Fastech-Editor.bat · Instalar Fastech-Editor.bat · Atualizar Fastech-Editor.bat · LEIA-ME.txt · README.md · CLAUDE.md · package.json · package-lock.json
 .claude\  exemplos\  fontes\  interface\  licencas\  modelos-voz\  motor\  node_modules\  premium\ (só com o Kit Premium)  projetos\  sons\
 ```
 - **`exemplos\`** — os MODELOS de `edicao.json` (é daqui que se copia ao montar um vídeo novo):

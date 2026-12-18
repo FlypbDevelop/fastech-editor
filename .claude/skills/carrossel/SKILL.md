@@ -1,11 +1,11 @@
 ---
 name: carrossel
-description: Cria carrossel/post em imagens do VolktraEditor (Instagram feed 4:5, Stories/TikTok foto 9:16) — escreve os slides a partir do assunto, escolhe o tipo de cada slide (capa, texto, lista, passos, número, citação, comparação, imagem, final), gera carrossel\01.png… + legenda do post e confere a folha. Use quando o pedido.json tiver tipo "carrossel" ou pedirem carrossel, post em imagem, slides para Instagram.
+description: Cria carrossel/post em imagens do Fastech-Editor (Instagram feed 4:5, Stories/TikTok foto 9:16) — escreve os slides a partir do assunto, escolhe o tipo de cada slide (capa, texto, lista, passos, número, citação, comparação, imagem, final), gera carrossel\01.png… + legenda do post e confere a folha. Use quando o pedido.json tiver tipo "carrossel" ou pedirem carrossel, post em imagem, slides para Instagram.
 ---
 
-# Carrossel / post (VolktraEditor)
+# Carrossel / post (Fastech-Editor)
 
-> **Kit Premium:** paletas e fontes extras e os modelos prontos de carrossel (`pedido.modelo`, `premium\carrossel\`) vêm do kit; sem ele, use a paleta `volktra`
+> **Kit Premium:** paletas e fontes extras e os modelos prontos de carrossel (`pedido.modelo`, `premium\carrossel\`) vêm do kit; sem ele, use a paleta `fastech`
 > e as fontes do programa (montserrat-900, poppins-500).
 
 Regras gerais no CLAUDE.md; detalhes técnicos em `referencia.md` (nesta pasta). Campos de cada slide: topo do `motor\carrossel.mjs`.

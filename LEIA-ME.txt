@@ -1,19 +1,19 @@
-VolktraEditor - editor de videos para redes sociais
+Fastech-Editor - editor de videos para redes sociais
 ====================================================
 
 COMO COMECAR
-  1. De dois cliques em "Instalar VolktraEditor.bat" (so na primeira vez).
-  2. De dois cliques no atalho "VolktraEditor" da Area de Trabalho (ou em
-     "Abrir VolktraEditor.bat"). O programa abre numa janela propria.
+  1. De dois cliques em "Instalar Fastech-Editor.bat" (so na primeira vez).
+  2. De dois cliques no atalho "Fastech-Editor" da Area de Trabalho (ou em
+     "Abrir Fastech-Editor.bat"). O programa abre numa janela propria.
      Para fechar, e so fechar a janela. Se tiver um video sendo editado ou um
      upload em andamento, ele termina em segundo plano antes de fechar.
      Se der algum problema ao abrir, o registro fica em
-     %APPDATA%\VolktraEditor\servidor.log
+     %APPDATA%\Fastech-Editor\servidor.log
 
 ATUALIZAR (versao nova)
   Seus videos, projetos, sons, fontes e marcas NAO sao mexidos.
-  A versao nova vem sempre do GitHub (github.com/o-dev-oculto/volktra-editor).
-  - Dois cliques em "Atualizar VolktraEditor.bat" (na pasta do programa):
+  A versao nova vem sempre do GitHub (github.com/FlypbDevelop/fastech-editor).
+  - Dois cliques em "Atualizar Fastech-Editor.bat" (na pasta do programa):
     confere no GitHub, mostra o que mudou e atualiza. Se a pasta foi baixada
     com "git clone", ele usa o git; se foi baixada como .zip, baixa o .zip
     novo do GitHub. Arquivos do programa que voce mudou (estilos criados por
@@ -35,9 +35,14 @@ EXEMPLOS
 AS OUTRAS PASTAS (nao precisa mexer)
   licencas\      licencas das fontes e das bibliotecas usadas
   motor\         o programa que edita os videos
-  interface\     a tela do VolktraEditor
+  interface\     a tela do Fastech-Editor
   fontes\        as fontes da legenda
   sons\          seus efeitos e musicas importados (menu Sons e musicas)
   modelos-voz\   reconhecimento de fala (baixado pelo instalador)
   node_modules\  bibliotecas (o instalador refaz se apagar)
   .claude\       instrucoes do assistente Claude Code
+
+ORIGEM
+  O Fastech-Editor e a personalizacao, neste fork, do VolktraEditor gratuito
+  (github.com/o-dev-oculto/volktra-editor), de O Dev Oculto. O Kit Premium
+  opcional continua compativel pela pasta premium.
