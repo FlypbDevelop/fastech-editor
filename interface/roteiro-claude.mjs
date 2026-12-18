@@ -7,6 +7,8 @@
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { argsModelo } from './claude-escolha.mjs';
+import { resolverMotor, resolverModeloOpenCode } from './ia-escolha.mjs';
+import { infoOpenCode, rodarOpenCode } from './opencode.mjs';
 import { lerPerfil, blocoDoPerfil } from './roteiro-perfis.mjs';
 import { lerJsonKit } from '../motor/premium.mjs';
 
@@ -76,7 +78,7 @@ const ocupados = new Map(); // um pedido por vez em cada tipo (roteiro, ideias, 
 // Pergunta qualquer coisa ao Claude Code do usuário, SEM ferramentas e sem salvar sessão (pasta temporária).
 // Usado pelo gerador de roteiro e pela área YouTube (ideias parecidas, títulos, respostas).
 // opções: { modelo, chave (trava: um por vez), aoCancelar(matar), aoEvento(ev), etapas: { pensando, escrevendo } }
-export function perguntarClaude(prompt, { modelo: m = '', chave = 'roteiro', aoCancelar, aoEvento = () => {}, etapas = {} } = {}) {
+function perguntarClaudeReal(prompt, { modelo: m = '', chave = 'roteiro', aoCancelar, aoEvento = () => {}, etapas = {} } = {}) {
   if (ocupados.has(chave)) return Promise.reject(new Error('O Claude ainda está respondendo o pedido anterior. Espere terminar.'));
   return new Promise((ok, falha) => {
     // modelo do pedido (vazio = a escolha guardada da tela) + o esforço escolhido
@@ -136,6 +138,44 @@ export function gerarRoteiro(d, aoCancelar, aoEvento = () => {}) {
   if (ocupados.has('roteiro')) return Promise.reject(new Error('Já estou escrevendo um roteiro. Espere terminar.'));
   const perfil = d.perfil ? lerPerfil(d.perfil) : null;
   if (d.perfil && !perfil) return Promise.reject(new Error('Esse perfil de roteiro não existe mais. Escolha outro.'));
-  return perguntarClaude(montarPrompt(d, perfil), { modelo: d.modelo, chave: 'roteiro', aoCancelar, aoEvento,
+  return perguntarIA(montarPrompt(d, perfil), { modelo: d.modelo, chave: 'roteiro', aoCancelar, aoEvento,
     etapas: { pensando: 'Pensando no gancho e na estrutura...', escrevendo: 'Escrevendo o roteiro...' } });
 }
+
+
+// Pergunta de texto pelo motor escolhido na tela. Mantém o nome perguntarClaude como
+// compatibilidade para a área YouTube e outros chamadores antigos.
+export function perguntarIA(prompt, { modelo: m = '', chave = 'roteiro', aoCancelar, aoEvento = () => {}, etapas = {} } = {}) {
+  const info = infoOpenCode();
+  if (resolverMotor(info) !== 'opencode') {
+    return perguntarClaudeReal(prompt, { modelo: m, chave, aoCancelar, aoEvento, etapas });
+  }
+  if (ocupados.has(chave)) return Promise.reject(new Error('O OpenCode ainda está respondendo o pedido anterior. Espere terminar.'));
+  if (!info.instalado) return Promise.reject(new Error('Não encontrei o OpenCode neste computador. Instale o OpenCode ou troque o motor de IA para Claude Code.'));
+  const modelo = resolverModeloOpenCode(m, info);
+  aoEvento({ tipo: 'etapa', txt: `Chamando o OpenCode${modelo ? ` (${modelo})` : ''}...` });
+  let escrevendo = false;
+  const promessa = rodarOpenCode({
+    prompt,
+    cwd: os.tmpdir(),
+    modelo,
+    ferramentas: false,
+    timeoutMs: 5 * 60_000,
+    aoCancelar,
+    aoProcesso: (proc) => ocupados.set(chave, proc),
+    aoEvento: (ev) => {
+      if (ev.tipo === 'texto') {
+        if (!escrevendo) { escrevendo = true; aoEvento({ tipo: 'etapa', txt: etapas.escrevendo || 'Escrevendo...' }); }
+        aoEvento({ tipo: 'texto', delta: ev.delta });
+      }
+    },
+  }).then((r) => {
+    if (!r.texto) throw new Error('O OpenCode terminou sem responder. Tente de novo ou escolha outro modelo.');
+    return r.texto;
+  }).finally(() => {
+    // rodarOpenCode já terminou; libera a trava desta chave
+    ocupados.delete(chave);
+  });
+  return promessa;
+}
+export const perguntarClaude = perguntarIA;

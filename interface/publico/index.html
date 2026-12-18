@@ -605,10 +605,21 @@
 
   </nav>
   <div class="lateral-modelo">
-    <div class="menu-titulo" style="padding:0 0 6px">Modelo do Claude</div>
-    <select class="campo sel-modelo" title="Qual modelo do Claude faz tudo que você pede no programa"></select>
-    <div class="menu-titulo" style="padding:10px 0 6px">Esforço do Claude</div>
-    <select class="campo sel-esforco" title="Quanto o Claude pensa antes de fazer: mais esforço = mais caprichado, mais demorado e gasta mais"></select>
+    <div class="menu-titulo" style="padding:0 0 6px">Motor de IA</div>
+    <select class="campo sel-motor-ia" title="OpenCode funciona sem assinatura do Claude; Claude Code é opcional">
+      <option value="opencode">OpenCode — sem assinatura</option>
+      <option value="claude">Claude Code — opcional</option>
+    </select>
+    <div id="lateral-opencode">
+      <div class="menu-titulo" style="padding:10px 0 6px">Modelo do OpenCode</div>
+      <select class="campo sel-modelo-opencode" title="Modelo provider/model configurado no seu OpenCode"></select>
+    </div>
+    <div id="lateral-claude">
+      <div class="menu-titulo" style="padding:10px 0 6px">Modelo do Claude</div>
+      <select class="campo sel-modelo" title="Qual modelo do Claude faz tudo que você pede no programa"></select>
+      <div class="menu-titulo" style="padding:10px 0 6px">Esforço do Claude</div>
+      <select class="campo sel-esforco" title="Quanto o Claude pensa antes de fazer: mais esforço = mais caprichado, mais demorado e gasta mais"></select>
+    </div>
   </div>
   <div class="lateral-rodape"><span class="ponto"></span> Motor local ligado · 9:16 e 16:9</div>
 </aside>
@@ -822,7 +833,7 @@
             <div class="c-baixados" id="c-baixados"></div>
             <p class="dica" style="margin:8px 0 0">Usa o mesmo arquivo (não baixa de novo). Se a fala já foi reconhecida, também não precisa reconhecer de novo.</p>
           </div>
-          <label class="ig-check" id="c-revisar-op" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera (ajuste não gasta Claude)"><input type="checkbox" id="c-revisar" checked> ✂ Revisar os cortes antes de gerar <small style="color:var(--texto-3)">(recomendado: ajuste começo e fim sem esperar o Claude)</small></label>
+          <label class="ig-check" id="c-revisar-op" title="A IA escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera (ajuste não gasta Claude)"><input type="checkbox" id="c-revisar" checked> ✂ Revisar os cortes antes de gerar <small style="color:var(--texto-3)">(recomendado: ajuste começo e fim sem esperar a IA)</small></label>
           <label class="ig-check escondido" id="c-chat-op" title="Momentos em que o chat explodiu (risadas, CLIPA, Super Chat) viram sinal forte de corte bom"><input type="checkbox" id="c-chat" checked> 💬 Usar o chat da live para achar os melhores momentos <small style="color:var(--texto-3)">(YouTube e Twitch ao vivo)</small></label>
           <div id="c-src-arquivo" style="margin-top:12px">
           <div class="soltar" id="c-soltar">
@@ -938,13 +949,13 @@
         </div>
         <div class="bloco largo">
           <h2><span class="num">6</span> O que você quer nos cortes <span class="opcional">opcional</span></h2>
-          <p class="dica">Assuntos, momentos, tom, o que evitar. Vazio = o Claude escolhe os melhores momentos sozinho.</p>
+          <p class="dica">Assuntos, momentos, tom, o que evitar. Vazio = a IA escolhe os melhores momentos sozinho.</p>
           <textarea class="campo baixo" id="c-roteiro" placeholder="Ex.:
 - Foco nas partes em que ele conta histórias engraçadas
 - Evitar a parte de propaganda (20:00 a 23:00)
 - Títulos curtos e chamativos"></textarea>
           <div class="linha-2">
-            <div><div class="rotulo">Chamada no final de cada corte</div><input class="campo" id="c-chamada" maxlength="40" placeholder="Ex.: EPISÓDIO COMPLETO NO CANAL · vazio = o Claude escolhe"></div>
+            <div><div class="rotulo">Chamada no final de cada corte</div><input class="campo" id="c-chamada" maxlength="40" placeholder="Ex.: EPISÓDIO COMPLETO NO CANAL · vazio = a IA escolhe"></div>
             <div><div class="rotulo">Música de fundo</div>
               <div class="atalhos unico" id="c-musica" style="margin-top:0"><button class="chip sel" data-v="">Nenhuma</button></div>
             </div>
@@ -1000,7 +1011,7 @@
             <button class="chip sel" data-v="auto">Auto (30–60 s)</button><button class="chip" data-v="30">Até 30 s</button><button class="chip" data-v="45">Até 45 s</button><button class="chip" data-v="60">Até 60 s</button><button class="chip" data-v="90">Até 90 s</button>
           </div>
           </div>
-          <label class="ig-check" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera"><input type="checkbox" id="ca-revisar" checked> 👀 Revisar os trechos antes de gerar</label>
+          <label class="ig-check" title="A IA escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera"><input type="checkbox" id="ca-revisar" checked> 👀 Revisar os trechos antes de gerar</label>
         </div>
         <div class="bloco">
           <h2><span class="num">3</span> Quadro em pé</h2>
@@ -1021,7 +1032,7 @@
 - Começar sempre com a placa do dia
 - Títulos curtos e chamativos"></textarea>
           <div class="rotulo">Chamada no final de cada corte</div>
-          <input class="campo" id="ca-chamada" maxlength="40" placeholder="Ex.: VÍDEO COMPLETO NO CANAL · vazio = o Claude escolhe">
+          <input class="campo" id="ca-chamada" maxlength="40" placeholder="Ex.: VÍDEO COMPLETO NO CANAL · vazio = a IA escolhe">
         </div>
       </div>
       <div class="acoes">
@@ -1164,7 +1175,7 @@
           </div>
         </div>
         <div class="rotulo" style="margin-top:20px">Chamada no final</div>
-        <input class="campo" id="t-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = o Claude escolhe">
+        <input class="campo" id="t-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = a IA escolhe">
       </div>
 
       </div>
@@ -1324,7 +1335,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
 
       <div class="bloco">
         <h2><span class="num">6</span> Materiais de apoio <span class="opcional">opcional</span></h2>
-        <p class="dica">Cards, quadros, ícones, prints, logo, fotos… Entram como cenas ou como ícones. Cite o nome do arquivo no roteiro para dizer onde usar (senão o Claude escolhe).</p>
+        <p class="dica">Cards, quadros, ícones, prints, logo, fotos… Entram como cenas ou como ícones. Cite o nome do arquivo no roteiro para dizer onde usar (senão a IA escolhe).</p>
         <div class="soltar" id="a-soltar-material">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           <div><b>Arraste as imagens aqui</b> ou clique para escolher</div>
@@ -1366,7 +1377,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
         <div class="linha-2" style="margin-top:20px">
           <div>
             <div class="rotulo">Chamada no final</div>
-            <input class="campo" id="a-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = o Claude escolhe">
+            <input class="campo" id="a-chamada" value="" maxlength="40" placeholder="Escreva a sua (ex.: SEGUE PRA MAIS DICAS!) · vazio = a IA escolhe">
           </div>
           <div>
             <div class="rotulo">Onde vai postar</div>
@@ -1467,7 +1478,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div class="atalhos unico" id="k-slides" style="margin-top:0"><button class="chip sel" data-v="auto">Auto</button><button class="chip" data-v="5">5</button><button class="chip" data-v="7">7</button><button class="chip" data-v="10">10</button></div>
           <div class="linha-2">
             <div><div class="rotulo">Seu @ (aparece nos slides)</div><input class="campo" id="k-perfil" maxlength="40" placeholder="@seuperfil"></div>
-            <div><div class="rotulo">Chamada no final</div><input class="campo" id="k-chamada" maxlength="60" placeholder="Ex.: Salva pra não esquecer · vazio = o Claude escolhe"></div>
+            <div><div class="rotulo">Chamada no final</div><input class="campo" id="k-chamada" maxlength="60" placeholder="Ex.: Salva pra não esquecer · vazio = a IA escolhe"></div>
           </div>
         </div>
         <div class="bloco">
@@ -2124,7 +2135,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
           <div>
             <div class="rotulo">Chamada no final <span class="opcional">opcional</span></div>
-            <input class="campo" id="r-chamada" maxlength="200" placeholder="Vazio = o Claude escolhe">
+            <input class="campo" id="r-chamada" maxlength="200" placeholder="Vazio = a IA escolhe">
           </div>
         </div>
         <div class="escondido" id="r-bloco-ganchos" style="margin-top:20px">
@@ -2511,7 +2522,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <div class="modal escondido" id="m-roteiro">
   <div class="painel-edicao">
     <div class="pe-topo">
-      <div><span class="status editando" id="pr-status">Escrevendo</span><h2>Roteiro com o Claude</h2><div class="meta" id="pr-tempo"></div></div>
+      <div><span class="status editando" id="pr-status">Escrevendo</span><h2>Roteiro com IA</h2><div class="meta" id="pr-tempo"></div></div>
     </div>
     <div class="pe-barra" id="pr-barra"><div></div></div>
     <div class="pe-etapas pr-etapas" id="pr-etapas"></div>
@@ -2621,7 +2632,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <div class="modal escondido" id="m-yt-sugestoes">
   <div class="painel-edicao" style="width:min(900px, calc(100vw - 32px))">
     <div class="pe-topo">
-      <div><span class="status editando" id="ysg-status">Escrevendo</span><h2>Sugestões do Claude</h2><div class="meta" id="ysg-etapa"></div></div>
+      <div><span class="status editando" id="ysg-status">Escrevendo</span><h2>Sugestões da IA</h2><div class="meta" id="ysg-etapa"></div></div>
     </div>
     <div class="yp-pedido" id="ysg-pedido">
       <input class="campo" id="ysg-extra" maxlength="400" placeholder="Opcional: direcionamento (ex.: foco em quem está começando; palavra-chave: bolo de pote)">
@@ -3851,7 +3862,7 @@ const AN = (() => {
   // transição: '' = a do estilo
   function desenharTransicoes() {
     const g = $('#a-transicao');
-    g.innerHTML = `<button class="chip ${!transicao ? 'sel' : ''}" data-v="" title="${estilo === 'livre' ? 'O Claude escolhe (ou usa as que você pedir no roteiro)' : 'A transição que combina com o estilo'}">${estilo === 'livre' ? 'Automática' : 'Do estilo'}</button>` +
+    g.innerHTML = `<button class="chip ${!transicao ? 'sel' : ''}" data-v="" title="${estilo === 'livre' ? 'A IA escolhe (ou usa as que você pedir no roteiro)' : 'A transição que combina com o estilo'}">${estilo === 'livre' ? 'Automática' : 'Do estilo'}</button>` +
       Object.entries(TRANSICOES).map(([id, x]) => `<button class="chip ${transicao === id ? 'sel' : ''}" data-v="${esc(id)}" title="${esc(x.desc)}">${esc(x.nome)}</button>`).join('');
     $$('.chip', g).forEach(c => c.onclick = () => { transicao = c.dataset.v; desenharTransicoes(); TR.marcar(transicao); });
   }
@@ -4896,7 +4907,7 @@ function excluirEstilo({ nome, estilo, pasta, fabrica }) {
   $('#ex-opcoes').innerHTML = estilo ? `
     <p style="margin:0">O estilo some de <b>Estilos de vídeo</b> e da escolha de estilo do <b>Vídeo animado</b>.
       Os vídeos que você já fez com ele <b>não mudam</b>.</p>
-    ${pasta ? `<p class="dica" style="margin:4px 0 0">A pasta <code>projetos\\estilo-${esc(pasta)}</code> (vídeos de exemplo e a análise do Claude) vai para a <b>Lixeira do Windows</b>.</p>` : ''}
+    ${pasta ? `<p class="dica" style="margin:4px 0 0">A pasta <code>projetos\\estilo-${esc(pasta)}</code> (vídeos de exemplo e a análise da IA) vai para a <b>Lixeira do Windows</b>.</p>` : ''}
     <p class="dica" style="margin:4px 0 0">Mudou de ideia? No fim de <b>Estilos de vídeo</b> aparece o botão para trazer ${fabrica ? 'ele' : 'o estilo'} de volta.</p>`
     : `<p style="margin:0">Apaga a pasta <code>projetos\\estilo-${esc(pasta)}</code>: os vídeos enviados e o que o Claude já fez com eles.</p>
     <p class="dica" style="margin:4px 0 0">Vai para a <b>Lixeira do Windows</b>: dá para recuperar de lá.</p>`;
@@ -4986,39 +4997,62 @@ const naLista = () => !!$('#tela-lista')?.classList.contains('ativa');
 const resumirEtapa = t => String(t).split('\n')[0].slice(0, 120);
 
 /* ================= EDITAR AGORA (o Claude edita e a tela acompanha) ================= */
-let INFO_CLAUDE = null;
-async function avisoClaude(el) {
-  try { INFO_CLAUDE = INFO_CLAUDE || await (await fetch('/api/claude')).json(); } catch { INFO_CLAUDE = { instalado: false }; }
-  el.style.display = INFO_CLAUDE.instalado ? 'none' : '';
-  el.textContent = INFO_CLAUDE.instalado ? '' : '⚠ Não encontrei o Claude Code neste computador. Rode o "Instalar Fastech-Editor.bat" e entre com a sua conta Claude.';
+let INFO_CLAUDE = null, INFO_IA = null, MOTOR_IA = 'opencode', MODELO_OPENCODE = '';
+async function carregarInfoIA() {
+  if (INFO_IA) return INFO_IA;
+  try { INFO_IA = await (await fetch('/api/ia')).json(); }
+  catch { INFO_IA = { motor: 'claude', opencode: { instalado: false, modelos: [] }, claude: { instalado: false } }; }
+  INFO_CLAUDE = INFO_IA.claude || INFO_CLAUDE;
+  MOTOR_IA = INFO_IA.motor || MOTOR_IA;
+  MODELO_OPENCODE = INFO_IA.escolha?.modeloOpenCode || INFO_IA.escolha?.modeloOpenCodeEfetivo || '';
+  return INFO_IA;
 }
-// modelo e esforço do Claude: a mesma escolha em todos os seletores (.sel-modelo / .sel-esforco), lembrada neste navegador
-// e mandada ao servidor (/api/claude/escolha), que usa os dois em TUDO que pede ao Claude (inclusive o que roda sozinho)
+async function avisoClaude(el) {
+  await carregarInfoIA();
+  const ok = MOTOR_IA === 'opencode' ? INFO_IA.opencode?.instalado : INFO_IA.claude?.instalado;
+  el.style.display = ok ? 'none' : '';
+  el.textContent = ok ? '' : MOTOR_IA === 'opencode'
+    ? '⚠ Não encontrei o OpenCode neste computador. Instale o OpenCode ou troque o Motor de IA para Claude Code no menu lateral.'
+    : '⚠ Não encontrei o Claude Code neste computador. Rode o "Instalar Fastech-Editor.bat" ou troque o Motor de IA para OpenCode no menu lateral.';
+}
+// motor de IA + modelo OpenCode / modelo e esforço do Claude: escolha guardada no servidor
 let MODELO = '', ESFORCO = '';
 try { MODELO = localStorage.getItem('fastech-modelo') || ''; ESFORCO = localStorage.getItem('fastech-esforco') || ''; } catch {}
 const avisarEscolhaClaude = () => fetch('/api/claude/escolha', { method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ modelo: MODELO, esforco: ESFORCO }) }).catch(() => {});
+const avisarEscolhaIA = () => fetch('/api/ia/escolha', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ motor: MOTOR_IA, modeloOpenCode: MODELO_OPENCODE }) }).then(r => r.json()).then(d => { INFO_IA = d; }).catch(() => {});
+function aplicarMotorIA() {
+  const oc = MOTOR_IA === 'opencode';
+  const lo = $('#lateral-opencode'), lc = $('#lateral-claude');
+  if (lo) lo.style.display = oc ? '' : 'none';
+  if (lc) lc.style.display = oc ? 'none' : '';
+  // seletores de modelo do Claude nas telas só aparecem quando o Claude é o motor
+  $$('.sel-modelo').forEach(sel => {
+    if (sel.closest('.lateral-modelo')) return;
+    const rotulo = sel.closest('label') || sel.parentElement;
+    if (rotulo) rotulo.style.display = oc ? 'none' : '';
+  });
+  const aviso = $('#ok-sem-claude');
+  if (aviso) avisoClaude(aviso);
+}
 async function montarModelos() {
   let lista = { '': 'Padrão da conta', fable: 'Fable', opus: 'Opus — mais caprichado', sonnet: 'Sonnet — equilíbrio', haiku: 'Haiku — mais rápido, gasta menos' };
   let esforcos = { '': 'Padrão do modelo', low: 'Baixo — mais rápido, gasta menos', medium: 'Médio', high: 'Alto', xhigh: 'Muito alto', max: 'Máximo — pensa mais, demora e gasta mais' };
-  try {
-    INFO_CLAUDE = INFO_CLAUDE || await (await fetch('/api/claude')).json();
-    if (INFO_CLAUDE.modelos) lista = INFO_CLAUDE.modelos;
-    if (INFO_CLAUDE.esforcos) esforcos = INFO_CLAUDE.esforcos;
-    // neste programa ainda não escolheu nada: vale o que o servidor guardou
-    let salvo = null; try { salvo = localStorage.getItem('fastech-esforco'); } catch {}
-    if (salvo === null && INFO_CLAUDE.escolha) { MODELO = INFO_CLAUDE.escolha.modelo || MODELO; ESFORCO = INFO_CLAUDE.escolha.esforco || ''; }
-  } catch {}
+  await carregarInfoIA();
+  if (INFO_IA.claude?.modelos) lista = INFO_IA.claude.modelos;
+  if (INFO_IA.claude?.esforcos) esforcos = INFO_IA.claude.esforcos;
+  let salvo = null; try { salvo = localStorage.getItem('fastech-esforco'); } catch {}
+  if (salvo === null && INFO_CLAUDE?.escolha) { MODELO = INFO_CLAUDE.escolha.modelo || MODELO; ESFORCO = INFO_CLAUDE.escolha.esforco || ''; }
   if (!(MODELO in lista)) MODELO = '';
   if (!(ESFORCO in esforcos)) ESFORCO = '';
-  const semEsforco = INFO_CLAUDE && INFO_CLAUDE.instalado && INFO_CLAUDE.esforcoSuportado === false;
-  // cada seletor de modelo ganha o de esforço do lado (o do menu lateral já está no HTML)
-  $$('.sel-modelo').forEach(s => {
-    if (s.closest('.lateral-modelo') || s.nextElementSibling?.classList.contains('sel-esforco')) return;
+  const semEsforco = INFO_IA.claude && INFO_IA.claude.instalado && INFO_IA.claude.esforcoSuportado === false;
+  $$('.sel-modelo').forEach(sel => {
+    if (sel.closest('.lateral-modelo') || sel.nextElementSibling?.classList.contains('sel-esforco')) return;
     const e = document.createElement('select');
-    e.className = s.className.replace('sel-modelo', 'sel-esforco');
+    e.className = sel.className.replace('sel-modelo', 'sel-esforco');
     e.title = 'Esforço do Claude: mais esforço = mais caprichado, mais demorado e gasta mais';
-    s.after(document.createTextNode(' Esforço: '), e);
+    sel.after(document.createTextNode(' Esforço: '), e);
   });
   const opcoes = (o) => Object.entries(o).map(([v, nome]) => `<option value="${esc(v)}">${esc(nome)}</option>`).join('');
   const guardar = () => {
@@ -5026,20 +5060,41 @@ async function montarModelos() {
     $$('.sel-modelo').forEach(o => { o.value = MODELO; });
     $$('.sel-esforco').forEach(o => { o.value = ESFORCO; });
     avisarEscolhaClaude();
+    avisarEscolhaIA();
+    aplicarMotorIA();
   };
-  $$('.sel-modelo').forEach(s => {
-    s.innerHTML = opcoes(lista);
-    s.value = MODELO;
-    s.onchange = () => { MODELO = s.value; guardar(); };
+  const selMotor = $('.sel-motor-ia');
+  if (selMotor) {
+    selMotor.value = MOTOR_IA;
+    selMotor.onchange = () => { MOTOR_IA = selMotor.value; guardar(); };
+  }
+  const selOC = $('.sel-modelo-opencode');
+  if (selOC) {
+    const modelos = INFO_IA.opencode?.modelos || [];
+    selOC.innerHTML = '<option value="">Padrão do OpenCode</option>' + modelos.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    if (MODELO_OPENCODE && !modelos.includes(MODELO_OPENCODE)) {
+      selOC.innerHTML += `<option value="${esc(MODELO_OPENCODE)}">${esc(MODELO_OPENCODE)} (não listado)</option>`;
+    }
+    selOC.value = MODELO_OPENCODE;
+    selOC.disabled = !INFO_IA.opencode?.instalado;
+    selOC.title = INFO_IA.opencode?.instalado
+      ? `OpenCode ${INFO_IA.opencode.versao || ''} — modelo usado para roteiro e edição`
+      : 'OpenCode não encontrado neste computador';
+    selOC.onchange = () => { MODELO_OPENCODE = selOC.value; guardar(); };
+  }
+  $$('.sel-modelo').forEach(sel => {
+    sel.innerHTML = opcoes(lista);
+    sel.value = MODELO;
+    sel.onchange = () => { MODELO = sel.value; guardar(); };
   });
-  $$('.sel-esforco').forEach(s => {
-    s.innerHTML = opcoes(esforcos);
-    s.value = ESFORCO;
-    s.disabled = semEsforco;
-    if (semEsforco) s.title = 'O seu Claude Code é antigo e não escolhe esforço. Rode "claude update" (ou o Instalar Fastech-Editor.bat) para liberar.';
-    s.onchange = () => { ESFORCO = s.value; guardar(); };
+  $$('.sel-esforco').forEach(sel => {
+    sel.innerHTML = opcoes(esforcos);
+    sel.value = ESFORCO;
+    sel.disabled = semEsforco;
+    if (semEsforco) sel.title = 'O seu Claude Code é antigo e não escolhe esforço. Rode "claude update" para liberar.';
+    sel.onchange = () => { ESFORCO = sel.value; guardar(); };
   });
-  avisarEscolhaClaude(); // o servidor fica com a escolha deste programa (rodadas automáticas da live também usam)
+  aplicarMotorIA();
 }
 montarModelos();
 // tipo: 'video' (Editar agora / ajustar / conferir) ou 'estilo' (Importar biblioteca: criar estilo novo)
@@ -5149,7 +5204,7 @@ async function mostrarPrevisto(id, el, ajuste = false) {
     const p = await (await fetch(`/api/projetos/${id}/previsto${ajuste ? '?ajuste=1' : ''}`)).json();
     if (!p.n || !p.segundos) return;
     el.innerHTML = `⏱ Pelas suas últimas ${p.n > 1 ? p.n + ' edições' : 'edição'} deste tipo, leva <b>~${minutos(p.segundos)}</b>`
-      + (p.turnos ? ` · ~${p.turnos} passos do Claude` : '')
+      + (p.turnos ? ` · ~${p.turnos} passos da IA` : '')
       + (p.custo ? ` · custo equivalente na API ~US$ ${p.custo.toFixed(2)} <span title="Num plano Pro/Max isso não é cobrado à parte: sai da cota de uso da sua conta.">(no plano Pro/Max, sai da sua cota)</span>` : '');
   } catch { }
 }

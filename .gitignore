@@ -12,6 +12,7 @@
 !/README.md
 !/.github/
 !/CLAUDE.md
+!/opencode.json
 !/package.json
 !/package-lock.json
 !/motor/

@@ -1,8 +1,8 @@
 {
   "name": "fastech-editor",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
-  "description": "Fastech-Editor — editor local de vídeos para redes sociais (roda no seu PC, com o Claude Code)",
+  "description": "Fastech-Editor — editor local de vídeos para redes sociais (OpenCode sem assinatura ou Claude Code opcional)",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -10,7 +10,7 @@
   "scripts": {
     "interface": "node interface/servidor.mjs",
     "verificar": "node motor/instalar.mjs",
-    "test": "node --test interface/youtube/testes"
+    "test": "node --test \"interface/testes/*.test.mjs\" \"interface/youtube/testes/*.test.mjs\""
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",

@@ -20,8 +20,10 @@ const FERRAMENTAS = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill',
   'Bash(node:*)', 'Bash(ls:*)', 'Bash(cat:*)'];
 const MAX_ETAPAS = 300;
 // modelo e esforço que o usuário escolhe na tela: lista e escolha guardada em interface\claude-escolha.mjs
-import { MODELOS, ESFORCOS, resolver, argsModelo, esforcoSuportado } from './claude-escolha.mjs';
-import { PASTA_PREMIUM } from '../motor/premium.mjs';
+import { MODELOS, ESFORCOS, resolver, argsModelo, esforcoSuportado, escolha as escolhaClaude } from './claude-escolha.mjs';
+import { MOTORES, escolhaIA, resolverMotor, resolverModeloOpenCode } from './ia-escolha.mjs';
+import { infoOpenCode, rodarOpenCode, traduzirErroOpenCode } from './opencode.mjs';
+import { PASTA_PREMIUM, temPremium } from '../motor/premium.mjs';
 export { MODELOS };
 
 // opcoes (para usar o mesmo motor em outras tarefas, ex.: "Importar biblioteca" = criar um estilo novo):
@@ -190,7 +192,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
   // frase amigável para cada ferramenta que o Claude usa
   function descreverFerramenta(nome, inp = {}) {
     const cmd = String(inp.command || '');
-    const arq = inp.file_path ? path.basename(inp.file_path) : '';
+    const arq = (inp.file_path || inp.filePath || inp.path) ? path.basename(inp.file_path || inp.filePath || inp.path) : '';
     if (/transcrever\.mjs/.test(cmd)) return 'Reconhecendo a fala (Whisper)';
     if (/tutorial\.mjs/.test(cmd)) return /--ate\s+tela/.test(cmd) ? 'Juntando a gravação de tela' : 'Gerando o vídeo tutorial';
     if (/animado\.mjs/.test(cmd)) return /--previa/.test(cmd) ? 'Desenhando a prévia das cenas' : /--tempos/.test(cmd) ? 'Calculando o tempo das cenas' : /--t\s/.test(cmd) ? 'Olhando um quadro de perto' : 'Desenhando o vídeo animado';
@@ -207,16 +209,17 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     if (/enxugar\.mjs/.test(cmd)) return 'Cortando pausas e "éé" da fala';
     if (/cortes\.mjs/.test(cmd)) return /--texto/.test(cmd) ? 'Lendo a transcrição para achar os melhores trechos' : /--so\s/.test(cmd) ? 'Refazendo um corte' : 'Gerando os cortes';
     if (/carrossel\.mjs/.test(cmd)) return /--so\s/.test(cmd) ? 'Refazendo um slide' : 'Desenhando os slides do carrossel';
-    if (nome === 'Skill') return `Consultando o guia "${inp.skill || ''}"`;
-    if (nome === 'Read') return /\.(png|jpe?g)$/i.test(arq) ? `Olhando ${arq}` : `Lendo ${arq}`;
-    if (nome === 'Write') return `Escrevendo ${arq}`;
-    if (nome === 'Edit') return `Ajustando ${arq}`;
-    if (nome === 'Glob' || nome === 'Grep') return 'Procurando arquivos';
+    if (/^skill$/i.test(nome)) return `Consultando o guia "${inp.skill || inp.name || ''}"`;
+    if (/^read$/i.test(nome)) return /\.(png|jpe?g)$/i.test(arq) ? `Olhando ${arq}` : `Lendo ${arq}`;
+    if (/^write$/i.test(nome)) return `Escrevendo ${arq}`;
+    if (/^(edit|patch|apply_patch)$/i.test(nome)) return `Ajustando ${arq}`;
+    if (/^(glob|grep|list)$/i.test(nome)) return 'Procurando arquivos';
     if (cmd) return inp.description || 'Rodando um comando';
     return nome;
   }
 
-  function traduzirErro(txt) {
+  function traduzirErro(txt, motor = 'claude') {
+    if (motor === 'opencode') return traduzirErroOpenCode(txt);
     const t = String(txt || '');
     if (/not logged in|\/login|authentication|invalid api key|oauth/i.test(t)) return 'O Claude Code não está conectado à sua conta. Abra um terminal na pasta do Fastech-Editor, digite  claude  e entre com a sua conta. Depois tente de novo.';
     if (/usage limit|rate limit|limit reached|quota|overloaded/i.test(t)) return 'O limite de uso da sua conta Claude acabou por agora (ou o serviço está ocupado). Espere um pouco e clique em "Tentar de novo".';
@@ -235,7 +238,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     // a parte pesada e sem IA (juntar vídeos + reconhecer a fala) roda ANTES, pelo próprio app:
     // o Claude não fica esperando (e gastando) enquanto o Whisper trabalha
     prepararFala(id, e).then((ok) => (ok && !e.cancelado ? prepararFundo(id, e) : ok)).then((ok) => {
-      if (ok && !e.cancelado) return chamarClaude(id, e);
+      if (ok && !e.cancelado) return chamarAgente(id, e);
       rodando = null;
       e.fim = Date.now();
       if (e.cancelado) Object.assign(e, { status: 'erro', erro: 'Edição cancelada. O reconhecimento da fala continua de onde parou na próxima vez.' });
@@ -319,7 +322,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     delete e.progresso;
     if (e.cancelado) return false;
     if (r.codigo !== 0) { e.erro = 'O reconhecimento da fala parou: ' + r.ultimas.slice(-3).join(' ').slice(0, 400); return false; }
-    etapa(e, 'sistema', formato === 'cortes' ? 'Fala reconhecida.' : 'Fala reconhecida. Agora o Claude escolhe e monta.'); gravar(id);
+    etapa(e, 'sistema', formato === 'cortes' ? 'Fala reconhecida.' : `Fala reconhecida. Agora o ${e.motor === 'opencode' ? 'OpenCode' : 'Claude'} escolhe e monta.`); gravar(id);
     return formato === 'cortes' ? prepararImagem(id, e, P, fonte) : true;
   }
 
@@ -345,7 +348,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     });
     delete e.progresso;
     if (e.cancelado) return false;
-    etapa(e, 'sistema', r.codigo === 0 ? 'Fundo e rosto prontos. Agora o Claude monta a edição.' : 'Não consegui trocar o fundo/esconder o rosto: ' + r.ultimas.slice(-2).join(' ').slice(0, 300)); gravar(id);
+    etapa(e, 'sistema', r.codigo === 0 ? `Fundo e rosto prontos. Agora o ${e.motor === 'opencode' ? 'OpenCode' : 'Claude'} monta a edição.` : 'Não consegui trocar o fundo/esconder o rosto: ' + r.ultimas.slice(-2).join(' ').slice(0, 300)); gravar(id);
     return true;
   }
 
@@ -365,7 +368,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     });
     delete e.progresso;
     if (e.cancelado) return false;
-    etapa(e, 'sistema', r.codigo === 0 ? 'Imagem medida. Agora o Claude escolhe e monta.' : 'Não consegui medir a imagem (segue só com a fala e o áudio).'); gravar(id);
+    etapa(e, 'sistema', r.codigo === 0 ? `Imagem medida. Agora o ${e.motor === 'opencode' ? 'OpenCode' : 'Claude'} escolhe e monta.` : 'Não consegui medir a imagem (segue só com a fala e o áudio).'); gravar(id);
     return true;
   }
 
@@ -401,27 +404,76 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       gravar(id);
     });
     proc.stderr.on('data', (b) => { stderr += b.toString('utf8'); if (stderr.length > 20000) stderr = stderr.slice(-20000); });
-    proc.on('close', (codigo) => {
-      rodando = null;
-      const agora = (() => { try { return fs.statSync(path.join(pasta(id), SAIDA(id))).mtimeMs; } catch { return 0; } })();
-      const gerou = agora > saidaAntes;
-      e.fim = Date.now();
-      e.refeito = gerou;
-      // já existia e o Claude só conferiu (estava ok / o ajuste já estava feito) = pronto também
-      if (e.cancelado) Object.assign(e, { status: 'erro', erro: 'Edição cancelada.' });
-      else if (e.resultado?.ok && agora > 0) { e.status = 'pronto'; e.resumo = e.resultado.texto; }
-      else {
-        e.status = 'erro';
-        e.resumo = e.resultado?.texto || null;
-        e.erro = traduzirErro(e.resultado?.ok ? (e.resultado.texto || `O Claude terminou, mas o ${SAIDA(id)} não foi gerado.`) : (e.resultado?.texto || stderr || `código ${codigo}`));
-      }
-      etapa(e, 'sistema', e.status !== 'pronto' ? 'A edição parou.' : gerou ? (opcoes.textoPronto || 'Vídeo pronto!') : 'Conferido: o vídeo já estava ok (não precisou refazer).');
-      gravar(id);
-      anotarHistorico(id, e);
-      atualizarPedido(id, e.status);
-      proximo();
-    });
+    proc.on('close', (codigo) => finalizar(id, e, saidaAntes, codigo, stderr));
     proc.on('error', (err) => { etapa(e, 'sistema', err.message); });
+  }
+
+  function finalizar(id, e, saidaAntes, codigo = 0, stderr = '') {
+    rodando = null;
+    const agora = (() => { try { return fs.statSync(path.join(pasta(id), SAIDA(id))).mtimeMs; } catch { return 0; } })();
+    const gerou = agora > saidaAntes;
+    e.fim = Date.now();
+    e.refeito = gerou;
+    const nome = e.motor === 'opencode' ? 'OpenCode' : 'Claude';
+    // já existia e o agente só conferiu (estava ok / o ajuste já estava feito) = pronto também
+    if (e.cancelado) Object.assign(e, { status: 'erro', erro: 'Edição cancelada.' });
+    else if (e.resultado?.ok && agora > 0) { e.status = 'pronto'; e.resumo = e.resultado.texto; }
+    else {
+      e.status = 'erro';
+      e.resumo = e.resultado?.texto || null;
+      e.erro = traduzirErro(e.resultado?.ok ? (e.resultado.texto || `O ${nome} terminou, mas o ${SAIDA(id)} não foi gerado.`) : (e.resultado?.erro || e.resultado?.texto || stderr || `código ${codigo}`), e.motor);
+    }
+    etapa(e, 'sistema', e.status !== 'pronto' ? 'A edição parou.' : gerou ? (opcoes.textoPronto || 'Vídeo pronto!') : 'Conferido: o vídeo já estava ok (não precisou refazer).');
+    gravar(id);
+    anotarHistorico(id, e);
+    atualizarPedido(id, e.status);
+    proximo();
+  }
+
+  function chamarOpenCode(id, e) {
+    etapa(e, 'sistema', `Chamando o OpenCode${e.modeloIA ? ` (${e.modeloIA})` : ''}...`);
+    gravar(id);
+    const saidaAntes = (() => { try { return fs.statSync(path.join(pasta(id), SAIDA(id))).mtimeMs; } catch { return 0; } })();
+    const promptBase = (opcoes.prompt || montarPrompt)(id, e.ajuste, saidaAntes > 0);
+    const prompt = [
+      'Você é o editor-chefe do Fastech-Editor rodando pelo OpenCode (não pelo Claude Code).',
+      'Siga o CLAUDE.md da raiz e as skills em .claude/skills (o OpenCode lê essas skills).',
+      'Não faça perguntas: ninguém vai responder. Decida e anote as dúvidas na mensagem final.',
+      'Permissões: só arquivos dentro da pasta do Fastech-Editor e comandos node/Get-ChildItem/Get-Content/ls/cat.',
+      'Antes de cada etapa, escreva uma frase curta em português dizendo o que vai fazer.',
+      temPremium()
+        ? 'Kit Premium: INSTALADO. Não precisa conferir a pasta premium de novo; use só os recursos que o pedido/skill indicar.'
+        : 'Kit Premium: NÃO instalado. Não procure nem confira a pasta premium; use somente os recursos gratuitos do motor.',
+      'Trabalhe direto, sem exploração desnecessária: leia o pedido, o roteiro e a skill do tipo de vídeo (com a referência dela).',
+      'Não leia o código-fonte do motor (motor/*.mjs, motor/*.html) nem procure arquivos repetidos, salvo se um comando falhar ou a skill mandar.',
+      'Faça no máximo uma rodada de prévia/ajuste visual antes de renderizar, salvo erro claro. Prefira ícones e elementos prontos do motor a criar SVG novo.',
+      '',
+      promptBase,
+    ].join('\n');
+    rodarOpenCode({
+      prompt,
+      cwd: RAIZ,
+      modelo: e.modeloIA || '',
+      ferramentas: true,
+      timeoutMs: 0, // edição pode demorar; cancelar continua disponível na tela
+      aoProcesso: (proc) => { rodando = { id, proc }; },
+      aoEvento: (ev) => {
+        if (ev.tipo === 'texto' && ev.delta.trim()) etapa(e, 'claude', ev.delta.trim());
+        if (ev.tipo === 'ferramenta') etapa(e, 'acao', descreverFerramenta(ev.nome, ev.input));
+        gravar(id);
+      },
+    }).then((r) => {
+      e.resultado = { ok: true, texto: r.texto || r.ultimoTexto, custo: r.custo, turnos: r.turnos };
+      finalizar(id, e, saidaAntes, 0, '');
+    }).catch((err) => {
+      const r = err.resultado || {};
+      e.resultado = { ok: false, texto: r.texto || r.ultimoTexto || '', erro: err.message, custo: r.custo ?? null, turnos: r.turnos ?? null };
+      finalizar(id, e, saidaAntes, r.codigo ?? 1, err.message);
+    });
+  }
+
+  function chamarAgente(id, e) {
+    return e.motor === 'opencode' ? chamarOpenCode(id, e) : chamarClaude(id, e);
   }
 
   function atualizarPedido(id, status) {
@@ -435,6 +487,17 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     ocupado: () => !!rodando || fila.length > 0,
     infoClaude: () => (claudeInstalado(), { instalado: cacheClaude.ok, versao: cacheClaude.versao, modelos: MODELOS, esforcos: ESFORCOS,
       esforcoSuportado: cacheClaude.ok && esforcoSuportado() }),
+    infoIA() {
+      const opencode = infoOpenCode();
+      const motor = resolverMotor(opencode);
+      return {
+        motor,
+        motores: MOTORES,
+        escolha: { ...escolhaIA(), motorEfetivo: motor, modeloOpenCodeEfetivo: resolverModeloOpenCode('', opencode) },
+        opencode,
+        claude: { ...this.infoClaude(), escolha: escolhaClaude() },
+      };
+    },
     // estado para a tela (com a posição na fila)
     estado(id) {
       const e = ler(id); if (!e) return null;
@@ -450,13 +513,19 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       if (!fs.existsSync(path.join(pasta(id), 'pedido.json')) && !fs.existsSync(path.join(pasta(id), 'edicao.json'))) throw new Error('Essa pasta não tem pedido.json.');
       const atual = ler(id);
       if (atual && (atual.status === 'editando' || atual.status === 'na-fila')) throw new Error('Esse vídeo já está sendo editado.');
-      if (!claudeInstalado()) throw new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar Fastech-Editor.bat".');
+      const infoOC = infoOpenCode();
+      const motor = resolverMotor(infoOC);
+      const modeloIA = motor === 'opencode' ? resolverModeloOpenCode(modeloPedido, infoOC) : modelo;
+      if (motor === 'opencode' && !infoOC.instalado) throw new Error('Não encontrei o OpenCode neste computador. Instale o OpenCode ou troque o motor de IA para Claude Code.');
+      if (motor === 'claude' && !claudeInstalado()) throw new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar Fastech-Editor.bat" ou troque o motor de IA para OpenCode.');
       const historico = atual?.historico || [];
       if (atual?.fim) historico.push({ inicio: atual.inicio, fim: atual.fim, status: atual.status, ajuste: atual.ajuste || null });
-      const e = { status: 'na-fila', pedidoEm: Date.now(), ajuste: String(ajuste || '').trim().slice(0, 2000) || null, modelo: modelo || null, esforco: esforco || null, etapas: [], historico: historico.slice(-20) };
+      const e = { status: 'na-fila', pedidoEm: Date.now(), ajuste: String(ajuste || '').trim().slice(0, 2000) || null, motor, modeloIA: modeloIA || null, modelo: modeloIA || null, esforco: motor === 'claude' ? (esforco || null) : null, etapas: [], historico: historico.slice(-20) };
       trabalhos.set(id, e);
-      etapa(e, 'sistema', (e.ajuste ? `Ajuste pedido: ${e.ajuste}` : 'Edição pedida') + ` · modelo: ${MODELOS[modelo].split(' — ')[0]}`
-        + ` · esforço: ${ESFORCOS[esforco].split(' — ')[0]}`);
+      etapa(e, 'sistema', (e.ajuste ? `Ajuste pedido: ${e.ajuste}` : 'Edição pedida')
+        + (motor === 'opencode'
+          ? ` · OpenCode${modeloIA ? ` · modelo: ${modeloIA}` : ' · modelo padrão'}`
+          : ` · Claude · modelo: ${MODELOS[modelo].split(' — ')[0]} · esforço: ${ESFORCOS[esforco].split(' — ')[0]}`));
       gravar(id);
       atualizarPedido(id, 'na-fila');
       fila.push(id);
