@@ -1,0 +1,45 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "permission": {
+        "*": "deny",
+        "bash": {
+            "*": "deny",
+            "Get-ChildItem": "allow",
+            "Get-ChildItem *": "allow",
+            "Get-Content": "allow",
+            "Get-Content *": "allow",
+            "cat": "allow",
+            "cat *": "allow",
+            "ls": "allow",
+            "ls *": "allow",
+            "node": "allow",
+            "node *": "allow"
+        },
+        "doom_loop": "deny",
+        "edit": "allow",
+        "external_directory": "deny",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "question": "deny",
+        "read": "allow",
+        "shell": {
+            "*": "deny",
+            "Get-ChildItem": "allow",
+            "Get-ChildItem *": "allow",
+            "Get-Content": "allow",
+            "Get-Content *": "allow",
+            "cat": "allow",
+            "cat *": "allow",
+            "ls": "allow",
+            "ls *": "allow",
+            "node": "allow",
+            "node *": "allow"
+        },
+        "skill": "allow",
+        "task": "deny",
+        "todowrite": "allow",
+        "webfetch": "deny",
+        "websearch": "deny"
+    }
+}

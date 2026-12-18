@@ -65,8 +65,8 @@ legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cor
 ## O que é
 
 O **Fastech-Editor** é um editor de vídeos **verticais (9:16)** feito para quem produz conteúdo para redes sociais
-e não quer passar horas na linha do tempo. Ele roda **inteiro no seu computador**, abre numa janela própria e usa o
-**[Claude Code](https://claude.com/claude-code)** como "editor-chefe": o Claude lê o seu pedido, escreve o roteiro de edição,
+e não quer passar horas na linha do tempo. Ele roda **inteiro no seu computador**, abre numa janela própria e usa o **OpenCode** ou, opcionalmente, o
+**[Claude Code](https://claude.com/claude-code)** como "editor-chefe": a IA lê o seu pedido, escreve o roteiro de edição,
 escolhe os momentos-chave e confere o vídeo pronto antes de entregar.
 
 O trabalho pesado (reconhecer a fala, desenhar as animações, gravar quadro a quadro, mixar o áudio, codificar o MP4) é feito
@@ -377,7 +377,7 @@ No pé do menu você escolhe também **qual modelo do Claude** edita e **quanto 
 flowchart LR
     A[Você: vídeo, narração<br/>ou só o roteiro] --> B[Janela do Fastech-Editor<br/>pedido.json]
     B --> C[Whisper local<br/>fala → palavras.json]
-    C --> D[Claude Code<br/>monta o edicao.json]
+    C --> D[OpenCode ou Claude Code<br/>monta o edicao.json]
     D --> E[Motor Node.js<br/>legenda · carimbos · zoom · sons · música]
     E --> F[Playwright + GPU<br/>grava quadro a quadro]
     F --> G[ffmpeg<br/>NVENC → Quick Sync → AMF → x264]
@@ -387,12 +387,12 @@ flowchart LR
 
 1. **Você faz o pedido** na janela do programa (vídeo, narração, roteiro, música, plataformas).
 2. **O programa reconhece a fala** com o Whisper local, palavra por palavra, em pedaços paralelos — e retoma de onde parou se for interrompido.
-3. **O Claude Code monta a edição** (`edicao.json`): corrige nomes que o Whisper errou, escolhe os momentos dos textos que pulam, as cores, os sons e a música.
+3. **O OpenCode (ou o Claude Code opcional) monta a edição** (`edicao.json`): corrige nomes que o Whisper errou, escolhe os momentos dos textos que pulam, as cores, os sons e a música.
 4. **O motor desenha e grava** cada quadro numa página com aceleração de GPU, em pedaços de 5 s gravados em paralelo.
 5. **O ffmpeg junta tudo** num MP4 H.264 + AAC, 30 fps, com o áudio normalizado em **-14 LUFS**.
 6. **A conferência automática** mede o resultado e aponta o que precisa de atenção antes de você postar.
 
-Tudo acontece com **um clique no botão "✨ Editar agora"**. No fim, a mensagem do Claude lista o que ele decidiu sozinho e os
+Tudo acontece com **um clique no botão "✨ Editar agora"**. No fim, a mensagem da IA lista o que ele decidiu sozinho e os
 trechos da legenda em que ficou com dúvida.
 
 ---
@@ -406,11 +406,14 @@ trechos da legenda em que ficou com dúvida.
 | Navegador | Microsoft Edge ou Google Chrome (o Edge já vem no Windows) | — |
 | Placa de vídeo | não é obrigatória (cai no x264) | NVIDIA (NVENC), Intel (Quick Sync) ou AMD (AMF) |
 | Memória | 8 GB | 16 GB ou mais |
-| Claude Code | conta da Anthropic com acesso ao Claude Code | — |
-| Internet | só na instalação, no Claude, no banco de mídia e na área YouTube | — |
+| Motor de IA | OpenCode instalado (sem assinatura) ou Claude Code com conta Anthropic | modelo gratuito do OpenCode, se disponível |
+| Internet | só na instalação, no provedor de IA escolhido, no banco de mídia e na área YouTube | — |
 
-> O Claude Code é usado para o "Editar agora" (montar a edição, escrever cenas e roteiros). O instalador oferece instalá-lo
-> pelo instalador oficial. O editor de linha do tempo, o editor de cenas, a thumbnail e o aprimorador de voz funcionam sem ele.
+> O motor de IA é usado para o "Editar agora" (montar a edição, escrever cenas e roteiros). No menu lateral, escolha
+> **OpenCode** para usar sem assinatura do Claude: se o modelo gratuito `opencode/deepseek-v4.1-flash-free` estiver
+> disponível, ele é pré-selecionado. Também dá para usar créditos/API do DeepSeek ou um provedor local configurado no
+> OpenCode (Ollama/LM Studio). O **Claude Code continua opcional** para quem já tem conta. O editor de linha do tempo,
+> o editor de cenas, a thumbnail e o aprimorador de voz funcionam sem IA.
 
 ---
 
@@ -689,7 +692,7 @@ O `--pasta video-x` procura primeiro em `projetos\`. Os modelos de `edicao.json`
 | Codificação | **ffmpeg** (`ffmpeg-static` 5.2.0): NVENC → Quick Sync → AMF → x264 |
 | Áudio | efeitos e músicas sintetizados em Node; RNNoise para limpar a voz; -14 LUFS |
 | Visão | UltraFace (rosto, para enquadrar cortes) e MODNet (recorte da pessoa na câmera), em ONNX |
-| Editor-chefe | **Claude Code** com *skills* próprias em `.claude\skills\` |
+| Editor-chefe | **OpenCode** ou **Claude Code** opcional, com *skills* em `.claude\skills\` |
 | Interface | servidor Node puro em `127.0.0.1` + janela em modo aplicativo do Edge/Chrome |
 | YouTube | YouTube Data API v3 + Analytics API (oficiais), SQLite nativo (`node:sqlite`) |
 | Banco de mídia | APIs oficiais do Pexels, Pixabay, Openverse e Wikimedia Commons |
@@ -702,7 +705,7 @@ As versões das bibliotecas são **fixas** de propósito: o motor é testado nel
 
 - **Seus vídeos não saem do seu PC.** Reconhecimento de fala, renderização e áudio são locais.
 - O servidor só escuta em **`127.0.0.1`** e recusa pedidos vindos de outros sites.
-- O Claude Code roda com permissões limitadas (ler/escrever arquivos do projeto e rodar o motor).
+- O OpenCode/Claude Code roda com permissões limitadas (ler/escrever arquivos do projeto e rodar o motor); no OpenCode, acesso externo, web e comandos fora de `node`/leitura são negados.
 - Na área YouTube e no banco de mídia, as credenciais e os tokens ficam num **cofre cifrado na sua conta do Windows** (DPAPI), nunca em texto puro.
 - No banco de mídia, só o texto que você busca vai para o banco de imagens.
 - O programa avisa quando aparece **e-mail, senha ou dado pessoal na tela** de uma gravação, e o tutorial pode borrar.

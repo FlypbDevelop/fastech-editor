@@ -15,6 +15,7 @@ import { MUSICAS as MUSICAS_PROGRAMA } from '../motor/musica.mjs';
 import { TEMAS, TEMA_PADRAO, limparTema } from '../motor/temas.mjs';
 import { criarEditor } from './edicao-claude.mjs';
 import { escolha as escolhaClaude, salvarEscolha as salvarEscolhaClaude } from './claude-escolha.mjs';
+import { salvarEscolhaIA } from './ia-escolha.mjs';
 import { gerarRoteiro } from './roteiro-claude.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
@@ -1142,9 +1143,16 @@ const servidor = http.createServer(async (req, res) => {
     me = rota.match(/^\/estilos-importados\/([a-z0-9-]+)\/exemplo\.mp4$/);
     if (me && req.method === 'GET') return enviarArquivo(req, res, path.join(pastaDoEstilo(me[1]), 'exemplo.mp4'), url.searchParams.has('baixar') ? `estilo-${me[1]}.mp4` : null);
 
-    // ---------- "Editar agora": o Claude Code edita o vídeo ----------
-    if (rota === '/api/claude' && req.method === 'GET') return json(res, 200, { ...editor.infoClaude(), escolha: escolhaClaude() });
-    // POST /api/claude/escolha { modelo?, esforco? } — modelo e esforço que valem para TUDO que o app pede ao Claude
+    // ---------- "Editar agora": OpenCode ou Claude Code (opcional) edita o vídeo ----------
+    if (rota === '/api/ia' && req.method === 'GET') return json(res, 200, editor.infoIA());
+    // POST /api/ia/escolha { motor?, modeloOpenCode? }
+    if (rota === '/api/ia/escolha' && req.method === 'POST') {
+      let d = {}; try { d = JSON.parse((await lerCorpo(req, 10_000)) || '{}'); } catch {}
+      salvarEscolhaIA(d);
+      return json(res, 200, editor.infoIA());
+    }
+    if (rota === '/api/claude' && req.method === 'GET') return json(res, 200, { ...editor.infoClaude(), escolha: escolhaClaude(), ia: editor.infoIA() });
+    // POST /api/claude/escolha { modelo?, esforco? } — compatibilidade: modelo/esforço do Claude
     if (rota === '/api/claude/escolha' && req.method === 'POST') {
       let d = {}; try { d = JSON.parse((await lerCorpo(req, 10_000)) || '{}'); } catch {}
       return json(res, 200, salvarEscolhaClaude(d));

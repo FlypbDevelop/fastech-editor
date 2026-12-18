@@ -40,7 +40,15 @@ AS OUTRAS PASTAS (nao precisa mexer)
   sons\          seus efeitos e musicas importados (menu Sons e musicas)
   modelos-voz\   reconhecimento de fala (baixado pelo instalador)
   node_modules\  bibliotecas (o instalador refaz se apagar)
-  .claude\       instrucoes do assistente Claude Code
+  .claude\       instrucoes/skills da IA (OpenCode ou Claude Code)
+  opencode.json  permissoes restritivas do OpenCode
+
+MOTOR DE IA
+  No menu lateral, escolha OpenCode (sem assinatura) ou Claude Code
+  (opcional). Se o modelo gratuito opencode/deepseek-v4.1-flash-free
+  estiver disponivel no seu OpenCode, ele e pre-selecionado. Ollama e
+  LM Studio podem ser usados depois de configurar o provedor local no
+  OpenCode; modelos locais muito pequenos podem nao dar conta da edicao.
 
 ORIGEM
   O Fastech-Editor e a personalizacao, neste fork, do VolktraEditor gratuito
