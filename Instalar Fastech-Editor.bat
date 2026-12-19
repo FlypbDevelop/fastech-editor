@@ -34,19 +34,40 @@ if errorlevel 1 (
   goto erro
 )
 
-rem ---------------------------------------------------------------- Claude Code
+rem ---------------------------------------------------------------- Motor de IA (OpenCode)
 echo.
-echo  [2/3] Conferindo o Claude Code...
-rem instalado mas fora do PATH ("claude não é reconhecido"): usa a pasta do instalador oficial; o instalar.mjs grava no PATH de vez
+echo  [2/3] Conferindo o motor de IA (OpenCode)...
+rem Claude instalado mas fora do PATH: usa a pasta do instalador oficial; o instalar.mjs grava no PATH de vez
 where claude >nul 2>nul || if exist "%USERPROFILE%\.local\bin\claude.exe" set "PATH=%PATH%;%USERPROFILE%\.local\bin"
-where claude >nul 2>nul
+where opencode >nul 2>nul
+if not errorlevel 1 (
+  echo  OpenCode encontrado: é ele o motor de IA principal ^(sem assinatura^).
+  goto conferir
+)
+echo  O OpenCode não está instalado. E ele o motor de IA principal do
+echo  Fastech-Editor: monta a edição dos videos sem assinatura do Claude.
+echo  A instalação oficial no Windows e pelo npm ^(pacote @opencode/cli^).
+choice /c SN /m " Instalar o OpenCode agora pelo npm"
+if errorlevel 2 goto sem_opencode
+call npm.cmd install -g @opencode/cli
+where opencode >nul 2>nul
 if not errorlevel 1 goto conferir
-echo  O Claude Code não está instalado. É ele que monta a edição dos vídeos
-echo  (precisa de uma conta Claude com assinatura Pro ou Max).
-choice /c SN /m " Instalar o Claude Code agora (instalador oficial da Anthropic)"
-if errorlevel 2 goto conferir
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex"
-set "PATH=%PATH%;%USERPROFILE%\.local\bin"
+echo.
+echo  Não consegui confirmar o OpenCode depois da instalacao.
+goto sem_opencode
+
+:sem_opencode
+echo  Sem problema: a instalação do Fastech-Editor continua.
+where claude >nul 2>nul
+if not errorlevel 1 (
+  echo  Você já tem o Claude Code: ele pode ser o motor de IA opcional
+  echo  ^(precisa de conta Claude com assinatura^).
+) else (
+  echo  Sem motor de IA, o editor de linha do tempo, o editor de cenas,
+  echo  a thumbnail e o aprimorador de voz funcionam normalmente.
+  echo  Para editar com IA depois, instale o OpenCode ^(opencode.ai^) e
+  echo  rode este instalador de novo.
+)
 
 :conferir
 rem ---------------------------------------------------------------- conferência final + modelos do Whisper
@@ -57,10 +78,13 @@ if errorlevel 1 goto erro
 
 echo.
 echo  Pronto! Para abrir: dois cliques em "Abrir Fastech-Editor.bat".
-where claude >nul 2>nul
+where opencode >nul 2>nul
 if not errorlevel 1 (
-  echo  Se for a primeira vez com o Claude Code, abra um terminal nesta pasta,
-  echo  digite  claude  e entre com a sua conta Claude.
+  echo  No menu lateral do programa, o Motor de IA já vem em OpenCode.
+  echo  Se o modelo gratuito aparecer na lista, ele é pré-selecionado.
+) else (
+  where claude >nul 2>nul
+  if not errorlevel 1 echo  Sem OpenCode, você pode escolher o Claude Code ^(opcional^) no menu lateral.
 )
 echo.
 pause

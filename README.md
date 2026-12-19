@@ -425,7 +425,7 @@ trechos da legenda em que ficou com dúvida.
 2. Dê **dois cliques em `Instalar Fastech-Editor.bat`**. Ele:
    - confere/instala o **Node.js**;
    - instala as bibliotecas (`npm.cmd ci`);
-   - oferece instalar o **Claude Code**;
+   - confere o **OpenCode** (motor de IA principal, sem assinatura) e oferece instalá-lo pelo npm (`@opencode/cli`); o Claude Code é só detectado, como opção para quem já tem assinatura;
    - descobre o melhor **codificador de vídeo** da sua placa;
    - baixa os modelos de reconhecimento de fala (Whisper) para `modelos-voz\`;
    - copia as fontes Arial Black e Impact do seu Windows;
