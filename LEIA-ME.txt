@@ -3,6 +3,9 @@ Fastech-Editor - editor de videos para redes sociais
 
 COMO COMECAR
   1. De dois cliques em "Instalar Fastech-Editor.bat" (so na primeira vez).
+     Ele confere o OpenCode (motor de IA principal, sem assinatura) e
+     oferece instalar pelo npm. Se recusar, a instalacao continua e as
+     ferramentas locais funcionam; o Claude Code e apenas opcional.
   2. De dois cliques no atalho "Fastech-Editor" da Area de Trabalho (ou em
      "Abrir Fastech-Editor.bat"). O programa abre numa janela propria.
      Para fechar, e so fechar a janela. Se tiver um video sendo editado ou um
@@ -17,7 +20,7 @@ ATUALIZAR (versao nova)
     confere no GitHub, mostra o que mudou e atualiza. Se a pasta foi baixada
     com "git clone", ele usa o git; se foi baixada como .zip, baixa o .zip
     novo do GitHub. Arquivos do programa que voce mudou (estilos criados por
-    voce) ficam guardados em projetos\atualizacao-...\ para o Claude trazer
+    voce) ficam guardados em projetos\atualizacao-...\ para a IA trazer
     de volta (menu Atualizacoes).
   - Pelo programa: menu "Atualizacoes" > "Procurar atualizacao" > "Atualizar
     agora". Ele fecha, atualiza e abre sozinho.

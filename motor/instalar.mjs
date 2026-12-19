@@ -3,7 +3,8 @@
 // Também serve para diagnosticar: node motor\instalar.mjs
 //   --sem-modelos   não baixa os modelos do Whisper (só confere)
 // Confere: Node, bibliotecas, ffmpeg, placa de vídeo (codificador), navegador, fontes do Windows,
-// modelos do Whisper (baixa se faltar) e o Claude Code. Sai com erro se faltar algo obrigatório.
+// modelos do Whisper (baixa se faltar) e o motor de IA (OpenCode principal; Claude Code opcional).
+// Sai com erro se faltar algo obrigatório (motor de IA ausente é só aviso: as ferramentas locais funcionam).
 // =====================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,8 +95,8 @@ else {
   }
 }
 
-// ------------------------------------------------------------------ 6. Claude Code (é ele quem monta a edição)
-etapa('6. Claude Code');
+// ------------------------------------------------------------------ 6. Motor de IA (OpenCode principal; Claude opcional)
+etapa('6. Motor de IA (OpenCode)');
 // o instalador oficial às vezes não põe %USERPROFILE%\.local\bin no PATH do Windows: aí o claude fica instalado mas
 // "não é reconhecido como comando". Acrescenta a pasta no PATH do usuário (de vez, sem precisar de administrador).
 if (process.platform === 'win32' && PASTA_CLAUDE && fs.existsSync(path.join(PASTA_CLAUDE, 'claude.exe'))) {
@@ -117,9 +118,19 @@ if (process.platform === 'win32' && PASTA_CLAUDE && fs.existsSync(path.join(PAST
   if (saida.endsWith('OK')) ok('Pasta do Claude Code acrescentada ao PATH do Windows (o comando "claude" passa a funcionar em qualquer terminal novo)');
   else if (!saida.endsWith('JA')) aviso(`Não consegui pôr a pasta do Claude Code no PATH do Windows. Se o comando "claude" não for reconhecido, acrescente ${PASTA_CLAUDE} ao PATH do usuário.`);
 }
-const cl =spawnSync('claude', ['--version'], { shell: true, encoding: 'utf8' });
-if (cl.status === 0 && /\d+\.\d+/.test(cl.stdout)) ok(`Claude Code ${cl.stdout.trim()}`);
-else aviso('Claude Code não encontrado. Sem ele dá para usar a interface e o aprimorador de voz, mas não editar os vídeos.');
+const oc = spawnSync(process.env.FASTECH_OPENCODE_BIN || 'opencode', ['--version'], { shell: true, encoding: 'utf8', timeout: 15000 });
+const temOpenCode = oc.status === 0 && /\d+\.\d+/.test(oc.stdout || '');
+if (temOpenCode) {
+  ok(`OpenCode ${(oc.stdout || '').trim()} (motor de IA principal, sem assinatura)`);
+  const modelos = spawnSync(process.env.FASTECH_OPENCODE_BIN || 'opencode', ['models'], { shell: true, encoding: 'utf8', timeout: 30000 });
+  if (modelos.status === 0 && /deepseek-v4\.1-flash-free/.test(modelos.stdout || '')) ok('Modelo gratuito opencode/deepseek-v4.1-flash-free disponível (pré-selecionado no programa)');
+  else aviso('Modelo gratuito opencode/deepseek-v4.1-flash-free não apareceu no OpenCode. Escolha outro modelo no menu lateral ou configure um provedor (DeepSeek, Ollama, LM Studio).');
+}
+const cl = spawnSync('claude', ['--version'], { shell: true, encoding: 'utf8', timeout: 15000 });
+const temClaude = cl.status === 0 && /\d+\.\d+/.test(cl.stdout || '');
+if (temClaude) ok(`Claude Code ${(cl.stdout || '').trim()} (opcional, para quem já tem assinatura)`);
+if (!temOpenCode && temClaude) aviso('OpenCode não encontrado: o Claude Code pode ser o motor de IA (opcional). Para usar sem assinatura, instale o OpenCode (opencode.ai ou: npm install -g @opencode/cli) e rode o instalador de novo.');
+else if (!temOpenCode && !temClaude) aviso('Nenhum motor de IA encontrado. O editor de linha do tempo, o editor de cenas, a thumbnail e o aprimorador de voz funcionam; para editar com IA, instale o OpenCode (opencode.ai ou: npm install -g @opencode/cli) e rode o instalador de novo.');
 
 // ------------------------------------------------------------------ 7. Atalho (abre como programa, em janela própria)
 etapa('7. Atalho na Área de Trabalho');

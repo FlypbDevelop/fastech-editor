@@ -8,7 +8,7 @@
 Você manda o vídeo (ou só o roteiro), o Fastech-Editor devolve pronto para postar:
 legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cortes e thumbnail.
 
-![Versão](https://img.shields.io/badge/versão-1.3.0-00D4F5?style=for-the-badge&labelColor=000000)
+![Versão](https://img.shields.io/badge/versão-1.3.1-00D4F5?style=for-the-badge&labelColor=000000)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-00D4F5?style=for-the-badge&labelColor=141B4D&logo=windows&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-00D4F5?style=for-the-badge&labelColor=141B4D&logo=nodedotjs&logoColor=white)
 ![Formato](https://img.shields.io/badge/formato-9%3A16%20·%201080×1920-00D4F5?style=for-the-badge&labelColor=141B4D)
@@ -425,7 +425,7 @@ trechos da legenda em que ficou com dúvida.
 2. Dê **dois cliques em `Instalar Fastech-Editor.bat`**. Ele:
    - confere/instala o **Node.js**;
    - instala as bibliotecas (`npm.cmd ci`);
-   - oferece instalar o **Claude Code**;
+   - confere o **OpenCode** (motor de IA principal, sem assinatura) e oferece instalá-lo pelo npm (`@opencode/cli`); o Claude Code é só detectado, como opção para quem já tem assinatura;
    - descobre o melhor **codificador de vídeo** da sua placa;
    - baixa os modelos de reconhecimento de fala (Whisper) para `modelos-voz\`;
    - copia as fontes Arial Black e Impact do seu Windows;
