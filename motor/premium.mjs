@@ -49,7 +49,7 @@ export async function carregarPremium(nome) {
   let mod = null;
   if (temPremium() && fs.existsSync(f)) {
     try { mod = await import(pathToFileURL(f).href); }
-    catch (e) { console.log(`Aviso: não consegui carregar o Kit Premium (${nome}): ${e.message}`); }
+    catch (e) { console.log(`Aviso: não consegui carregar a biblioteca pronta (${nome}): ${e.message}`); }
   }
   cacheMod.set(nome, mod);
   return mod;
@@ -105,12 +105,12 @@ export function sincronizarFontes() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const kit = infoKit();
   if (!kit) {
-    console.log('Kit Premium: não instalado (falta a pasta premium\\ com o kit.json).');
+    console.log('Biblioteca pronta: não instalada (falta a pasta premium\\ com o kit.json).');
     console.log('O Fastech-Editor funciona sem ele: crie seus estilos, importe sons e músicas e baixe fontes pelos menus.');
     process.exit(0);
   }
   if (process.argv.includes('--fontes')) { console.log(`Fontes copiadas: ${sincronizarFontes()}`); process.exit(0); }
-  console.log(`Kit Premium instalado: ${kit.nome} ${kit.versao || ''}`);
+  console.log(`Biblioteca pronta instalada: ${kit.nome} ${kit.versao || ''}`);
   const v = await carregarPremium('visuais.mjs'), m = await carregarPremium('musicas.mjs'), e = await carregarPremium('efeitos.mjs');
   const t = await carregarPremium('temas.mjs'), fl = await carregarPremium('filtros.mjs'), el = await carregarPremium('elementos.mjs');
   const q = (o) => Object.keys(o || {}).length;

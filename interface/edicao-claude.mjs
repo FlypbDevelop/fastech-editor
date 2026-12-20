@@ -23,7 +23,7 @@ const MAX_ETAPAS = 300;
 import { MODELOS, ESFORCOS, resolver, argsModelo, esforcoSuportado, escolha as escolhaClaude } from './claude-escolha.mjs';
 import { MOTORES, escolhaIA, resolverMotor, resolverModeloOpenCode } from './ia-escolha.mjs';
 import { infoOpenCode, rodarOpenCode, traduzirErroOpenCode } from './opencode.mjs';
-import { PASTA_PREMIUM, temPremium } from '../motor/premium.mjs';
+import { PASTA_PREMIUM, temPremium, infoKit } from '../motor/premium.mjs';
 export { MODELOS };
 
 // opcoes (para usar o mesmo motor em outras tarefas, ex.: "Importar biblioteca" = criar um estilo novo):
@@ -133,10 +133,10 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     // modelo pronto do Kit Premium escolhido no formulário (premium\\modelos\\<id>.json = edição por área; premium\\carrossel\\<id>.json = carrossel)
     const arqModelo = ped.modelo ? ['modelos', 'carrossel'].map((d) => path.join(PASTA_PREMIUM, d, ped.modelo + '.json')).find((f) => fs.existsSync(f)) : null;
     if (arqModelo && ped.tipo === 'carrossel') base.push(
-      `MODELO PRONTO DO KIT PREMIUM (pedido.modelo = "${ped.modelo}"): leia ${path.relative(RAIZ, arqModelo)}. Use o "visual" e as fontes dele (a não ser que o pedido`,
+      `MODELO PRONTO DA BIBLIOTECA (pedido.modelo = "${ped.modelo}"): leia ${path.relative(RAIZ, arqModelo)}. Use o "visual" e as fontes dele (a não ser que o pedido`,
       'tenha escolhido outros) e siga a "estrutura" (ordem e tipo dos slides), adaptando ao assunto do roteiro.');
     else if (arqModelo) base.push(
-      `MODELO PRONTO DO KIT PREMIUM (pedido.modelo = "${ped.modelo}"): leia ${path.relative(RAIZ, arqModelo)} e use o "edicao" dele como base do edicao.json`,
+      `MODELO PRONTO DA BIBLIOTECA (pedido.modelo = "${ped.modelo}"): leia ${path.relative(RAIZ, arqModelo)} e use o "edicao" dele como base do edicao.json`,
       '(legenda, filtro, música, elementos, volumes). O que o pedido e o roteiro pedirem vale por cima: tema da legenda = o do modelo se o pedido estiver',
       'no padrão ("classico"); música = a do pedido se ele escolheu uma. Siga "sons" (qual efeito em cada momento) e "carimbos" (como usar os textos que pulam),',
       'escolha a chamada final em "chamadas" se o roteiro não disser, use as "hashtags" e respeite os "avisos". Troque os textos de exemplo dos elementos',
@@ -442,8 +442,8 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       'Permissões: só arquivos dentro da pasta do Fastech-Editor e comandos node/Get-ChildItem/Get-Content/ls/cat.',
       'Antes de cada etapa, escreva uma frase curta em português dizendo o que vai fazer.',
       temPremium()
-        ? 'Kit Premium: INSTALADO. Não precisa conferir a pasta premium de novo; use só os recursos que o pedido/skill indicar.'
-        : 'Kit Premium: NÃO instalado. Não procure nem confira a pasta premium; use somente os recursos gratuitos do motor.',
+        ? `Biblioteca pronta: ${(infoKit()?.nome || 'instalada')} ${(infoKit()?.versao || '')} INSTALADA na pasta premium. Não precisa conferir a pasta de novo; leia premium\\docs\\kit.md se existir e use só os recursos que o pedido/skill indicar.`
+        : 'Biblioteca pronta: NÃO instalada. Não procure nem confira a pasta premium; use somente os recursos gratuitos do motor.',
       'Trabalhe direto, sem exploração desnecessária: leia o pedido, o roteiro e a skill do tipo de vídeo (com a referência dela).',
       'Não leia o código-fonte do motor (motor/*.mjs, motor/*.html) nem procure arquivos repetidos, salvo se um comando falhar ou a skill mandar.',
       'Faça no máximo uma rodada de prévia/ajuste visual antes de renderizar, salvo erro claro. Prefira ícones e elementos prontos do motor a criar SVG novo.',

@@ -1,6 +1,6 @@
 {
   "name": "fastech-editor",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "private": true,
   "description": "Fastech-Editor — editor local de vídeos para redes sociais (OpenCode sem assinatura ou Claude Code opcional)",
   "type": "module",

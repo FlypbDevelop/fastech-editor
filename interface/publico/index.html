@@ -745,7 +745,7 @@
       </div>
 
       <div class="bloco largo escondido" id="n-bloco-modelo">
-        <h2>⭐ Modelo pronto <span class="opcional">Kit Premium · opcional</span></h2>
+        <h2>⭐ Modelo pronto <span class="opcional">biblioteca pronta · opcional</span></h2>
         <p class="dica">A edição já sai no jeito da sua área: legenda, filtro de cor, música, sons, elementos na tela e chamada final. O que você escrever no roteiro vale por cima.</p>
         <div class="atalhos unico" id="n-modelo" style="margin-top:0"><button class="chip sel" data-v="">Nenhum</button></div>
         <p class="dica escondido" id="n-modelo-desc" style="margin-top:10px"></p>
@@ -1442,7 +1442,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
           </div>
         </div>
         <div class="bloco largo escondido" id="k-bloco-modelo">
-          <h2>⭐ Modelo pronto <span class="opcional">Kit Premium · opcional</span></h2>
+          <h2>⭐ Modelo pronto <span class="opcional">biblioteca pronta · opcional</span></h2>
           <p class="dica">A estrutura dos slides, as cores e as fontes já vêm prontas para o tipo de post. Seu conteúdo entra nela.</p>
           <div class="atalhos unico" id="k-modelo" style="margin-top:0"><button class="chip sel" data-v="">Nenhum</button></div>
         </div>
@@ -2139,7 +2139,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
         </div>
         <div class="escondido" id="r-bloco-ganchos" style="margin-top:20px">
-          <div class="rotulo">💡 Ganchos prontos <span class="opcional">Kit Premium · opcional</span></div>
+          <div class="rotulo">💡 Ganchos prontos <span class="opcional">biblioteca pronta · opcional</span></div>
           <p class="dica" style="margin-top:2px">Escolha um começo que prende: o Claude adapta ao seu assunto. Clique de novo para tirar.</p>
           <div class="atalhos" id="r-ganchos" style="margin-top:0"></div>
           <div class="rotulo" style="margin-top:14px">Chamadas finais prontas</div>
@@ -2449,7 +2449,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <input type="file" id="at-arquivo" accept=".zip" hidden>
         </div>
         <p class="dica" style="margin-left:0">O programa confere sozinho uma vez por dia. Recebeu o pacote <b>Fastech-Editor-x.y.z.zip</b> por outro caminho? Use "Tenho o arquivo .zip".</p>
-        <h2 style="margin-top:22px">⭐ Kit Premium</h2>
+        <h2 style="margin-top:22px">⭐ Biblioteca pronta</h2>
         <p class="dica" id="kit-status" style="margin-left:0">Conferindo…</p>
         <div class="msg-fonte" id="at-msg"></div>
       </div>
@@ -4513,8 +4513,8 @@ const KIT = (() => {
     try { const d = await (await fetch('/api/premium')).json(); k.instalado = !!d.instalado; k.info = d.kit; } catch {}
     const st = $('#kit-status');
     if (st) st.innerHTML = k.instalado
-      ? `<b>⭐ ${esc(k.info?.nome || 'Kit Premium')} ${esc(k.info?.versao || '')}</b> instalado: estilos, transições, músicas, efeitos, temas de legenda, filtros, elementos, fontes, modelos por área e ganchos já estão nos menus.`
-      : '<b>Kit Premium não instalado.</b> O programa funciona completo: crie seus estilos em Importar biblioteca, importe sons e músicas em Sons e músicas e baixe fontes em Fontes. O Kit Premium traz tudo isso pronto (estilos, transições, músicas, efeitos, temas de legenda, filtros de cor, elementos por cima do vídeo, fontes, modelos por área e ganchos). Para instalar: extraia o .zip do kit e dê dois cliques em "Instalar Kit Premium.bat".';
+      ? `<b>⭐ ${esc(k.info?.nome || 'Biblioteca pronta')} ${esc(k.info?.versao || '')}</b> instalada: os itens dela (estilos, paletas, transições, músicas, efeitos, temas de legenda, modelos e ganchos) já estão nos menus.`
+      : '<b>Nenhuma biblioteca pronta instalada.</b> O programa funciona completo: crie seus estilos em Importar biblioteca, importe sons e músicas em Sons e músicas e baixe fontes em Fontes. Uma biblioteca pronta (Biblioteca Fastech ou Kit Premium) ocupa a pasta premium\\ e traz itens prontos para os menus.';
     if (!k.instalado) return;
     // Editar novo vídeo: modelo por área
     try {

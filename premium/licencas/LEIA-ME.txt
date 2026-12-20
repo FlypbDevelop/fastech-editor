@@ -1,0 +1,10 @@
+Biblioteca Fastech 0.1
+
+Todo o conteúdo desta pasta foi criado neste fork do Fastech-Editor:
+paletas, estilos, transições, temas de legenda, receitas de música, efeitos
+sonoros, modelos e ganchos. Músicas e efeitos são gerados por código pelo
+próprio programa; nenhum arquivo de áudio, fonte ou imagem de terceiros é
+distribuído nesta versão.
+
+Se uma versão futura incluir fontes ou outros recursos externos, a licença de
+cada um deve ficar guardada nesta pasta, com a origem registrada.

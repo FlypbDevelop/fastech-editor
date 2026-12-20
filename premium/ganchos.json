@@ -1,0 +1,158 @@
+{
+ "ganchos": [
+  {
+   "cat": "curiosidade",
+   "txt": "Você sabia que ___?"
+  },
+  {
+   "cat": "curiosidade",
+   "txt": "Isso parece mentira, mas é verdade: ___"
+  },
+  {
+   "cat": "curiosidade",
+   "txt": "O motivo de ___ vai te surpreender"
+  },
+  {
+   "cat": "curiosidade",
+   "txt": "Quase ninguém percebe isso em ___"
+  },
+  {
+   "cat": "curiosidade",
+   "txt": "O que acontece se você ___?"
+  },
+  {
+   "cat": "curiosidade",
+   "txt": "Isso existe há ___ anos e pouca gente sabe"
+  },
+  {
+   "cat": "curiosidade",
+   "txt": "A parte mais estranha de ___ é esta"
+  },
+  {
+   "cat": "curiosidade",
+   "txt": "Se você olhar de perto, ___ muda tudo"
+  },
+  {
+   "cat": "lista",
+   "txt": "___ coisas sobre ___ que você precisa saber"
+  },
+  {
+   "cat": "lista",
+   "txt": "Os ___ maiores erros em ___"
+  },
+  {
+   "cat": "lista",
+   "txt": "___ sinais de que ___"
+  },
+  {
+   "cat": "lista",
+   "txt": "Do pior ao melhor: ___"
+  },
+  {
+   "cat": "lista",
+   "txt": "___ curiosidades rápidas sobre ___"
+  },
+  {
+   "cat": "lista",
+   "txt": "O número ___ dessa lista é o mais inesperado"
+  },
+  {
+   "cat": "lista",
+   "txt": "___ jeitos simples de ___"
+  },
+  {
+   "cat": "lista",
+   "txt": "Antes de ___, confira estes ___ pontos"
+  },
+  {
+   "cat": "quiz",
+   "txt": "Você acerta essa? ___"
+  },
+  {
+   "cat": "quiz",
+   "txt": "Só uma opção está certa: ___"
+  },
+  {
+   "cat": "quiz",
+   "txt": "Responde antes da contagem acabar: ___"
+  },
+  {
+   "cat": "quiz",
+   "txt": "A maioria erra essa pergunta sobre ___"
+  },
+  {
+   "cat": "problema",
+   "txt": "Se o seu ___ está assim, o problema pode ser este"
+  },
+  {
+   "cat": "problema",
+   "txt": "Não faça ___ antes de ver isso"
+  },
+  {
+   "cat": "problema",
+   "txt": "O erro mais comum em ___ é este"
+  },
+  {
+   "cat": "problema",
+   "txt": "Isso pode estar atrapalhando o seu ___"
+  },
+  {
+   "cat": "tutorial",
+   "txt": "Como ___ em menos de um minuto"
+  },
+  {
+   "cat": "tutorial",
+   "txt": "O passo que quase todo mundo pula em ___"
+  },
+  {
+   "cat": "tutorial",
+   "txt": "Faz assim que ___ fica bem mais fácil"
+  },
+  {
+   "cat": "tutorial",
+   "txt": "Do zero: como começar com ___"
+  },
+  {
+   "cat": "historia",
+   "txt": "Tudo começou quando ___"
+  },
+  {
+   "cat": "historia",
+   "txt": "A história de ___ tem uma virada no final"
+  }
+ ],
+ "chamadas": [
+  {
+   "cat": "comentario",
+   "txt": "Qual deles você já conhecia? Comenta aqui."
+  },
+  {
+   "cat": "comentario",
+   "txt": "Você concorda ou discorda? Me conta."
+  },
+  {
+   "cat": "salvar",
+   "txt": "Salva esse vídeo para ver de novo depois."
+  },
+  {
+   "cat": "compartilhar",
+   "txt": "Manda para alguém que precisa saber disso."
+  },
+  {
+   "cat": "seguir",
+   "txt": "Segue para mais curiosidades como essa."
+  },
+  {
+   "cat": "quiz",
+   "txt": "Acertou? Comenta sua resposta."
+  },
+  {
+   "cat": "lista",
+   "txt": "Faltou algum na lista? Me conta nos comentários."
+  },
+  {
+   "cat": "tutorial",
+   "txt": "Testa aí e me conta se funcionou."
+  }
+ ]
+}
