@@ -487,8 +487,13 @@ fps, codecs, volume, picos, silêncios, textos encavalados e **ritmo** (trechos 
 
 ## Versão grátis × Kit Premium
 
-O **Fastech-Editor é grátis**: o motor e **todos os menus** vêm completos. As bibliotecas é que começam vazias,
-para você montar as suas.
+O **Fastech-Editor é grátis**: o motor e **todos os menus** vêm completos.
+
+> **Biblioteca Fastech 0.1 (neste fork):** a pasta `premium\` já traz uma biblioteca própria, foco em
+> curiosidade e listas: 2 estilos, 6 paletas, 6 transições, 6 músicas e 12 efeitos gerados por código,
+> 6 temas de legenda, 4 modelos e 30 ganchos. Ela não é o Kit Premium do VolktraEditor; se você tiver o
+> kit original, ele continua compatível ocupando a mesma pasta `premium\` (troque a pasta inteira).
+> Sem nenhuma biblioteca, o programa continua funcionando com os recursos do motor.
 
 | | Versão grátis | Com o Kit Premium |
 |---|---|---|

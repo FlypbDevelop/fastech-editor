@@ -54,8 +54,17 @@ node_modules/
 !/licencas/fontes/poppins-500.txt
 !/licencas/fontes/instrument-serif-400i.txt
 
-# Kit Premium (vendido à parte: pacote\VolktraEditor-Kit-Premium-<versão>.zip) — nunca vai para o GitHub
-/premium/
+# Biblioteca Fastech (premium\): conteúdo próprio deste fork, vai para o GitHub.
+# Amostras geradas, vídeos de exemplo e fontes baixadas não sobem.
+!/premium/
+/premium/publico/**/*.mp3
+/premium/publico/**/*.wav
+/premium/**/video_editado.mp4
+/premium/**/legenda.srt
+/premium/**/palavras.json
+/premium/**/trabalho/
+/premium/fontes/*.ttf
+/premium/fontes/*.otf
 
 # vídeos gerados dos exemplos e mídia de teste (o comprador gera com o atalho)
 /exemplos/**/video_editado.mp4
