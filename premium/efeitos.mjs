@@ -1,7 +1,7 @@
 // Biblioteca Fastech 0.1 — efeitos sonoros gerados por código (próprios).
 // Contrato: motor/efeitos.mjs soma EFEITOS (id -> descrição) e criarSons({ por, ruido, sinoFn }).
 // por(t0, fn, dur, pan): fn(t) devolve a amostra t segundos depois do início do som.
-// Além dos 12 da lista, whoosh/brilho entram como apoio interno (o motor pede esses ids sozinho).
+// Além dos 13 da lista, whoosh/brilho entram como apoio interno (o motor pede esses ids sozinho).
 
 export const EFEITOS = {
   clique: 'Clique curto de botão ou passo confirmado.',
@@ -15,6 +15,7 @@ export const EFEITOS = {
   pagina: 'Virada de página suave.',
   zoom: 'Subida rápida de tom, aproximação.',
   impacto: 'Impacto grave curto, número ou revelação.',
+  boom: 'Explosão grave de revelação ou número gigante.',
   notificacao: 'Dois sinos de notificação.',
 };
 
@@ -48,9 +49,10 @@ export function criarSons({ por, ruido, sinoFn }) {
     pagina: (t0) => ar(t0, 0.45, 0.4, -0.2, false),
     zoom: (t0) => tom(t0, 300, 1400, 0.35, 0.4),
     impacto: (t0) => { tom(t0, 130, 45, 0.5, 0.9); ar(t0, 0.18, 0.35); },
+    boom: (t0) => { tom(t0, 110, 32, 0.9, 1.0); ar(t0, 0.55, 0.55, 0, false); tom(t0 + 0.03, 64, 28, 0.8, 0.7); },
     notificacao: (t0) => { por(t0, sinoFn(1046, 0.5), 0.55); por(t0 + 0.14, sinoFn(1568, 0.6), 0.65); },
     brilho: (t0) => { [1568, 2093, 2637].forEach((f, i) => por(t0 + i * 0.06, sinoFn(f, 0.5), 0.6, i % 2 ? 0.25 : -0.25)); },
   };
 }
 
-export const AJUSTE = { impacto: 0.8, 'whoosh-longo': 0.9 };
+export const AJUSTE = { impacto: 0.8, boom: 0.75, 'whoosh-longo': 0.9 };

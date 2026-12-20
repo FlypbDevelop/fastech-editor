@@ -19,7 +19,7 @@ projeto e os sons/músicas são gerados por código.
 - Músicas (`musica`): `tensao`, `misterio`, `alegre`, `lofi`, `suave`,
   `eletronica`.
 - Efeitos (`som`/`sons`): `clique`, `pop`, `whoosh-curto`, `whoosh-longo`,
-  `ding`, `erro`, `sucesso`, `tique`, `pagina`, `zoom`, `impacto`,
+  `ding`, `erro`, `sucesso`, `tique`, `pagina`, `zoom`, `impacto`, `boom`,
   `notificacao`. `whoosh` e `brilho` também funcionam (apoio interno).
 - Modelos (`premium/modelos/`): `lista-animada`, `curiosidade-rapida`,
   `quiz-simples`, `aviso-importante`.
@@ -32,3 +32,8 @@ projeto e os sons/músicas são gerados por código.
 - Não invente fatos: número, data ou afirmação forte precisa de conferência do
   usuário antes de publicar.
 - Sem esta pasta, o programa continua funcionando só com os recursos do motor.
+
+As prévias dos estilos e das transições (premium/publico/) são geradas por código
+na instalação ou na primeira abertura (premium/gerar-previas.mjs, só com o ffmpeg
+do programa). Elas não vão no repositório; se faltarem, rode o instalador de novo
+ou `node premium/gerar-previas.mjs`.

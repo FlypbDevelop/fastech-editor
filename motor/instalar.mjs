@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { RAIZ, PASTA_MODELOS_VOZ, PASTA_CLAUDE, ffmpeg, playwright, transformers } from './dependencias.mjs';
 import { PASTA_FONTES, FONTE_PADRAO } from './fontes.mjs';
 import { sincronizarFontes } from './premium.mjs';
+import { gerarPrevias } from '../premium/gerar-previas.mjs';
 
 const ok = (t) => console.log(`  [OK]    ${t}`);
 const aviso = (t) => { console.log(`  [AVISO] ${t}`); avisos.push(t); };
@@ -73,6 +74,12 @@ for (const [arq, nome] of [['ariblk.ttf', 'Arial Black'], ['impact.ttf', 'Impact
 }
 const doKit = sincronizarFontes(); // Kit Premium instalado: as fontes dele vão para fontes\\
 if (doKit) ok(`${doKit} fontes do Kit Premium copiadas`);
+// Biblioteca Fastech: as prévias dos estilos/transições são geradas aqui (não vão no repositório)
+try {
+  const previas = gerarPrevias({ RAIZ, ffmpeg: FF });
+  if (previas.geradas) ok(`${previas.geradas} prévias da Biblioteca Fastech geradas`);
+  if (previas.falhas.length) aviso(`Não consegui gerar ${previas.falhas.length} prévia(s) da Biblioteca Fastech (${previas.falhas.join(', ')}). O programa funciona sem elas.`);
+} catch (e) { aviso('Prévias da Biblioteca Fastech: ' + e.message); }
 const qtd = fs.readdirSync(PASTA_FONTES).filter((f) => /\.(ttf|otf)$/i.test(f)).length;
 ok(`${qtd} fontes na biblioteca`);
 

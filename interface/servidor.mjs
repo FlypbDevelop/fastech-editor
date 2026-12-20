@@ -33,6 +33,7 @@ import { criarEditorCenas } from './editor-cenas.mjs';
 import { criarMidia } from './midia.mjs';
 import { criarAtualizacoes } from './atualizacoes.mjs';
 import { temPremium, infoKit, PASTA_PREMIUM, sincronizarFontes, listarJsonKit, lerJsonKit } from '../motor/premium.mjs';
+import { gerarPrevias } from '../premium/gerar-previas.mjs';
 import { planejarLimpeza, limpar as limparTemporarios } from './limpeza.mjs';
 import { envFastech } from '../motor/pasta-app.mjs';
 
@@ -421,6 +422,8 @@ async function listarProjetos() {
 
 // ícone do programa (janela, barra de tarefas e atalho): gerado uma vez em interface\icone.png/.ico
 try { garantirIcone({ RAIZ, ffmpeg: ffmpeg() }); } catch {}
+// Biblioteca Fastech: gera as prévias que faltarem (só na primeira vez; depois não faz nada)
+try { gerarPrevias({ RAIZ, ffmpeg: ffmpeg(), log: console.log }); } catch {}
 // com --janela, o programa fecha quando a janela fecha — mas nunca no meio de uma edição, upload ou voz
 function trabalhoRodando() {
   if (editor.ocupado() || criadorEstilos.ocupado()) return 'tem edição do Claude rodando';

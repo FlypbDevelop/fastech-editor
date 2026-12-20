@@ -57,6 +57,8 @@ node_modules/
 # Biblioteca Fastech (premium\): conteúdo próprio deste fork, vai para o GitHub.
 # Amostras geradas, vídeos de exemplo e fontes baixadas não sobem.
 !/premium/
+/premium/publico/estilos/*.jpg
+/premium/publico/transicoes/*.mp4
 /premium/publico/**/*.mp3
 /premium/publico/**/*.wav
 /premium/**/video_editado.mp4
