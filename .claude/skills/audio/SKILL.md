@@ -8,6 +8,12 @@ description: Áudio do Fastech-Editor — aprimorar a narração (voz.mjs), efei
 > **Kit Premium:** as músicas e os efeitos/ambientes prontos citados aqui vêm do Kit Premium (pasta `premium\`). Sem ela, só existem os que o usuário
 > importou (`node motor\sons.mjs`, `node motor\efeitos.mjs`); com ela, veja os pacotes novos em `premium\docs\kit.md`.
 
+## Narração por IA (pedido com `narracaoIA`)
+Se o `pedido.json` tiver `narracaoIA: { voz, velocidade }`, a narração (`narracao-ia.mp3`, vozes
+Microsoft geradas na criação do projeto) já está pronta e limpa: usar como `"narracao"` no
+`edicao.json` igual à narração gravada (cenas seguem a fala, legenda do Whisper, ducking).
+Não passar pelo Aprimorar voz nem gerar outra narração.
+
 ## Narração do usuário → aprimorar antes de usar
 ```
 node motor\voz.mjs --pasta voz-<nome> --estilo cinema --ruido auto --pausas encurtar

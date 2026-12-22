@@ -26,6 +26,7 @@ import { normalizarLayout } from '../motor/layout.mjs';
 import { criarAoVivo } from './aovivo.mjs';
 import { criarRevisao } from './revisao.mjs';
 import { criarRotasAnimado } from './animado-rotas.mjs';
+import { VOZES_IA, limparRoteiro, primeiraFrase, gerarNarracaoIA } from './narracao-ia.mjs';
 import { rotasMarcas, noPedido } from './marcas.mjs';
 import { rotasPerfis } from './roteiro-perfis.mjs';
 import { criarEditorTela } from './editor-tela.mjs';
@@ -611,6 +612,17 @@ const servidor = http.createServer(async (req, res) => {
 
     // ---------- API: perfis de roteiro (projetosperfis-roteiro) ----------
     if (await rotasPerfis(req, res, rota, { json, lerCorpo })) return;
+    // ---------- API: narração por IA (vozes Microsoft via msedge-tts; precisa de internet) ----------
+    if (rota === '/api/narracao-ia/vozes' && req.method === 'GET') return json(res, 200, { vozes: VOZES_IA });
+    if (rota === '/api/narracao-ia/previa' && req.method === 'POST') {
+      const d = JSON.parse((await lerCorpo(req, 100_000)) || '{}');
+      try {
+        const audio = await gerarNarracaoIA(primeiraFrase(d.roteiro), { voz: d.voz, velocidade: d.velocidade });
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': audio.length, 'Cache-Control': 'no-store' });
+        return res.end(audio);
+      } catch (e) { return json(res, 502, { erro: e.message }); }
+    }
+
     // ---------- API: gerador de roteiro (o roteiro não é guardado; o texto só volta para a tela) ----------
     if (rota === '/api/roteiro' && req.method === 'POST') {
       // resposta em NDJSON ao vivo: uma linha por evento (etapa / texto / fim / erro)
@@ -808,7 +820,19 @@ const servidor = http.createServer(async (req, res) => {
       }
       let layout = null;
       if (dados.formato === 'cortes' && dados.layout) { try { layout = normalizarLayout(dados.layout); } catch (e) { return json(res, 400, { erro: e.message }); } }
+      // narração por IA: gera o áudio ANTES de criar a pasta — se o serviço falhar, nenhum projeto quebrado fica para trás
+      const vozIA = dados.formato === 'animado' && dados.fala === 'ia'
+        ? { voz: VOZES_IA.some((v) => v.id === dados.vozIA) ? dados.vozIA : VOZES_IA[0].id,
+            velocidade: Math.round(Math.min(30, Math.max(-20, Number(dados.velocidadeIA) || 0))) } : null;
+      let audioIA = null;
+      if (vozIA) {
+        const texto = limparRoteiro(dados.roteiro);
+        if (!texto) return json(res, 400, { erro: 'Para narrar com voz de IA, o roteiro precisa ter o texto falado (não só o assunto ou as instruções de cena). Escreva as frases do vídeo ou escolha "Sem voz".' });
+        try { audioIA = await gerarNarracaoIA(texto, vozIA); }
+        catch (e) { return json(res, 502, { erro: e.message }); }
+      }
       await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });
+      if (audioIA) await fsp.writeFile(path.join(pasta, 'narracao-ia.mp3'), audioIA);
       const pedido = {
         titulo, id, formato: dados.formato,
         // vertical = 9:16 1080x1920 (Shorts/Reels/TikTok/Kwai) · horizontal = 16:9 1920x1080 (YouTube longo)
@@ -839,7 +863,10 @@ const servidor = http.createServer(async (req, res) => {
         // só no vídeo animado (feito do zero): fala, paleta, duração, chamada e materiais de apoio (opcionais)
         ...(dados.formato === 'animado' ? {
           tipo: 'animado',
-          fala: dados.fala === 'narracao' ? 'narracao' : 'nenhuma',
+          // 'ia' vira 'narracao' com o arquivo já gerado: o resto do fluxo (cenas seguem a fala,
+          // legenda do Whisper, música abaixa) é o mesmo da narração gravada pelo usuário
+          fala: dados.fala === 'narracao' || vozIA ? 'narracao' : 'nenhuma',
+          ...(vozIA ? { narracaoIA: vozIA } : {}),
           // estilo de edição (motor\visuais.mjs) — o estilo traz paleta, fontes e transições próprias e guia o vídeo;
           // o que o roteiro pedir a mais também entra. 'livre' = sem estilo fixo: o vídeo segue o roteiro (skill video-animado)
           estilo: dados.estilo === 'livre' || ESTILOS[dados.estilo] ? dados.estilo : ESTILO_PADRAO,
@@ -909,7 +936,7 @@ const servidor = http.createServer(async (req, res) => {
           chamadaFinal: String(dados.chamadaFinal || ''),
           materiais: [],
         } : {}),
-        videos: [], narracao: null,
+        videos: [], narracao: audioIA ? 'narracao-ia.mp3' : null,
         status: 'enviando',
         criadoEm: new Date().toISOString(),
       };

@@ -1253,8 +1253,8 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
 
       <div class="bloco largo">
         <h2><span class="num">4</span> Voz</h2>
-        <p class="dica">Voz por inteligência artificial não é usada: ou você grava a sua, ou o vídeo vai só com textos, música e efeitos.</p>
-        <div class="opcoes" id="a-fala">
+        <p class="dica">Sem voz, com a sua narração gravada ou com voz de inteligência artificial narrando o roteiro.</p>
+        <div class="opcoes tres" id="a-fala">
           <button class="opcao sel" data-v="nenhuma">
             <b>Sem voz</b>
             <span>Só textos animados, música e efeitos sonoros. O tempo de cada cena segue o tempo de leitura.</span>
@@ -1263,6 +1263,30 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
             <b>Minha narração</b>
             <span>Gravei a fala do roteiro. As cenas entram junto com a fala e a legenda sai dela.</span>
           </button>
+          <button class="opcao" data-v="ia">
+            <b>Voz de IA</b>
+            <span>Voz natural em português narra o texto do roteiro. As cenas e a legenda seguem a fala, igual à narração gravada.</span>
+          </button>
+        </div>
+        <div id="a-bloco-voz-ia" class="escondido" style="margin-top:16px">
+          <div class="rotulo">Voz</div>
+          <div class="atalhos unico" id="a-voz-ia" style="margin-top:0">
+            <button class="chip sel" data-v="pt-BR-FranciscaNeural" title="Feminina, natural e amigável">Francisca (feminina)</button>
+            <button class="chip" data-v="pt-BR-AntonioNeural" title="Masculina, natural e profissional">Antonio (masculina)</button>
+            <button class="chip" data-v="pt-BR-ThalitaMultilingualNeural" title="Feminina, multilíngue">Thalita (feminina)</button>
+          </div>
+          <div class="rotulo" style="margin-top:16px">Velocidade da fala</div>
+          <div class="faixa"><input type="range" id="a-velocidade-ia" min="-20" max="30" step="5" value="0"><output id="a-velocidade-ia-txt">normal</output></div>
+          <div style="margin-top:16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap">
+            <button class="botao fantasma" id="a-previa-ia" type="button">▶ Ouvir prévia</button>
+            <audio id="a-previa-audio" controls class="escondido" style="height:36px; flex:1; min-width:220px; max-width:360px"></audio>
+            <span class="erro-msg" id="a-previa-erro"></span>
+          </div>
+          <p class="dica" style="margin-top:12px">A prévia lê a primeira frase do roteiro. A narração é gerada na hora de enviar, com as vozes da Microsoft (grátis, sem cadastro) — precisa de <b>internet</b> nesse momento. Marcações de tempo e instruções de cena do roteiro não são faladas. Se o serviço estiver fora do ar, o envio avisa e nenhum projeto é criado.</p>
+          <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--linha)">
+            <div class="rotulo" style="margin-bottom:12px">Legenda da fala</div>
+            <div id="a-legenda-ia"></div>
+          </div>
         </div>
         <div id="a-bloco-narracao" class="escondido" style="margin-top:16px">
           <div class="soltar" id="a-soltar-audio">
@@ -3799,9 +3823,31 @@ const AN = (() => {
   wc = criarWebcam($('#a-webcam'), { orientacao: () => ori.valor });
   const narr = criarNarracao($('#a-soltar-audio'), $('#a-lista-audio'), validar);
   leg = criarLegenda($('#a-legenda'), { orientacao: () => ori.valor, video: () => null });
+  const legIA = criarLegenda($('#a-legenda-ia'), { orientacao: () => ori.valor, video: () => null });
   previaPasta($('#a-titulo'), $('#a-pasta'), validar);
   $('#a-roteiro').oninput = validar;
-  ligarOpcoes($('#a-fala'), v => { fala = v; $('#a-bloco-narracao').classList.toggle('escondido', v !== 'narracao'); validar(); });
+  ligarOpcoes($('#a-fala'), v => {
+    fala = v;
+    $('#a-bloco-narracao').classList.toggle('escondido', v !== 'narracao');
+    $('#a-bloco-voz-ia').classList.toggle('escondido', v !== 'ia');
+    validar(); legIA.desenhar();
+  });
+  // voz de IA: velocidade + prévia (primeira frase do roteiro, gerada no servidor)
+  $('#a-velocidade-ia').oninput = e => { const v = +e.target.value; $('#a-velocidade-ia-txt').textContent = v === 0 ? 'normal' : (v > 0 ? '+' : '') + v + '%'; };
+  $('#a-previa-ia').onclick = async () => {
+    const botao = $('#a-previa-ia'), audio = $('#a-previa-audio'), erro = $('#a-previa-erro');
+    erro.textContent = ''; botao.disabled = true; botao.textContent = 'Gerando a prévia…';
+    try {
+      const r = await fetch('/api/narracao-ia/previa', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roteiro: $('#a-roteiro').value, voz: valorUnico($('#a-voz-ia')), velocidade: +$('#a-velocidade-ia').value }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Não consegui gerar a prévia agora.');
+      if (audio.src) URL.revokeObjectURL(audio.src);
+      audio.src = URL.createObjectURL(await r.blob());
+      audio.classList.remove('escondido');
+      await audio.play().catch(() => {});
+    } catch (e) { erro.textContent = e.message; }
+    botao.disabled = false; botao.textContent = '▶ Ouvir prévia';
+  };
 
   // paletas (vêm do motor\visuais.mjs)
   async function carregarPaletas() {
@@ -3934,9 +3980,10 @@ const AN = (() => {
     const f = faltando(); if (f) return void ($('.erro-msg', form).textContent = f);
     enviarPedido(form, {
       titulo: $('#a-titulo').value.trim(), formato: 'animado', orientacao: ori.valor, roteiro: $('#a-roteiro').value,
-      fala, estilo, transicao: transicao || null, visual: estilo === 'padrao' || estilo === 'livre' ? visual : null, duracao: valorUnico($('#a-duracao')) || 'auto', chamadaFinal: $('#a-chamada').value.trim(),
+      fala, vozIA: valorUnico($('#a-voz-ia')), velocidadeIA: +$('#a-velocidade-ia').value,
+      estilo, transicao: transicao || null, visual: estilo === 'padrao' || estilo === 'livre' ? visual : null, duracao: valorUnico($('#a-duracao')) || 'auto', chamadaFinal: $('#a-chamada').value.trim(),
       musica: valorUnico($('#a-musica')) || null, plataformas: valoresMulti($('#a-plataformas')), tresD: valorUnico($('#a-tres')) || 'auto',
-      legenda: fala === 'narracao' ? leg.valor() : { ativa: false },
+      legenda: fala === 'narracao' ? leg.valor() : fala === 'ia' ? legIA.valor() : { ativa: false },
       webcam: wc.valor(),
     }, [], fala === 'narracao' ? narr.item : null, materiais, poses, wc.item);
   };
@@ -3952,6 +3999,9 @@ const AN = (() => {
       $('#a-chamada').value = '';
       fala = 'nenhuma'; $$('#a-fala .opcao').forEach(o => o.classList.toggle('sel', o.dataset.v === 'nenhuma'));
       $('#a-bloco-narracao').classList.add('escondido');
+      $('#a-bloco-voz-ia').classList.add('escondido');
+      $('#a-previa-audio').classList.add('escondido'); $('#a-previa-erro').textContent = '';
+      legIA.limpar();
       $$('#a-plataformas .chip').forEach(o => o.classList.remove('sel'));
       ori.escolher('vertical'); leg.limpar();
       escolherUnico($('#a-duracao'), 'auto'); validar();

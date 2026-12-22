@@ -8,7 +8,7 @@
 Você manda o vídeo (ou só o roteiro), o Fastech-Editor devolve pronto para postar:
 legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cortes e thumbnail.
 
-![Versão](https://img.shields.io/badge/versão-1.4.0-00D4F5?style=for-the-badge&labelColor=000000)
+![Versão](https://img.shields.io/badge/versão-1.5.0-00D4F5?style=for-the-badge&labelColor=000000)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-00D4F5?style=for-the-badge&labelColor=141B4D&logo=windows&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-00D4F5?style=for-the-badge&labelColor=141B4D&logo=nodedotjs&logoColor=white)
 ![Formato](https://img.shields.io/badge/formato-9%3A16%20·%201080×1920-00D4F5?style=for-the-badge&labelColor=141B4D)
