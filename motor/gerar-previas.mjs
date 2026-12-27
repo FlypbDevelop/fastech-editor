@@ -3,13 +3,17 @@
 // Os binários (JPG/MP4) NÃO vão no repositório: nascem aqui, na instalação ou na
 // primeira abertura, usando só o ffmpeg que o programa já exige. Sem baixar nada.
 // Se algo falhar, devolve a falha para quem chamou avisar — nunca trava o programa.
+//
+// Este arquivo é do PROGRAMA (motor\), não do kit: a pasta premium\ pode não existir
+// (instalação antiga, atualização que ainda não trouxe a Biblioteca) ou ter o Kit
+// Premium original — nesses casos gerarPrevias só não faz nada, sem derrubar nada.
 // =====================================================================================
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const AQUI = path.dirname(fileURLToPath(import.meta.url)); // premium\
+const AQUI = path.dirname(fileURLToPath(import.meta.url)); // motor\
 
 // arte de cada estilo: fundo, textos e caixas (tudo desenhado pelo ffmpeg)
 const ESTILOS = {
@@ -83,20 +87,23 @@ function gerarTransicao(ffmpeg, RAIZ, efeitos, destino) {
 }
 
 /** gera as prévias que faltarem em premium\publico\. Devolve { geradas, falhas }.
- *  Só age na Biblioteca Fastech (o Kit Premium original já traz as prévias dele). */
+ *  Só age na Biblioteca Fastech (o Kit Premium original já traz as prévias dele).
+ *  Sem premium\, sem kit.json ou com outro kit: não faz nada e não é falha. */
 export function gerarPrevias({ RAIZ, ffmpeg, log = () => {} } = {}) {
   const resultado = { geradas: 0, falhas: [] };
+  const PREMIUM = RAIZ ? path.join(RAIZ, 'premium') : path.resolve(AQUI, '..', 'premium');
+  let kit = null;
+  try { kit = JSON.parse(fs.readFileSync(path.join(PREMIUM, 'kit.json'), 'utf8').replace(/^﻿/, '')); } catch {}
+  if (!kit || !/biblioteca fastech/i.test(kit.nome || '')) return resultado;
   try {
-    const kit = JSON.parse(fs.readFileSync(path.join(AQUI, 'kit.json'), 'utf8').replace(/^﻿/, ''));
-    if (!/biblioteca fastech/i.test(kit.nome || '')) return resultado;
     if (!ffmpeg) { resultado.falhas.push('ffmpeg indisponível'); return resultado; }
     const tarefas = [
       ...Object.entries(ESTILOS).map(([id, arte]) => ({
-        destino: path.join(AQUI, 'publico', 'estilos', `${id}.jpg`),
+        destino: path.join(PREMIUM, 'publico', 'estilos', `${id}.jpg`),
         gerar: (d) => gerarEstilo(ffmpeg, RAIZ, id, arte, d),
       })),
       ...Object.entries(TRANSICOES).map(([id, efeitos]) => ({
-        destino: path.join(AQUI, 'publico', 'transicoes', `${id}.mp4`),
+        destino: path.join(PREMIUM, 'publico', 'transicoes', `${id}.mp4`),
         gerar: (d) => gerarTransicao(ffmpeg, RAIZ, efeitos, d),
       })),
     ];
@@ -117,11 +124,11 @@ export function gerarPrevias({ RAIZ, ffmpeg, log = () => {} } = {}) {
   return resultado;
 }
 
-// terminal: node premium\gerar-previas.mjs
+// terminal: node motor\gerar-previas.mjs
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const RAIZ = path.resolve(AQUI, '..');
   let ffmpeg = null;
-  try { ffmpeg = (await import('../motor/dependencias.mjs')).ffmpeg(); } catch {}
+  try { ffmpeg = (await import('./dependencias.mjs')).ffmpeg(); } catch {}
   const r = gerarPrevias({ RAIZ, ffmpeg, log: console.log });
   console.log(`Prévias: ${r.geradas} geradas${r.falhas.length ? `, falhas: ${r.falhas.join(', ')}` : ''}.`);
 }

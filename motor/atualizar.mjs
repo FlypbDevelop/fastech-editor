@@ -20,7 +20,11 @@
 //                                                 procura na internet ou pede o .zip
 //
 // Como não estraga o que é do usuário:
-//   - nunca toca em projetos\, sons\, premium\ (Kit Premium), modelos-voz\, node_modules\, pastas trabalho\, motor\instalacao.json, ícone…
+//   - nunca toca em projetos\, sons\, modelos-voz\, node_modules\, pastas trabalho\, motor\instalacao.json, ícone…
+//   - premium\ só é protegido quando a instalação tem um kit que NÃO é a Biblioteca Fastech (ex.: Kit Premium
+//     original, com instalador próprio). Sem premium\, sem kit.json ou com a Biblioteca Fastech, os arquivos
+//     premium\ do pacote novo entram na atualização como arquivo do programa — senão quem instalou antes da
+//     Biblioteca nunca a recebe. As prévias geradas em premium\publico\ nunca são tocadas nem apagadas.
 //   - cada pacote leva motor\arquivos.json (impressão digital de cada arquivo) e motor\versoes-anteriores.json
 //     (a das versões vendidas antes). Com isso dá para saber se um arquivo do programa foi MUDADO neste computador
 //     (ex.: estilos criados pelo usuário com o Claude mexem no motor\visuais.mjs e na skill video-animado):
@@ -69,10 +73,20 @@ const lerJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } 
 const gravarJson = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 1)); };
 export const hashArquivo = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 
-/** o que nunca é tocado pela atualização (é do usuário ou é gerado neste computador) */
-export function protegido(r) {
+/** a instalação tem um kit em premium\ que não é a Biblioteca Fastech? (ex.: Kit Premium original)
+ *  Sem premium\, sem kit.json legível ou com a Biblioteca Fastech → false: premium\ é do programa. */
+export function kitProtegido(raiz) {
+  const kit = lerJson(path.join(raiz, 'premium', 'kit.json'));
+  return !!kit && !/biblioteca fastech/i.test(kit.nome || '');
+}
+
+/** o que nunca é tocado pela atualização (é do usuário ou é gerado neste computador).
+ *  protegerPremium = kitProtegido(instalação): só então premium\ inteiro fica de fora;
+ *  premium\publico\ (prévias geradas neste computador) fica de fora sempre. */
+export function protegido(r, { protegerPremium = true } = {}) {
   const p = r.split('/');
-  if (['projetos', 'sons', 'modelos-voz', 'node_modules', 'pacote', 'examples-libs', '.git', '.github', 'premium'].includes(p[0])) return true; // premium = Kit Premium (tem o instalador dele); .github = prints do README
+  if (['projetos', 'sons', 'modelos-voz', 'node_modules', 'pacote', 'examples-libs', '.git', '.github'].includes(p[0])) return true; // .github = prints do README
+  if (p[0] === 'premium' && (protegerPremium || p[1] === 'publico')) return true;
   if (p.includes('trabalho')) return true;
   if (/^(motor\/instalacao\.json|interface\/icone\.(ico|png)|CLAUDE\.local\.md)$/i.test(r)) return true;
   if (p[0] === '.claude' && p.length > 1 && !['skills', 'docs'].includes(p[1])) return true; // settings do Claude Code do usuário
@@ -135,13 +149,14 @@ export function extrairPacote(arquivo, destino) {
   }
 }
 
-/** todos os arquivos de uma pasta → { 'motor/x.mjs': caminho } (sem os protegidos) */
-function listar(raiz, pasta = raiz, saida = {}) {
+/** todos os arquivos de uma pasta → { 'motor/x.mjs': caminho } (sem os protegidos).
+ *  protegerPremium vem do kit da INSTALAÇÃO (kitProtegido), não do pacote novo. */
+function listar(raiz, { protegerPremium = true } = {}, pasta = raiz, saida = {}) {
   if (!fs.existsSync(pasta)) return saida;
   for (const d of fs.readdirSync(pasta, { withFileTypes: true })) {
     const f = path.join(pasta, d.name), r = rel(raiz, f);
-    if (protegido(r)) continue;
-    if (d.isDirectory()) listar(raiz, f, saida); else saida[r] = f;
+    if (protegido(r, { protegerPremium })) continue;
+    if (d.isDirectory()) listar(raiz, { protegerPremium }, f, saida); else saida[r] = f;
   }
   return saida;
 }
@@ -167,7 +182,8 @@ function baseDaInstalacao(raiz, novoDir) {
 // ------------------------------------------------------------------ plano da troca
 /** compara a instalação (raiz) com o pacote novo (novoDir): o que adicionar, trocar, apagar e o que o usuário mudou */
 export function planejar(raiz, novoDir) {
-  const novos = listar(novoDir);
+  const protegerPremium = kitProtegido(raiz); // a decisão é do kit da instalação, não do pacote novo
+  const novos = listar(novoDir, { protegerPremium });
   const base = baseDaInstalacao(raiz, novoDir);
   const plano = { adicionar: [], trocar: [], conflitos: [], mesclar: [], apagar: [], mantidos: [], iguais: 0, temBase: !!base };
   for (const [r, fNovo] of Object.entries(novos)) {
@@ -181,7 +197,7 @@ export function planejar(raiz, novoDir) {
     else plano.conflitos.push(r); // mudado neste computador (ou versão desconhecida): instala o novo e guarda o do usuário
   }
   for (const r of base?.caminhos || []) {
-    if (novos[r] || protegido(r)) continue;
+    if (novos[r] || protegido(r, { protegerPremium })) continue; // premium\publico\ (prévias geradas) nunca é apagado
     const fLocal = path.join(raiz, r);
     if (!fs.existsSync(fLocal)) continue;
     if (base.original(r, fLocal)) plano.apagar.push(r); else plano.mantidos.push(r);
@@ -322,7 +338,7 @@ export function aplicar({ log = console.log, npm = true } = {}) {
   try {
     fs.rmSync(arq.base, { recursive: true, force: true });
     if (path.resolve(novoDir) === path.resolve(arq.novo)) fs.renameSync(novoDir, arq.base);
-    else fs.cpSync(novoDir, arq.base, { recursive: true, filter: (f) => !protegido(rel(novoDir, f) || '.') || f === novoDir });
+    else fs.cpSync(novoDir, arq.base, { recursive: true, filter: (f) => !protegido(rel(novoDir, f) || '.', { protegerPremium: kitProtegido(raiz) }) || f === novoDir });
   } catch {}
   if (prep.sha) anotarSha(raiz, prep.sha); // veio do GitHub: a próxima conferência compara com este commit
   const antigos = fs.readdirSync(PASTA_ATU).filter((n) => n.startsWith('backup-')).map((n) => ({ n, t: fs.statSync(path.join(PASTA_ATU, n)).mtimeMs })).sort((a, b) => b.t - a.t);
@@ -464,10 +480,11 @@ function planoGit(raiz, sha) {
   const adicionados = linhas.filter(([s]) => s === 'A').map(([, r]) => r), apagados = linhas.filter(([s]) => s === 'D').map(([, r]) => r);
   const mudados = linhas.filter(([s]) => s !== 'A' && s !== 'D').map(([, r]) => r);
   const modificados = new Set(git(raiz, ['-c', 'core.quotepath=off', 'status', '--porcelain=v1', '-z', '--untracked-files=no']).split('\0').filter((l) => l.length > 3).map((l) => l.slice(3)));
-  const tocados = [...adicionados, ...mudados, ...apagados];
+  const protegerPremium = kitProtegido(raiz);
+  const tocados = [...adicionados, ...mudados, ...apagados].filter((r) => !protegido(r, { protegerPremium })); // kit de outro dono: nunca descartar/apagar (o git recusa a troca e nada muda)
   const descartar = tocados.filter((r) => modificados.has(r));                                  // mudados aqui E na versão nova
   const conflitos = descartar.filter((r) => !MESCLAR_JSON.includes(r) && !SEMPRE_TROCAR.includes(r));
-  const noCaminho = adicionados.filter((r) => !modificados.has(r) && fs.existsSync(path.join(raiz, r))); // arquivo solto com o nome de um novo
+  const noCaminho = adicionados.filter((r) => !protegido(r, { protegerPremium }) && !modificados.has(r) && fs.existsSync(path.join(raiz, r))); // arquivo solto com o nome de um novo
   return { adicionados, mudados, apagados, descartar, conflitos, noCaminho, mesclar: descartar.filter((r) => MESCLAR_JSON.includes(r)) };
 }
 

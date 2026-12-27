@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { RAIZ, PASTA_MODELOS_VOZ, PASTA_CLAUDE, ffmpeg, playwright, transformers } from './dependencias.mjs';
 import { PASTA_FONTES, FONTE_PADRAO } from './fontes.mjs';
 import { sincronizarFontes } from './premium.mjs';
-import { gerarPrevias } from '../premium/gerar-previas.mjs';
+import { gerarPrevias } from './gerar-previas.mjs';
 
 const ok = (t) => console.log(`  [OK]    ${t}`);
 const aviso = (t) => { console.log(`  [AVISO] ${t}`); avisos.push(t); };
