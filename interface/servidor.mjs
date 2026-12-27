@@ -34,7 +34,7 @@ import { criarEditorCenas } from './editor-cenas.mjs';
 import { criarMidia } from './midia.mjs';
 import { criarAtualizacoes } from './atualizacoes.mjs';
 import { temPremium, infoKit, PASTA_PREMIUM, sincronizarFontes, listarJsonKit, lerJsonKit } from '../motor/premium.mjs';
-import { gerarPrevias } from '../premium/gerar-previas.mjs';
+import { gerarPrevias } from '../motor/gerar-previas.mjs';
 import { planejarLimpeza, limpar as limparTemporarios } from './limpeza.mjs';
 import { envFastech } from '../motor/pasta-app.mjs';
 

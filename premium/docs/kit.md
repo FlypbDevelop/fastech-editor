@@ -34,6 +34,6 @@ projeto e os sons/músicas são gerados por código.
 - Sem esta pasta, o programa continua funcionando só com os recursos do motor.
 
 As prévias dos estilos e das transições (premium/publico/) são geradas por código
-na instalação ou na primeira abertura (premium/gerar-previas.mjs, só com o ffmpeg
+na instalação ou na primeira abertura (motor/gerar-previas.mjs, só com o ffmpeg
 do programa). Elas não vão no repositório; se faltarem, rode o instalador de novo
-ou `node premium/gerar-previas.mjs`.
+ou `node motor/gerar-previas.mjs`.
