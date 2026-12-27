@@ -2835,9 +2835,9 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <button class="botao" id="ce-play" title="Tocar/pausar (espaço)">▶</button><span id="ce-tempo" class="ce-tempo">0:00.0</span>
         <span class="sep"></span><button class="botao fantasma" id="ce-ver-quadro" title="Desenha um quadro da cena escolhida (ou do ponto atual) com as suas mudanças">🖼 Ver com as mudanças</button><button class="botao fantasma" id="ce-previa" title="Desenha 10 s a partir da cena escolhida (ou do ponto atual), com a narração">▶ Prévia de 10 s</button>
         <span class="sep"></span><button class="botao fantasma" id="ce-desfazer" title="Ctrl+Z">↶ Desfazer</button>
-        <label>Zoom da linha <input type="range" id="ce-zoom-linha" min="4" max="160" value="20"></label>
+        <div class="ce-zoom"><span>Zoom da linha</span><button class="botao fantasma" id="ce-zoom-menos" title="Diminuir o zoom">−</button><input type="range" id="ce-zoom-linha" min="4" max="240" value="20" title="Zoom da linha do tempo (Ctrl + rodinha do mouse sobre a linha também funciona)"><button class="botao fantasma" id="ce-zoom-mais" title="Aumentar o zoom">+</button><button class="botao fantasma" id="ce-zoom-ajustar" title="Mostrar o vídeo inteiro na largura da tela">Ajustar à tela</button></div>
       </div>
-      <div class="ed-rolagem" id="ce-rolagem" style="margin-top:8px"><div class="ed-faixas" id="ce-faixas"><div class="ed-regua" id="ce-regua"></div><div class="ed-faixa ce-faixa-cenas" data-nome="Cenas" id="ce-f-cenas"></div><div class="ed-faixa" data-nome="Fala" id="ce-f-fala"></div><div class="ed-faixa ce-faixa-pedacos" data-nome="Refazer" id="ce-f-pedacos"></div><div class="ed-cabeca" id="ce-cabeca"></div></div></div>
+      <div class="ed-rolagem" id="ce-rolagem" style="margin-top:8px"><div class="ed-faixas" id="ce-faixas"><div class="ed-regua" id="ce-regua"></div><div class="ed-faixa ce-faixa-cenas" data-nome="Cenas" id="ce-f-cenas"></div><div class="ed-faixa" data-nome="Fala" id="ce-f-fala"></div><div class="ed-faixa ce-faixa-pedacos" data-nome="Refazer" id="ce-f-pedacos"></div><div class="ce-ima escondido" id="ce-ima"><span></span></div><div class="ed-cabeca" id="ce-cabeca"></div></div></div>
     </div>
     <div class="ed-rodape"><span class="ed-status" id="ce-status"></span><span class="ce-estimativa" id="ce-estimativa"></span><button class="botao fantasma escondido" id="ce-cancelar">Cancelar</button><button class="botao fantasma" id="ce-descartar">Descartar</button><button class="botao" id="ce-aplicar">Aplicar e gerar vídeo</button></div>
   </div>
@@ -5280,6 +5280,7 @@ fetch('/api/info').then(r => r.json()).then(d => {
 </script>
 <script src="/ferramentas.js"></script>
 <script src="/editor.js"></script>
+<script src="/cenas-logica.js"></script>
 <script src="/cenas.js"></script>
 <script src="/midia.js"></script>
 <script src="/tema.js"></script>
