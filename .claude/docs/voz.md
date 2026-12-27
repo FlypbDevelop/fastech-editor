@@ -17,3 +17,9 @@ na hora (não precisa do Claude). Código: `motor\voz.mjs` (só ffmpeg + o model
 - Volume final sempre -14 LUFS, pico -1,5 dB. Tela tem comparador antes × depois (tecla A troca sem parar).
 - Terminal: `node motor\voz.mjs --pasta voz-<nome> --estilo cinema --ruido forte`.
 - Para usar a voz aprimorada num vídeo "vídeo + narração": usar o `voz_aprimorada.wav` como `narracao`.
+
+## NARRAÇÃO POR IA (vozes Microsoft)
+No Vídeo animado, a opção "Voz de IA" gera a narração do roteiro com vozes Microsoft pt-BR
+(Francisca/Antonio/Thalita) via `msedge-tts` (Node, grátis, sem chave, precisa de internet).
+Código e regras: `interface\narracao-ia.mjs` e `.claude\docs\interface.md` ("Narração por IA").
+O áudio gerado (`narracao-ia.mp3`) já sai limpo: **não** passar pelo Aprimorar voz.

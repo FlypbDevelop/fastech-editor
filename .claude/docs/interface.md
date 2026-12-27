@@ -39,7 +39,7 @@
 - Menu lateral: **Editar novo vídeo** (nome, formato, vídeos, narração, roteiro, música, plataformas, cortar pausas),
   **Cortes para Shorts**, **Gerar cortes de vídeos horizontais animados** (animado deitado pronto → Shorts desenhados de novo em pé;
   `interface\animado-rotas.mjs` + tela `CA` no ferramentas.js; detalhes na skill cortes, "Cortes de vídeo animado"), **Vídeo tutorial**, **Gravar narração** (teleprompter), **Carrossel / post**, **Thumbnail**,
-  **Vídeo animado** (roteiro, voz opcional, visual, materiais opcionais, duração, música, chamada final), **Roteiro** (gerador),
+  **Vídeo animado** (roteiro, voz: sem voz | minha narração | **voz de IA**, visual, materiais opcionais, duração, música, chamada final), **Roteiro** (gerador),
   **Estilos de vídeo** (biblioteca de estilos: prévia em pé e deitada lado a lado, exemplo, usar, pedir ajuste, variação), **Importar biblioteca** (estilo novo a partir de vídeo de exemplo), Aprimorar voz, **Sons e músicas** (biblioteca de áudio: ouvir e importar), Fontes, Transições
   , **Atualizações** (seção "Programa"; ver `.claude\docs\atualizacao.md`) e **Meus vídeos** (lista as pastas `projetos\video-*`, assiste o `video_editado.mp4`; cartão = botão principal verde na linha toda +
   grade de 2 colunas + rodapé "📁 Abrir pasta" / "🗑 Excluir"). **Excluir** abre a janela `#m-excluir` → `DELETE /api/projetos/<id>`: a pasta
@@ -119,3 +119,15 @@
   últimas 8 que deram certo do mesmo tipo → aparece na tela "Pedido salvo" e no painel durante a edição ("costuma levar ~X").
   O custo é só referência: no plano Pro/Max ele sai da cota da conta, não é cobrado à parte.
 - **Banco de mídia** (menu, seção Áudio) e **🎬 Editor de cenas** (Meus vídeos, vídeos animados): ver `.claude\docs\midia.md` e `editor-tela.md`.
+- **Narração por IA** (Vídeo animado → Voz → "Voz de IA", desde a 1.5.0): vozes Microsoft pt-BR
+  (Francisca, Antonio, Thalita) via pacote npm `msedge-tts` — grátis, sem chave, **precisa de internet**
+  na hora de gerar. Código: `interface\narracao-ia.mjs` (limpeza do roteiro: tempos `[0:00–0:04]`,
+  direções entre colchetes/parênteses, markdown e rótulos não são falados; testes em
+  `interface\testes\narracao-ia.test.mjs`). Tela: escolha da voz, velocidade −20% a +30% e
+  "Ouvir prévia" (`POST /api/narracao-ia/previa`, lê a 1ª frase do roteiro). No envio, o servidor gera
+  o áudio **antes** de criar a pasta: se o serviço falhar, erro amigável e nenhum projeto é criado.
+  Sucesso: `narracao-ia.mp3` na pasta, `pedido.json` com `fala: "narracao"`, `narracao: "narracao-ia.mp3"`
+  e `narracaoIA: { voz, velocidade }` — o resto do fluxo (cenas seguem a fala, legenda Whisper,
+  ducking) é o mesmo da narração gravada. Sem Python: a dependência entra pelo `npm ci` do
+  instalador/atualizador. O serviço é da Microsoft sem garantia: pode mudar/cair; a voz do usuário
+  continua sendo o plano B.

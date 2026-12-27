@@ -1,6 +1,6 @@
 {
   "name": "fastech-editor",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Fastech-Editor — editor local de vídeos para redes sociais (OpenCode sem assinatura ou Claude Code opcional)",
   "type": "module",
@@ -15,6 +15,7 @@
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
     "ffmpeg-static": "5.2.0",
+    "msedge-tts": "^2.1.1",
     "playwright": "1.48.2",
     "three": "0.170.0"
   },
