@@ -24,6 +24,16 @@ const DIRECAO = /\b(cena|t[ií]tulo|lista|n[uú]mero|gr[aá]fico|tabela|cards?|t
 const ROTULO = /^(assunto|tema|gancho|abertura|final|encerramento|chamada( final)?|cena\s*\d*|parte\s*\d*|trecho\s*\d*|roteiro|narra[cç][aã]o|fala|texto|visual|dura[cç][aã]o|objetivo|p[uú]blico)\s*[:\-–]\s*/i;
 // linhas inteiras de instrução para a IA montar o vídeo (não narrar)
 const LINHA_META = /^(assunto|tema|objetivo|p[uú]blico|dura[cç][aã]o|estilo|formato|plataformas?)\s*[:\-–]/i;
+// formato do gerador de roteiro (roteiro-claude.mjs): TÍTULO:/ROTEIRO:/blocos com "Na tela:"/
+// LEGENDA DO POST:/HASHTAGS: — só os blocos são fala; o resto é estrutura, não narração
+const LINHA_TITULO = /^t[ií]tulo\s*[:\-–]/i;
+const CABECALHO_ROTEIRO = /^roteiro\s*[:\-–]?\s*$/i;
+const SECAO_DESCARTADA = /^(legenda do post|hashtags?)\s*[:\-–]/i;
+// a seção descartada só termina se aparecer um cabeçalho conhecido ou um bloco com tempo
+const FIM_SECAO_DESCARTADA = /^(t[ií]tulo\s*[:\-–]|roteiro\s*[:\-–]?\s*$|\[\s*\d{1,2}:\d{2})/i;
+// rótulos de direção visual: a linha inteira é instrução de cena, não fala
+const LINHA_DIRECAO = /^(na tela|texto na tela|visual|dire[cç][aã]o|imagem|[aá]udio|m[uú]sica|efeito|transi[cç][aã]o)\s*[:\-–]/i;
+const LINHA_HASHTAGS = /^#[\p{L}\p{N}_]+(?:[\s,]+#[\p{L}\p{N}_]+)*[.!]?$/u;
 
 /**
  * Limpa o roteiro para virar fala: tira marcações de tempo, direções de cena entre
@@ -33,10 +43,21 @@ const LINHA_META = /^(assunto|tema|objetivo|p[uú]blico|dura[cç][aã]o|estilo|f
 export function limparRoteiro(roteiro) {
   const linhas = String(roteiro || '').replace(/\r\n?/g, '\n').split('\n');
   const falas = [];
+  let descartandoSecao = false; // dentro de LEGENDA DO POST:/HASHTAGS: (nada ali é fala)
   for (let linha of linhas) {
     linha = linha.trim();
     if (!linha) continue;
-    if (LINHA_META.test(linha)) continue;
+    const crua = linha.replace(/\*\*/g, ''); // cabeçalho pode vir em negrito markdown
+    if (SECAO_DESCARTADA.test(crua)) { descartandoSecao = true; continue; }
+    if (descartandoSecao) {
+      if (!FIM_SECAO_DESCARTADA.test(crua)) continue;
+      descartandoSecao = false;
+    }
+    if (LINHA_META.test(crua) || LINHA_TITULO.test(crua) || CABECALHO_ROTEIRO.test(crua)
+      || LINHA_DIRECAO.test(crua) || LINHA_HASHTAGS.test(crua)) continue;
+    linha = linha
+      .replace(/\s+(?:texto\s+)?na tela\s*[:\-–].*$/i, '')   // "fala. Na tela: ..." inline: direção até o fim da linha
+      .replace(/\[\s*conferir[^\]]*\]/gi, ' ');              // marcador [CONFERIR] do gerador de roteiro
     linha = linha
       .replace(/^\s*(?:[-*•]|\d{1,2}[.)])\s+/, '')            // marcador de lista / numeração
       .replace(/^#{1,6}\s+/, '')                               // título markdown (mantém o texto)
@@ -78,8 +99,12 @@ export function formatarVelocidade(v) {
 
 const escaparXml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Quebra o texto em pedaços por frase (o serviço tem limite por pedido). */
-export function pedacos(texto, max = 1100) {
+/**
+ * Quebra o texto em pedaços por frase. O limite é pequeno de propósito (~220 caracteres,
+ * umas 2-3 frases): em pedidos longos a voz acelera no meio de algumas frases e o ritmo
+ * sai irregular; pedaços curtos mantêm a leitura estável e perto dos tempos do roteiro.
+ */
+export function pedacos(texto, max = 220) {
   const frases = String(texto).match(/[^.!?…]+[.!?…]+["”']?\s*|[^.!?…]+$/g) || [String(texto)];
   const out = [];
   let atual = '';
