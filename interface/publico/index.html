@@ -1285,12 +1285,36 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
           </button>
         </div>
         <div id="a-bloco-voz-ia" class="escondido" style="margin-top:16px">
-          <div class="rotulo">Voz</div>
+          <div class="rotulo">Fonte da voz</div>
+          <div class="atalhos unico" id="a-motor-ia" style="margin-top:0">
+            <button class="chip sel" data-v="microsoft" title="Vozes da Microsoft, qualidade máxima, precisa de internet na hora de gerar">Microsoft (online)</button>
+            <button class="chip" data-v="local" title="Voz gerada no seu computador, sem internet depois de baixar o modelo">Voz local (offline)</button>
+          </div>
+          <div class="rotulo" style="margin-top:16px">Voz</div>
           <div class="atalhos unico" id="a-voz-ia" style="margin-top:0">
             <button class="chip sel" data-v="pt-BR-FranciscaNeural" title="Feminina, natural e amigável">Francisca (feminina)</button>
             <button class="chip" data-v="pt-BR-AntonioNeural" title="Masculina, natural e profissional">Antonio (masculina)</button>
             <button class="chip" data-v="pt-BR-ThalitaMultilingualNeural" title="Feminina, multilíngue">Thalita (feminina)</button>
           </div>
+          <div class="atalhos unico escondido" id="a-voz-local" style="margin-top:0">
+            <button class="chip sel" data-v="F1" title="Feminina 1, voz local">F1 (feminina)</button>
+            <button class="chip" data-v="F2" title="Feminina 2, voz local">F2 (feminina)</button>
+            <button class="chip" data-v="F3" title="Feminina 3, voz local">F3 (feminina)</button>
+            <button class="chip" data-v="F4" title="Feminina 4, voz local">F4 (feminina)</button>
+            <button class="chip" data-v="F5" title="Feminina 5, voz local">F5 (feminina)</button>
+            <button class="chip" data-v="M1" title="Masculina 1, voz local">M1 (masculina)</button>
+            <button class="chip" data-v="M2" title="Masculina 2, voz local">M2 (masculina)</button>
+            <button class="chip" data-v="M3" title="Masculina 3, voz local">M3 (masculina)</button>
+            <button class="chip" data-v="M4" title="Masculina 4, voz local">M4 (masculina)</button>
+            <button class="chip" data-v="M5" title="Masculina 5, voz local">M5 (masculina)</button>
+          </div>
+          <div id="a-voz-local-baixar" class="escondido" style="margin-top:14px">
+            <p class="dica" style="margin:0 0 10px">A voz local é gerada <b>no seu computador</b>, sem internet — boa reserva para quando estiver offline ou o serviço da Microsoft falhar. Na primeira vez ela baixa o modelo, <b>cerca de 400 MB</b>, uma única vez; depois funciona offline. É voz de IA: identifique o vídeo como gerado por IA na legenda do post.</p>
+            <button class="botao fantasma" id="a-baixar-voz-local" type="button">⬇ Baixar a voz local (~400 MB)</button>
+            <div class="barra escondido" id="a-voz-local-barra" style="max-width:420px"><i></i></div>
+            <p class="dica" id="a-voz-local-status" style="margin-top:8px"></p>
+          </div>
+          <p class="dica escondido" id="a-voz-local-pronta" style="margin-top:12px">Voz local já baixada: gera <b>offline</b>, no seu computador. É voz de IA: identifique o vídeo como gerado por IA na legenda do post.</p>
           <div class="rotulo" style="margin-top:16px">Velocidade da fala</div>
           <div class="faixa"><input type="range" id="a-velocidade-ia" min="-20" max="30" step="5" value="0"><output id="a-velocidade-ia-txt">normal</output></div>
           <div style="margin-top:16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap">
@@ -1298,7 +1322,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
             <audio id="a-previa-audio" controls class="escondido" style="height:36px; flex:1; min-width:220px; max-width:360px"></audio>
             <span class="erro-msg" id="a-previa-erro"></span>
           </div>
-          <p class="dica" style="margin-top:12px">A prévia lê a primeira frase do roteiro. A narração é gerada na hora de enviar, com as vozes da Microsoft (grátis, sem cadastro) — precisa de <b>internet</b> nesse momento. Marcações de tempo e instruções de cena do roteiro não são faladas. Se o serviço estiver fora do ar, o envio avisa e nenhum projeto é criado.</p>
+          <p class="dica" id="a-voz-ia-dica" style="margin-top:12px">A prévia lê a primeira frase do roteiro. A narração é gerada na hora de enviar, com as vozes da Microsoft (grátis, sem cadastro) — precisa de <b>internet</b> nesse momento. Marcações de tempo e instruções de cena do roteiro não são faladas. Se o serviço estiver fora do ar, o envio avisa e nenhum projeto é criado — aí a voz local (offline) é a reserva.</p>
           <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--linha)">
             <div class="rotulo" style="margin-bottom:12px">Legenda da fala</div>
             <div id="a-legenda-ia"></div>
@@ -3857,14 +3881,57 @@ const AN = (() => {
     $('#a-bloco-voz-ia').classList.toggle('escondido', v !== 'ia');
     validar(); legIA.desenhar();
   });
-  // voz de IA: velocidade + prévia (primeira frase do roteiro, gerada no servidor)
+  // voz de IA: Microsoft (online, principal) ou local (offline, reserva; modelo ~400 MB baixado 1x)
+  let motorIA = 'microsoft', vozLocalInstalada = false, vozLocalBaixando = false;
+  const vozEscolhida = () => valorUnico(motorIA === 'local' ? $('#a-voz-local') : $('#a-voz-ia'));
+  async function estadoVozLocal() {
+    try {
+      const d = await (await fetch('/api/voz-local/estado')).json();
+      vozLocalInstalada = !!d.instalado;
+      const barra = $('#a-voz-local-barra'), status = $('#a-voz-local-status'), botao = $('#a-baixar-voz-local');
+      $('#a-voz-local-baixar').classList.toggle('escondido', motorIA !== 'local' || vozLocalInstalada);
+      $('#a-voz-local-pronta').classList.toggle('escondido', motorIA !== 'local' || !vozLocalInstalada);
+      if (d.download) {
+        vozLocalBaixando = true;
+        barra.classList.remove('escondido');
+        barra.firstElementChild.style.width = d.download.percentual + '%';
+        status.textContent = `Baixando a voz local… ${d.download.percentual}% (${Math.round(d.download.feito / 1048576)} de ${Math.round(d.download.total / 1048576)} MB)`;
+        botao.disabled = true; botao.textContent = 'Baixando…';
+        setTimeout(estadoVozLocal, 1000);
+      } else {
+        if (vozLocalBaixando && !vozLocalInstalada) status.textContent = 'O download não terminou. Confira a internet e toque em baixar de novo — o que já baixou não baixa outra vez.';
+        vozLocalBaixando = false;
+        barra.classList.add('escondido');
+        botao.disabled = false; botao.textContent = '⬇ Baixar a voz local (~400 MB)';
+      }
+      validar();
+      return d;
+    } catch { return null; }
+  }
+  $$('#a-motor-ia .chip').forEach(c => c.onclick = () => {
+    motorIA = c.dataset.v; escolherUnico($('#a-motor-ia'), motorIA);
+    $('#a-voz-ia').classList.toggle('escondido', motorIA !== 'microsoft');
+    $('#a-voz-local').classList.toggle('escondido', motorIA !== 'local');
+    $('#a-voz-ia-dica').innerHTML = motorIA === 'local'
+      ? 'A prévia lê a primeira frase do roteiro, gerada no seu computador. Marcações de tempo e instruções de cena do roteiro não são faladas. Sem internet também funciona, depois do download único do modelo.'
+      : 'A prévia lê a primeira frase do roteiro. A narração é gerada na hora de enviar, com as vozes da Microsoft (grátis, sem cadastro) — precisa de <b>internet</b> nesse momento. Marcações de tempo e instruções de cena do roteiro não são faladas. Se o serviço estiver fora do ar, o envio avisa e nenhum projeto é criado — aí a voz local (offline) é a reserva.';
+    if (motorIA === 'local') estadoVozLocal(); else { $('#a-voz-local-baixar').classList.add('escondido'); $('#a-voz-local-pronta').classList.add('escondido'); }
+    validar();
+  });
+  $('#a-baixar-voz-local').onclick = async () => {
+    $('#a-voz-local-status').textContent = '';
+    try { await fetch('/api/voz-local/baixar', { method: 'POST' }); } catch {}
+    estadoVozLocal();
+  };
+  // velocidade + prévia (primeira frase do roteiro, gerada no servidor)
   $('#a-velocidade-ia').oninput = e => { const v = +e.target.value; $('#a-velocidade-ia-txt').textContent = v === 0 ? 'normal' : (v > 0 ? '+' : '') + v + '%'; };
   $('#a-previa-ia').onclick = async () => {
     const botao = $('#a-previa-ia'), audio = $('#a-previa-audio'), erro = $('#a-previa-erro');
     erro.textContent = ''; botao.disabled = true; botao.textContent = 'Gerando a prévia…';
     try {
+      if (motorIA === 'local' && !vozLocalInstalada) throw new Error('Baixe a voz local primeiro (botão acima, cerca de 400 MB uma única vez) ou escolha a Microsoft.');
       const r = await fetch('/api/narracao-ia/previa', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roteiro: $('#a-roteiro').value, voz: valorUnico($('#a-voz-ia')), velocidade: +$('#a-velocidade-ia').value }) });
+        body: JSON.stringify({ roteiro: $('#a-roteiro').value, motor: motorIA, voz: vozEscolhida(), velocidade: +$('#a-velocidade-ia').value }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Não consegui gerar a prévia agora.');
       if (audio.src) URL.revokeObjectURL(audio.src);
       audio.src = URL.createObjectURL(await r.blob());
@@ -3998,6 +4065,7 @@ const AN = (() => {
     if (!slug($('#a-titulo').value)) return 'Dê um nome para o vídeo.';
     if (!$('#a-roteiro').value.trim()) return 'Escreva o roteiro (ou pelo menos o assunto).';
     if (fala === 'narracao' && !narr.item) return 'Anexe a narração (ou escolha "Sem voz").';
+    if (fala === 'ia' && motorIA === 'local' && !vozLocalInstalada) return 'Baixe a voz local primeiro (cerca de 400 MB, uma única vez) ou escolha a Microsoft.';
     return null;
   }
   const botao = prepararBotao(form, faltando);
@@ -4005,7 +4073,7 @@ const AN = (() => {
     const f = faltando(); if (f) return void ($('.erro-msg', form).textContent = f);
     enviarPedido(form, {
       titulo: $('#a-titulo').value.trim(), formato: 'animado', orientacao: ori.valor, roteiro: $('#a-roteiro').value,
-      fala, vozIA: valorUnico($('#a-voz-ia')), velocidadeIA: +$('#a-velocidade-ia').value,
+      fala, motorIA, vozIA: vozEscolhida(), velocidadeIA: +$('#a-velocidade-ia').value,
       estilo, transicao: transicao || null, visual: estilo === 'padrao' || estilo === 'livre' ? visual : null, duracao: valorUnico($('#a-duracao')) || 'auto', chamadaFinal: $('#a-chamada').value.trim(),
       musica: valorUnico($('#a-musica')) || null, plataformas: valoresMulti($('#a-plataformas')), tresD: valorUnico($('#a-tres')) || 'auto',
       legenda: fala === 'narracao' ? leg.valor() : fala === 'ia' ? legIA.valor() : { ativa: false },
@@ -4026,6 +4094,9 @@ const AN = (() => {
       $('#a-bloco-narracao').classList.add('escondido');
       $('#a-bloco-voz-ia').classList.add('escondido');
       $('#a-previa-audio').classList.add('escondido'); $('#a-previa-erro').textContent = '';
+      motorIA = 'microsoft'; escolherUnico($('#a-motor-ia'), 'microsoft');
+      $('#a-voz-ia').classList.remove('escondido'); $('#a-voz-local').classList.add('escondido');
+      $('#a-voz-local-baixar').classList.add('escondido'); $('#a-voz-local-pronta').classList.add('escondido');
       legIA.limpar();
       $$('#a-plataformas .chip').forEach(o => o.classList.remove('sel'));
       ori.escolher('vertical'); leg.limpar();
