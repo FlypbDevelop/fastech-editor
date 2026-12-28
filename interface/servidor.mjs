@@ -27,6 +27,7 @@ import { criarAoVivo } from './aovivo.mjs';
 import { criarRevisao } from './revisao.mjs';
 import { criarRotasAnimado } from './animado-rotas.mjs';
 import { VOZES_IA, limparRoteiro, primeiraFrase, gerarNarracaoIA } from './narracao-ia.mjs';
+import { VOZES_LOCAIS, TAMANHO_MODELO_MB, modeloLocalInstalado, andamentoDownloadLocal, garantirModeloLocal, gerarVozLocal } from './voz-local.mjs';
 import { rotasMarcas, noPedido } from './marcas.mjs';
 import { rotasPerfis } from './roteiro-perfis.mjs';
 import { criarEditorTela } from './editor-tela.mjs';
@@ -619,12 +620,25 @@ const servidor = http.createServer(async (req, res) => {
 
     // ---------- API: perfis de roteiro (projetosperfis-roteiro) ----------
     if (await rotasPerfis(req, res, rota, { json, lerCorpo })) return;
-    // ---------- API: narração por IA (vozes Microsoft via msedge-tts; precisa de internet) ----------
-    if (rota === '/api/narracao-ia/vozes' && req.method === 'GET') return json(res, 200, { vozes: VOZES_IA });
+    // ---------- API: narração por IA (Microsoft online, principal; voz local offline, reserva) ----------
+    if (rota === '/api/narracao-ia/vozes' && req.method === 'GET') return json(res, 200, { vozes: VOZES_IA, vozesLocais: VOZES_LOCAIS });
+    // voz local: o modelo (~400 MB) baixa sob demanda na 1ª escolha; a tela acompanha a barra por aqui
+    if (rota === '/api/voz-local/estado' && req.method === 'GET')
+      return json(res, 200, { instalado: modeloLocalInstalado(), download: andamentoDownloadLocal(), tamanhoMB: TAMANHO_MODELO_MB, vozes: VOZES_LOCAIS });
+    if (rota === '/api/voz-local/baixar' && req.method === 'POST') {
+      // começa (ou reaproveita) o download e responde já: o andamento vai pelo /estado
+      garantirModeloLocal().catch(() => {}); // o erro aparece no estado (não instalou) e na próxima tentativa
+      return json(res, 200, { instalado: modeloLocalInstalado(), download: andamentoDownloadLocal(), tamanhoMB: TAMANHO_MODELO_MB });
+    }
     if (rota === '/api/narracao-ia/previa' && req.method === 'POST') {
       const d = JSON.parse((await lerCorpo(req, 100_000)) || '{}');
       try {
-        const audio = await gerarNarracaoIA(primeiraFrase(d.roteiro), { voz: d.voz, velocidade: d.velocidade });
+        let audio;
+        if (d.motor === 'local') {
+          // prévia não dispara download de ~400 MB escondido: a tela baixa com a barra antes
+          if (!modeloLocalInstalado()) return json(res, 409, { erro: `A voz local ainda não foi baixada (são cerca de ${TAMANHO_MODELO_MB} MB, só na primeira vez).`, precisaBaixar: true });
+          audio = await gerarVozLocal(primeiraFrase(d.roteiro), { voz: d.voz, velocidade: d.velocidade });
+        } else audio = await gerarNarracaoIA(primeiraFrase(d.roteiro), { voz: d.voz, velocidade: d.velocidade });
         res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': audio.length, 'Cache-Control': 'no-store' });
         return res.end(audio);
       } catch (e) { return json(res, 502, { erro: e.message }); }
@@ -830,13 +844,16 @@ const servidor = http.createServer(async (req, res) => {
       if (dados.formato === 'cortes' && dados.layout) { try { layout = normalizarLayout(dados.layout); } catch (e) { return json(res, 400, { erro: e.message }); } }
       // narração por IA: gera o áudio ANTES de criar a pasta — se o serviço falhar, nenhum projeto quebrado fica para trás
       const vozIA = dados.formato === 'animado' && dados.fala === 'ia'
-        ? { voz: VOZES_IA.some((v) => v.id === dados.vozIA) ? dados.vozIA : VOZES_IA[0].id,
+        ? { motor: dados.motorIA === 'local' ? 'local' : 'microsoft',
+            voz: dados.motorIA === 'local'
+              ? (VOZES_LOCAIS.some((v) => v.id === dados.vozIA) ? dados.vozIA : VOZES_LOCAIS[0].id)
+              : (VOZES_IA.some((v) => v.id === dados.vozIA) ? dados.vozIA : VOZES_IA[0].id),
             velocidade: Math.round(Math.min(30, Math.max(-20, Number(dados.velocidadeIA) || 0))) } : null;
       let audioIA = null;
       if (vozIA) {
         const texto = limparRoteiro(dados.roteiro);
         if (!texto) return json(res, 400, { erro: 'Para narrar com voz de IA, o roteiro precisa ter o texto falado (não só o assunto ou as instruções de cena). Escreva as frases do vídeo ou escolha "Sem voz".' });
-        try { audioIA = await gerarNarracaoIA(texto, vozIA); }
+        try { audioIA = vozIA.motor === 'local' ? await gerarVozLocal(texto, vozIA) : await gerarNarracaoIA(texto, vozIA); }
         catch (e) { return json(res, 502, { erro: e.message }); }
       }
       await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });

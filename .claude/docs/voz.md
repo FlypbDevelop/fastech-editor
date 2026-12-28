@@ -20,6 +20,8 @@ na hora (não precisa do Claude). Código: `motor\voz.mjs` (só ffmpeg + o model
 
 ## NARRAÇÃO POR IA (vozes Microsoft)
 No Vídeo animado, a opção "Voz de IA" gera a narração do roteiro com vozes Microsoft pt-BR
+(online, principais) ou com a voz local offline (Supertonic 3, reserva sem internet;
+modelo de ~400 MB baixado uma vez para `modelos-voz\supertonic-3\`)
 (Francisca/Antonio/Thalita) via `msedge-tts` (Node, grátis, sem chave, precisa de internet).
 Código e regras: `interface\narracao-ia.mjs` e `.claude\docs\interface.md` ("Narração por IA").
 O áudio gerado (`narracao-ia.mp3`) já sai limpo: **não** passar pelo Aprimorar voz.

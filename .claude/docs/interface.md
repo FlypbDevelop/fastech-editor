@@ -141,7 +141,19 @@
   "Ouvir prévia" (`POST /api/narracao-ia/previa`, lê a 1ª frase do roteiro). No envio, o servidor gera
   o áudio **antes** de criar a pasta: se o serviço falhar, erro amigável e nenhum projeto é criado.
   Sucesso: `narracao-ia.mp3` na pasta, `pedido.json` com `fala: "narracao"`, `narracao: "narracao-ia.mp3"`
-  e `narracaoIA: { voz, velocidade }` — o resto do fluxo (cenas seguem a fala, legenda Whisper,
+  e `narracaoIA: { motor, voz, velocidade }` — o resto do fluxo (cenas seguem a fala, legenda Whisper,
   ducking) é o mesmo da narração gravada. Sem Python: a dependência entra pelo `npm ci` do
   instalador/atualizador. O serviço é da Microsoft sem garantia: pode mudar/cair; a voz do usuário
   continua sendo o plano B.
+- **Voz local offline** (reserva, desde a 1.10.0): seletor "Fonte da voz" Microsoft (online) ×
+  Voz local (offline) no mesmo bloco. Modelo Supertonic 3 (10 vozes universais F1–F5/M1–M5 falando
+  português, pesos OpenRAIL-M) rodando no `onnxruntime-node` do Whisper, código em
+  `interface\voz-local.mjs` (testes em `interface\testes\voz-local.test.mjs`). O modelo (~400 MB)
+  não vem no programa: baixa sob demanda na 1ª escolha (`POST /api/voz-local/baixar`, andamento em
+  `GET /api/voz-local/estado`, barra na tela), conferindo tamanho e SHA-256 de cada arquivo, para
+  `modelos-voz\supertonic-3\` (pasta que o atualizador nunca toca), com o `LICENSE` junto. Depois
+  gera sem internet; prévia e envio usam o mesmo fluxo `narracao-ia.mp3`/`pedido.json`
+  (`motorIA: "local"`). Prévia não dispara o download escondido (409 `precisaBaixar`); a tela avisa
+  o tamanho e que é voz de IA para identificar na legenda do post. Falha de download/geração =
+  erro amigável em pt-BR, nenhum projeto criado. A Supertone encerrou o projeto em 2026: funciona
+  como está, sem vozes novas.
