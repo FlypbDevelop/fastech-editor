@@ -291,6 +291,11 @@
   .status.enviando { background: rgba(255,77,77,.08); color: var(--vermelho); border: 1px solid rgba(255,77,77,.3); }
   .cartao .botoes { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
   .cartao .botao { padding: 9px 14px; font-size: 13px; border-radius: 9px; }
+  .busca-videos { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; flex-wrap: wrap; }
+  .busca-videos .campo { flex: 1 1 280px; max-width: 460px; }
+  .busca-videos .contagem { font-size: 13px; color: var(--texto-3); }
+  .cartao-miniatura { position: relative; height: 150px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #141b4d, #0b1026); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.35); font-size: 34px; }
+  .cartao-miniatura img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .vazio { text-align: center; color: var(--texto-3); padding: 60px 20px; border: 1px dashed var(--linha); border-radius: var(--raio); }
 
   /* ---------- legenda (igual ao vídeo: branca, contorno preto, palavra falada em amarelo) ---------- */
@@ -2528,6 +2533,10 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div><h1>Meus <em>vídeos</em></h1>
       <p class="sub">Todos os projetos da pasta do Fastech-Editor.</p></div>
       <button class="botao fantasma" id="btn-limpeza" title="Apaga os arquivos temporários que o programa refaz sozinho e libera espaço no disco">🧹 Limpar arquivos temporários</button>
+    </div>
+    <div class="busca-videos">
+      <input class="campo" id="busca-videos" type="search" placeholder="🔎 Buscar pelo nome do vídeo…" autocomplete="off">
+      <span class="contagem" id="busca-contagem"></span>
     </div>
     <div class="grade" id="grade"></div>
   </section>
@@ -4883,12 +4892,31 @@ const NOME_FORMATO = { 'somente-video': 'Somente vídeo', 'video-narracao': 'Ví
 const temPecas = p => p.tipo === 'cortes' || p.tipo === 'carrossel';
 const NOME_STATUS = { revisar: 'Revisar cortes', pronto: 'Pronto', aguardando: 'Aguardando edição', enviando: 'Envio incompleto', editando: 'Editando…', 'na-fila': 'Na fila', erro: 'Parou' };
 let timerLista = null, PROJETOS = [];
+// busca pelo nome/título, sem acento e palavra por palavra (mesma regra de interface\miniaturas.mjs)
+const normalizarBusca = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function combinaBusca(p, termo) {
+  const palavras = normalizarBusca(termo).split(' ').filter(Boolean);
+  if (!palavras.length) return true;
+  const onde = normalizarBusca(`${p.titulo || ''} ${p.id || ''} ${p.pasta || ''}`);
+  return palavras.every(x => onde.includes(x));
+}
 async function carregarLista() {
   clearTimeout(timerLista);
   const lista = PROJETOS = await (await fetch('/api/projetos')).json();
   $('#contador').textContent = lista.length;
-  trocarHtml($('#grade'), !lista.length
+  desenharLista();
+  // enquanto algum vídeo estiver sendo editado, atualiza a lista sozinha
+  if (lista.some(p => p.status === 'editando' || p.status === 'na-fila' || ['gravando', 'encerrando'].includes(p.aovivo?.status)) && naLista())
+    timerLista = setTimeout(() => carregarLista().catch(() => {}), 3000);
+}
+function desenharLista() {
+  const termo = $('#busca-videos')?.value || '';
+  const lista = PROJETOS.filter(p => combinaBusca(p, termo));
+  $('#busca-contagem').textContent = termo.trim() ? `${lista.length} de ${PROJETOS.length} vídeo(s)` : '';
+  trocarHtml($('#grade'), !PROJETOS.length
     ? '<div class="vazio">Nenhum vídeo ainda. Comece em <b>Editar novo vídeo</b>, <b>Vídeo tutorial</b> ou <b>Vídeo animado</b>.</div>'
+    : !lista.length
+    ? `<div class="vazio">Nenhum vídeo com “${esc(termo.trim())}” no nome. Apague a busca para ver todos.</div>`
     : lista.map(p => {
       const ocupado = p.status === 'editando' || p.status === 'na-fila';
       const acoes = [];
@@ -4909,6 +4937,7 @@ async function carregarLista() {
       const rodape = [`<button onclick="fetch('/api/projetos/${p.id}/abrir',{method:'POST'})" title="Abrir a pasta deste vídeo no Explorer">📁 Abrir pasta</button>`];
       if (!ocupado) rodape.push(`<button class="excluir" onclick="excluirProjeto('${p.id}')" title="${p.tipo === 'cortes' ? 'Excluir só os cortes (mantém o vídeo longo) ou tudo' : 'Apagar este vídeo e a pasta dele (vai para a Lixeira)'}">🗑 Excluir</button>`);
       return `<div class="cartao">
+        <div class="cartao-miniatura">▶${p.miniatura ? `<img loading="lazy" alt="" src="/projetos/${p.id}/miniatura?v=${p.versao || ''}" onerror="this.remove()">` : ''}</div>
         <span class="status ${p.status}">${p.status === 'na-fila' && p.posicaoFila ? `Na fila (${p.posicaoFila}º)` : NOME_STATUS[p.status] || p.status}</span>
         <h3>${esc(p.titulo)}</h3>
         <div class="meta">${p.pasta}<br>${p.formato ? NOME_FORMATO[p.formato] + ' · ' : ''}${p.tipo === 'carrossel' ? '' : p.orientacao === 'horizontal' ? 'Horizontal 16:9 · ' : 'Vertical 9:16 · '}${p.tipo === 'cortes' ? (p.pecas.length ? p.pecas.length + ' corte(s)' : p.videos.length + ' vídeo(s) longo(s)') : p.tipo === 'carrossel' ? (p.pecas.length ? p.pecas.length + ' slide(s)' : 'post em imagens') : p.formato === 'animado' ? (p.materiais ? p.materiais + ' material(is)' : 'feito do zero') : p.videos.length + ' vídeo(s)'} · ${new Date(p.criadoEm).toLocaleDateString('pt-BR')}</div>
@@ -4917,10 +4946,8 @@ async function carregarLista() {
         <div class="cartao-fim"><div class="botoes">${acoes.join('')}</div><div class="cartao-rodape">${rodape.join('')}</div></div>
       </div>`;
     }).join(''));
-  // enquanto algum vídeo estiver sendo editado, atualiza a lista sozinha
-  if (lista.some(p => p.status === 'editando' || p.status === 'na-fila' || ['gravando', 'encerrando'].includes(p.aovivo?.status)) && naLista())
-    timerLista = setTimeout(() => carregarLista().catch(() => {}), 3000);
 }
+$('#busca-videos').addEventListener('input', desenharLista);
 // excluir um vídeo: a pasta inteira (original, editado, cortes, slides) vai para a Lixeira do Windows
 // projeto de cortes: escolher entre excluir SÓ os cortes (mantém o vídeo longo e a fala, para gerar cortes novos) ou tudo
 function excluirProjeto(id) {

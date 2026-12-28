@@ -36,6 +36,7 @@ import { criarAtualizacoes } from './atualizacoes.mjs';
 import { temPremium, infoKit, PASTA_PREMIUM, sincronizarFontes, listarJsonKit, lerJsonKit } from '../motor/premium.mjs';
 import { gerarPrevias } from '../motor/gerar-previas.mjs';
 import { planejarLimpeza, limpar as limparTemporarios } from './limpeza.mjs';
+import { combinaBusca, escolherFonteMiniatura, criarGeradorMiniaturas } from './miniaturas.mjs';
 import { envFastech } from '../motor/pasta-app.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -81,6 +82,7 @@ const editorCenas = criarEditorCenas({ RAIZ, pastaDoProjeto: (id) => pastaDoProj
 const midia = criarMidia({ pastaDoProjeto: (id) => pastaDoProjeto(id), log: (...a) => console.log(...a) });
 const editorTela = criarEditorTela({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
 const animados = criarRotasAnimado({ RAIZ, PROJETOS, pastaDoProjeto: (id) => pastaDoProjeto(id), slug: (t) => slug(t), ffmpeg }); // cortes em pé de animado + foto da thumbnail
+const miniaturas = criarGeradorMiniaturas({ ffmpegPath: () => ffmpeg() }); // miniatura dos cartões de Meus vídeos (interface\miniaturas.mjs)
 const revisao = criarRevisao({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, log: (...a) => console.log(...a) });
 aoVivo = criarAoVivo({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), editor, log: (...a) => console.log(...a) });
 // menu "Importar biblioteca": o Claude estuda vídeos de exemplo e cria um estilo de edição novo (projetos\estilo-<nome>\)
@@ -390,6 +392,8 @@ async function listarProjetos() {
       } catch { try { const cfg = JSON.parse(fs.readFileSync(path.join(pasta, 'edicao.json'), 'utf8')); if (cfg.cortes?.length) revisaoResumo = { sugeridos: cfg.cortes.filter((c) => !c.descartado).length, gerados: 0 }; } catch {} }
     }
     const pendentes = revisaoResumo ? revisaoResumo.sugeridos - revisaoResumo.gerados : 0;
+    const pecas = pecasDoProjeto(pasta, pedido);
+    const videosFonte = arquivos.filter(a => EXT_VIDEO.includes(path.extname(a).toLowerCase()) && a !== 'video_editado.mp4' && a !== pedido?.webcam?.arquivo);
     const status = ['editando', 'na-fila'].includes(ed?.status) ? ed.status
       : pedido?.revisar && pendentes > 0 && ed?.status !== 'erro' ? 'revisar'
       : temSaida ? 'pronto'
@@ -401,15 +405,17 @@ async function listarProjetos() {
       formato: pedido?.formato || null,
       orientacao: pedido?.orientacao || 'vertical',
       criadoEm: pedido?.criadoEm || st.birthtime.toISOString(),
-      videos: arquivos.filter(a => EXT_VIDEO.includes(path.extname(a).toLowerCase()) && a !== 'video_editado.mp4' && a !== pedido?.webcam?.arquivo),
+      videos: videosFonte,
       materiais: Array.isArray(pedido?.materiais) ? pedido.materiais.length : 0,
       editado: temSaida,
       tipo: pedido?.tipo || null,
       revisao: revisaoResumo,
       aovivo: pedido?.aovivo ? (() => { const e = aoVivo.estado(id); return e && { status: e.status, gravadoSeg: e.gravadoSeg, transcritoSeg: e.transcritoSeg, cortesACada: e.cortesACada, cortadoAte: e.cortadoAte, cortes: e.cortes }; })() : null,
-      pecas: pecasDoProjeto(pasta, pedido),
+      pecas,
       temVideoEditado: arquivos.includes('video_editado.mp4'),
       thumb: arquivos.includes('thumb.jpg') ? 'thumb.jpg' : null,
+      // cartão de Meus vídeos tem imagem para mostrar? (a imagem vem de /projetos/<id>/miniatura)
+      miniatura: !!escolherFonteMiniatura({ arquivos, pecas, videos: videosFonte }),
       status,
       temPedido: !!pedido,
       ultimaEtapa: ed?.etapas?.at(-1)?.texto || null,
@@ -791,7 +797,9 @@ const servidor = http.createServer(async (req, res) => {
 
     // ---------- API ----------
     if (rota === '/api/projetos' && req.method === 'GET') {
-      return json(res, 200, await listarProjetos());
+      const lista = await listarProjetos();
+      const busca = url.searchParams.get('busca');
+      return json(res, 200, busca ? lista.filter((p) => combinaBusca(p, busca)) : lista);
     }
 
     // cria a pasta video-<nome> e grava pedido.json + roteiro.txt
@@ -1375,6 +1383,24 @@ const servidor = http.createServer(async (req, res) => {
     if (m && req.method === 'GET') {
       const arq = path.join(pastaDoProjeto(m[1]), m[2]);
       return enviarArquivo(req, res, arq, url.searchParams.has('baixar') ? `${m[1]}${path.extname(m[2])}` : null);
+    }
+    // miniatura do cartão de Meus vídeos: thumb do usuário/slide direto; senão quadro do vídeo
+    // (editado, 1º corte ou fonte) gerado com ffmpeg em trabalho\miniatura.jpg, refeito se o vídeo mudar.
+    // Sem imagem possível = 404 e o cartão mostra só o fundo (nunca trava a tela).
+    m = rota.match(/^\/projetos\/([a-z0-9-]+)\/miniatura$/);
+    if (m && req.method === 'GET') {
+      const pasta = pastaDoProjeto(m[1]);
+      if (!pasta || !fs.existsSync(pasta)) { res.writeHead(404); return res.end(); }
+      const arquivos = await fsp.readdir(pasta).catch(() => []);
+      let pedido = null;
+      try { pedido = JSON.parse(await fsp.readFile(path.join(pasta, 'pedido.json'), 'utf8')); } catch {}
+      const videosFonte = arquivos.filter(a => EXT_VIDEO.includes(path.extname(a).toLowerCase()) && a !== 'video_editado.mp4' && a !== pedido?.webcam?.arquivo);
+      const fonte = escolherFonteMiniatura({ arquivos, pecas: pecasDoProjeto(pasta, pedido), videos: videosFonte });
+      if (!fonte) { res.writeHead(404); return res.end(); }
+      if (fonte.tipo === 'imagem') return enviarArquivo(req, res, path.join(pasta, fonte.arquivo));
+      const jpg = await miniaturas.garantir(pasta, fonte.arquivo);
+      if (!jpg) { res.writeHead(404); return res.end(); }
+      return enviarArquivo(req, res, jpg);
     }
 
     // ---------- arquivos da interface ----------
