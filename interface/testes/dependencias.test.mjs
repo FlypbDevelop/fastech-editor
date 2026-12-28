@@ -43,3 +43,17 @@ test('comModeloSaudavel: erro de arquivo estragado apaga, baixa e tenta de novo;
     /rede fora/);
   assert.equal(baixou, 1);
 });
+
+test('limparMarcadores: [CONFERIR] sai do texto da cena, colchete legítimo fica', async () => {
+  const { limparMarcadores, limparMarcadoresProfundo } = await import('../../motor/dependencias.mjs');
+  assert.equal(limparMarcadores('1962 [CONFERIR]'), '1962');
+  assert.equal(limparMarcadores('Nasceu cinza [CONFERIR] em 1962'), 'Nasceu cinza em 1962');
+  assert.equal(limparMarcadores('fato [ conferir ].'), 'fato.');
+  assert.equal(limparMarcadores('[CONFERIR]'), '');
+  assert.equal(limparMarcadores('Fonte [1] e [sic] ficam'), 'Fonte [1] e [sic] ficam');
+  assert.equal(limparMarcadores('sem marcador'), 'sem marcador');
+  const cenas = [{ tipo: 'numero', txt: '1962 [CONFERIR]', itens: [{ txt: 'a [CONFERIR]' }] }];
+  limparMarcadoresProfundo(cenas);
+  assert.equal(cenas[0].txt, '1962');
+  assert.equal(cenas[0].itens[0].txt, 'a');
+});

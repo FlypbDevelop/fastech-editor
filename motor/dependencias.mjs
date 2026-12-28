@@ -52,6 +52,25 @@ export function tamanhoVisto(info) {
   return girado ? [+r[2], +r[1]] : [+r[1], +r[2]];
 }
 
+/** Tira marcadores internos do roteiro (ex.: [CONFERIR], aviso para o usuário revisar um fato) de um texto que vai
+ *  para a tela. Só o marcador some: colchetes legítimos ("[1] fonte", "[sic]") ficam. Espaço/pontuação órfãos são
+ *  arrumados ("1962 [CONFERIR]" → "1962"; "fato [CONFERIR]." → "fato."). */
+export function limparMarcadores(texto) {
+  if (typeof texto !== 'string' || !/conferir/i.test(texto)) return texto;
+  return texto
+    .replace(/\s*\[\s*conferir[^\]]*\]\s*/gi, ' ')
+    .replace(/\s+([.,;:!?…])/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+/** Aplica limparMarcadores em todos os textos de um objeto/array (cenas do edicao.json), no lugar. */
+export function limparMarcadoresProfundo(valor) {
+  if (Array.isArray(valor)) { for (let i = 0; i < valor.length; i++) valor[i] = limparMarcadoresProfundo(valor[i]); return valor; }
+  if (valor && typeof valor === 'object') { for (const k of Object.keys(valor)) valor[k] = limparMarcadoresProfundo(valor[k]); return valor; }
+  return limparMarcadores(valor);
+}
+
 const req = createRequire(path.join(RAIZ, 'package.json'));
 const INSTALAR = 'Rode o "Instalar Fastech-Editor.bat" (dois cliques) e tente de novo.';
 // nos scripts de terminal: mostra a mensagem sem a "sujeira" do erro e fecha

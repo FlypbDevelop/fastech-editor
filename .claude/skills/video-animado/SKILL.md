@@ -22,6 +22,9 @@ O trabalho do Claude é **transformar o roteiro em cenas** no `edicao.json` — 
 1. Leia `pedido.json` e `roteiro.txt`: `fala` (narracao | nenhuma), `visual`, `duracao` (auto | 30 | 60 | 90 | 180 s),
    `chamadaFinal`, `musica`, `orientacao`, `legenda`, `materiais` (imagens em `materiais\`). **Olhe cada material**
    (Read na imagem) para saber o que é e onde encaixa.
+   **Marcadores internos do roteiro nunca vão para a tela**: `[CONFERIR]` (e avisos parecidos) é recado para o
+   usuário revisar um fato — não copie para texto de cena, título, lista, legenda nem selo. O fato em si entra
+   normalmente, só o marcador fica de fora.
 2. Escreva o roteiro das cenas (ver "Critério"). Se o roteiro for só um assunto, escreva você o conteúdo.
 3. Monte o `edicao.json`: `tipo: "animado"`, **`estilo`** (do pedido — ver "Estilo x roteiro" logo abaixo e "Estilos de edição"), **`transicao`** (do pedido, se não for null),
    `orientacao`, `visual` (só se vier no pedido), `selo` (assunto curto em MAIÚSCULAS), `progresso: true` (só no padrao),

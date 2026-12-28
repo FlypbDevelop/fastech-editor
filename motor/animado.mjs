@@ -192,7 +192,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { exigirFfmpeg, playwright, resolverPasta } from './dependencias.mjs';
+import { exigirFfmpeg, playwright, resolverPasta, limparMarcadores, limparMarcadoresProfundo } from './dependencias.mjs';
 import { aplicarMarca } from './marca.mjs';
 import { resolverPaleta, CORES, ICONES, PALETA_PADRAO, PALETAS, ESTILOS, ESTILO_PADRAO, TRANSICOES, TRANSICOES_MISTURA, TRANSICAO_PADRAO, FONTES_EXTRAS, ehArquivoIcone, ehNomeIcone } from './visuais.mjs';
 import { temPremium, PASTA_PREMIUM } from './premium.mjs';
@@ -206,6 +206,12 @@ const PASTA = resolverPasta(arg('pasta', '.'));
 // --config trabalho/x.json = outro edicao.json (o Editor de cenas desenha a prévia das mudanças sem gravar no edicao.json)
 const ARQ_CFG = arg('config') ? path.resolve(PASTA, arg('config')) : path.join(PASTA, 'edicao.json');
 const CFG = JSON.parse(fs.readFileSync(ARQ_CFG, 'utf8').replace(/^﻿/, ''));
+// rede de segurança: marcador interno do roteiro ([CONFERIR]) nunca aparece na tela, mesmo se o agente copiar
+// para o texto da cena. Vale para render e para a prévia do Editor de cenas (que usa este mesmo motor com --config).
+limparMarcadoresProfundo(CFG.cenas);
+if (CFG.selo) CFG.selo = limparMarcadores(CFG.selo);
+limparMarcadoresProfundo(CFG.carimbos);
+limparMarcadoresProfundo(CFG.capitulos);
 const ESTIMAR = tem('estimar'); // só calcula quantos pedaços faltam desenhar e o tempo (linha "ESTIMATIVA {json}")
 aplicarMarca(CFG); // cores, fontes e @ da marca (motor/marca.mjs) viram o padrão
 const TRAB = path.join(PASTA, 'trabalho');
