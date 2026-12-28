@@ -441,6 +441,17 @@
   .pe-barra div { height: 100%; width: 30%; background: linear-gradient(90deg, transparent, #5be7ff, transparent); animation: correr 1.4s ease-in-out infinite; }
   .pe-barra.parada div { animation: none; width: 100%; background: var(--verde); }
   .pe-barra.falhou div { animation: none; width: 100%; background: var(--vermelho); }
+  .pe-barra.determinada { height: 8px; border-radius: 99px; }
+  .pe-barra.determinada div { animation: none; background: linear-gradient(90deg, #00d4f5, #5be7ff); transition: width .6s ease; }
+  .pe-andamento { flex: none; display: grid; gap: 8px; }
+  .pe-andamento-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .pe-pct { font-size: 28px; font-weight: 800; color: #5be7ff; line-height: 1; }
+  .pe-falta { font-size: 12px; color: var(--texto-3); text-align: right; }
+  .pe-fases { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pe-fase { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--linha); color: var(--texto-3); }
+  .pe-fase.feita { color: var(--verde); border-color: var(--verde-borda); background: var(--verde-fundo); }
+  .pe-fase.atual { color: #5be7ff; border-color: rgba(0,229,255,.45); background: rgba(0,229,255,.08); }
+  .cartao .andamento b { color: #5be7ff; flex: none; }
   @keyframes correr { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
   .pe-etapas { overflow-y: auto; min-height: 120px; max-height: 40vh; display: grid; gap: 6px; align-content: start; padding-right: 4px; }
   .pe-etapa { display: grid; grid-template-columns: 52px 18px minmax(0,1fr); gap: 6px; font-size: 13px; color: var(--texto-2); line-height: 1.45; }
@@ -2529,7 +2540,12 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div><span class="status" id="pe-status"></span><h2 id="pe-titulo"></h2><div class="meta" id="pe-tempo"></div></div>
       <button class="botao fantasma" id="pe-fechar">Fechar ✕</button>
     </div>
-    <div class="pe-barra"><div></div></div>
+    <div class="pe-andamento escondido" id="pe-andamento">
+      <div class="pe-andamento-topo"><span class="pe-pct" id="pe-pct">0%</span><span class="pe-falta" id="pe-falta"></span></div>
+      <div class="pe-barra determinada" id="pe-barra-andamento"><div></div></div>
+      <div class="pe-fases" id="pe-fases"></div>
+    </div>
+    <div class="pe-barra" id="pe-barra"><div></div></div>
     <div class="pe-etapas" id="pe-etapas"></div>
     <div class="pe-resumo escondido" id="pe-resumo"></div>
     <div class="pe-erro escondido" id="pe-erro"></div>
@@ -4536,7 +4552,7 @@ const B = (() => {
         ${p.estilo?.descricao ? `<div class="meta">${esc(p.estilo.descricao)}</div>` : ''}
         ${p.status === 'baixando' ? `<div class="andamento"><div class="girando"></div><span>Baixando o vídeo de referência… ${p.baixando?.pct || 0}% (depois o Claude começa sozinho)</span></div>` : ''}
         ${p.status === 'erro-download' ? `<div class="meta" style="color:var(--vermelho)">${esc(p.baixando?.erro || 'O download não terminou (o programa foi fechado no meio?). Clone de novo pela área YouTube.')}</div>` : ''}
-        ${ocupado ? `<div class="andamento"><div class="girando"></div><span>${esc(resumirEtapa(p.ultimaEtapa || 'Começando…'))}</span></div>` : ''}
+        ${ocupado ? `<div class="andamento"><div class="girando"></div>${p.andamento ? `<b>${p.andamento.pct}%</b>` : ''}<span>${esc(resumirEtapa(p.ultimaEtapa || 'Começando…'))}</span></div>` : ''}
         <div class="botoes">${acoes.join('')}</div>
         ${excluir}
       </div>`;
@@ -4709,7 +4725,7 @@ const EB = (() => {
         ${x.baseDe && x.id ? `<div class="meta">Variação de ${esc(eb.lista.find(o => o.id === x.baseDe)?.nome || x.baseDe)}</div>` : ''}
         ${x.ajustes?.length ? `<ul class="eb-ajustes">${x.ajustes.slice(0, 3).map(a => `<li><b>${new Date(a.em).toLocaleDateString('pt-BR')}</b> ${esc(a.texto.slice(0, 110))}${a.texto.length > 110 ? '…' : ''}</li>`).join('')}</ul>` : ''}
         ${!x.exemplo && !temPrevia && !ocupado ? '<div class="meta">Sem vídeo de exemplo ainda (o próximo ajuste gera um).</div>' : ''}
-        ${ocupado ? `<div class="andamento"><div class="girando"></div><span>${esc(resumirEtapa(x.ultimaEtapa || 'Começando…'))}</span></div>` : ''}
+        ${ocupado ? `<div class="andamento"><div class="girando"></div>${x.andamento ? `<b>${x.andamento.pct}%</b>` : ''}<span>${esc(resumirEtapa(x.ultimaEtapa || 'Começando…'))}</span></div>` : ''}
         <div class="botoes">${acoes.join('')}</div>
         ${podeExcluir ? `<div class="cartao-rodape"><span></span><button class="excluir" data-excluir="${esc(x.id || x.pasta)}" title="Tirar este estilo da biblioteca">🗑 Excluir</button></div>` : ''}
       </div>`;
@@ -4897,7 +4913,7 @@ async function carregarLista() {
         <h3>${esc(p.titulo)}</h3>
         <div class="meta">${p.pasta}<br>${p.formato ? NOME_FORMATO[p.formato] + ' · ' : ''}${p.tipo === 'carrossel' ? '' : p.orientacao === 'horizontal' ? 'Horizontal 16:9 · ' : 'Vertical 9:16 · '}${p.tipo === 'cortes' ? (p.pecas.length ? p.pecas.length + ' corte(s)' : p.videos.length + ' vídeo(s) longo(s)') : p.tipo === 'carrossel' ? (p.pecas.length ? p.pecas.length + ' slide(s)' : 'post em imagens') : p.formato === 'animado' ? (p.materiais ? p.materiais + ' material(is)' : 'feito do zero') : p.videos.length + ' vídeo(s)'} · ${new Date(p.criadoEm).toLocaleDateString('pt-BR')}</div>
         ${p.aovivo ? `<div class="av-linha ${p.aovivo.status}"><span class="ponto-vivo"></span>${AV.resumo(p.aovivo)}</div>` : ''}
-        ${ocupado ? `<div class="andamento"><div class="girando"></div><span>${esc(resumirEtapa(p.ultimaEtapa || 'Começando…'))}</span></div>` : ''}
+        ${ocupado ? `<div class="andamento"><div class="girando"></div>${p.andamento ? `<b>${p.andamento.pct}%</b>` : ''}<span>${esc(resumirEtapa(p.ultimaEtapa || 'Começando…'))}</span></div>` : ''}
         <div class="cartao-fim"><div class="botoes">${acoes.join('')}</div><div class="cartao-rodape">${rodape.join('')}</div></div>
       </div>`;
     }).join(''));
@@ -5193,8 +5209,28 @@ async function atualizarEdicao() {
   st.textContent = status === 'na-fila' && e.posicaoFila > 1 ? `Na fila (${e.posicaoFila}º) — espera o vídeo da frente` : NOME_STATUS[status] || status;
   $('#pe-tempo').textContent = (e.inicio ? `Começou às ${hora(e.inicio)} · ${duracao((e.fim || Date.now()) - e.inicio)}${e.fim ? '' : ' até agora'}` : '')
     + (ocupado && e.previsto?.segundos ? ` · costuma levar ~${minutos(e.previsto.segundos)}` : '');
-  $('.pe-barra').className = 'pe-barra' + (ocupado ? '' : status === 'erro' ? ' falhou' : ' parada');
-  $('.pe-barra').style.display = e.status ? '' : 'none';
+  const and = e.andamento;
+  $('#pe-andamento').classList.toggle('escondido', !and);
+  $('#pe-barra').style.display = and || !e.status ? 'none' : '';
+  $('#pe-barra').className = 'pe-barra' + (ocupado ? '' : status === 'erro' ? ' falhou' : ' parada');
+  if (and) {
+    $('#pe-pct').textContent = and.pct + '%';
+    $('#pe-pct').style.color = status === 'erro' ? 'var(--vermelho)' : status === 'pronto' ? 'var(--verde)' : '';
+    const barraAnd = $('#pe-barra-andamento');
+    barraAnd.className = 'pe-barra determinada' + (status === 'erro' ? ' falhou' : status === 'pronto' ? ' parada' : '');
+    barraAnd.firstElementChild.style.width = and.pct + '%';
+    const NOMES_FASE = { preparar: 'Preparar', ia: 'IA montando', gerar: 'Gerar', conferir: 'Conferir' };
+    const idxAtual = and.fases.indexOf(and.fase);
+    $('#pe-fases').innerHTML = and.fases.map((f, i) =>
+      `<span class="pe-fase ${status === 'pronto' || i < idxAtual ? 'feita' : i === idxAtual ? 'atual' : ''}">${status === 'pronto' || i < idxAtual ? '✔ ' : ''}${NOMES_FASE[f]}</span>`).join('');
+    $('#pe-falta').textContent = status === 'pronto' ? 'Vídeo pronto!'
+      : status === 'erro' ? 'Parou aqui'
+      : status === 'na-fila' ? (and.restanteSegundos ? `Na fila · costuma levar ~${minutos(and.restanteSegundos)}` : 'Na fila')
+      : and.fonte === 'motor' ? `Etapa ${and.faseNome} · porcentagem real do motor${and.restanteSegundos ? ` · falta ~${minutos(and.restanteSegundos)}` : ''}`
+      : and.restanteSegundos > 0 ? `Etapa ${and.faseNome} · falta ~${minutos(and.restanteSegundos)} (estimativa pelo seu histórico)`
+      : and.previstoSegundos ? `Etapa ${and.faseNome} · já passou do tempo que costuma levar, mas está andando`
+      : `Etapa ${and.faseNome} · sem histórico ainda para estimar o tempo`;
+  }
 
   // etapas novas (só acrescenta, para não pular a rolagem)
   const caixa = $('#pe-etapas'), etapas = e.etapas || [];

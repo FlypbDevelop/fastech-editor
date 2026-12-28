@@ -118,6 +118,12 @@
   (até 300; na 1ª vez começa com as edições guardadas nos `claude.json`). `GET /api/projetos/<id>/previsto[?ajuste=1]` = mediana das
   últimas 8 que deram certo do mesmo tipo → aparece na tela "Pedido salvo" e no painel durante a edição ("costuma levar ~X").
   O custo é só referência: no plano Pro/Max ele sai da cota da conta, não é cobrado à parte.
+- **Andamento com porcentagem** (`interface\andamento.mjs`, desde a 1.8.0): o painel da edição e os
+  cartões mostram as etapas Preparar → IA montando → Gerar → Conferir, a porcentagem geral e quanto
+  falta. Na preparação a porcentagem é a real do motor (`PROGRESSO` do Whisper/fundo/imagem); depois
+  é estimativa pelo histórico acima, presa à faixa da etapa e nunca 100% antes de terminar. Sem
+  histórico, mostra só o piso da etapa. Tudo local, sem conta nem assinatura. Testes em
+  `interface\testes\andamento.test.mjs`.
 - **Banco de mídia** (menu, seção Áudio) e **🎬 Editor de cenas** (Meus vídeos, vídeos animados): ver `.claude\docs\midia.md` e `editor-tela.md`.
 - **Narração por IA** (Vídeo animado → Voz → "Voz de IA", desde a 1.5.0): vozes Microsoft pt-BR
   (Francisca, Antonio, Thalita) via pacote npm `msedge-tts` — grátis, sem chave, **precisa de internet**
