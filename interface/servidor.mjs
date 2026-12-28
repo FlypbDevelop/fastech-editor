@@ -6,7 +6,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, spawn, spawnSync } from 'node:child_process';
-import { ffmpeg } from '../motor/dependencias.mjs';
+import { ffmpeg, idLivre } from '../motor/dependencias.mjs';
 import { listarFontes, lerNomes, registrar, baixarGoogle, PASTA_FONTES, FONTE_PADRAO } from '../motor/fontes.mjs';
 import { aprimorarVoz } from '../motor/voz.mjs';
 import { lerBiblioteca, importarSom, atualizarSom, tirarDoCatalogo, PASTA_SONS, EXT_AUDIO as EXT_SONS, LIMITES as LIMITES_SONS } from '../motor/sons.mjs';
@@ -733,8 +733,7 @@ const servidor = http.createServer(async (req, res) => {
       const titulo = String(d.titulo || '').trim();
       const base = slug(titulo);
       if (!base) return json(res, 400, { erro: 'Dê um nome para a narração.' });
-      let id = base, n = 2;
-      while (fs.existsSync(pastaDaVoz(id))) id = `${base}-${n++}`;
+      const id = idLivre(base, (x) => fs.existsSync(pastaDaVoz(x)));
       const pasta = pastaDaVoz(id);
       await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });
       await fsp.writeFile(path.join(pasta, 'voz.json'), JSON.stringify({ titulo, id, original: null, status: 'enviando', criadoEm: new Date().toISOString() }, null, 1), 'utf8');
@@ -1025,8 +1024,7 @@ const servidor = http.createServer(async (req, res) => {
       const ajuste = String(d.ajuste || '').trim().slice(0, 2000);
       if (!ajuste) return json(res, 400, { erro: 'Escreva o que você quer mudar no estilo.' });
       const novaPasta = async (base, pedido, estilo) => {
-        let id = base, n = 2;
-        while (fs.existsSync(pastaDoEstilo(id))) id = `${base}-${n++}`;
+        const id = idLivre(base, (x) => fs.existsSync(pastaDoEstilo(x)));
         await fsp.mkdir(path.join(pastaDoEstilo(id), 'trabalho'), { recursive: true });
         await fsp.writeFile(path.join(pastaDoEstilo(id), 'pedido.json'), JSON.stringify({ ...pedido, id, criadoEm: new Date().toISOString() }, null, 1), 'utf8');
         if (estilo) await fsp.writeFile(path.join(pastaDoEstilo(id), 'estilo.json'), JSON.stringify(estilo, null, 1), 'utf8');
@@ -1053,8 +1051,7 @@ const servidor = http.createServer(async (req, res) => {
       const titulo = String(d.nome || '').trim().slice(0, 60), descricao = String(d.descricao || '').trim().slice(0, 4000);
       if (!slug(titulo)) return json(res, 400, { erro: 'Dê um nome para o estilo.' });
       if (descricao.length < 15) return json(res, 400, { erro: 'Descreva o estilo com um pouco mais de detalhe (cores, letras, ritmo, cenas…).' });
-      let id = slug(titulo), n = 2;
-      while (fs.existsSync(pastaDoEstilo(id))) id = `${slug(titulo)}-${n++}`;
+      const id = idLivre(slug(titulo), (x) => fs.existsSync(pastaDoEstilo(x)));
       await fsp.mkdir(path.join(pastaDoEstilo(id), 'trabalho'), { recursive: true });
       const pedido = { tipo: 'estilo', titulo, id, doPrompt: true, observacoes: descricao, videos: [], status: 'aguardando', criadoEm: new Date().toISOString() };
       await fsp.writeFile(path.join(pastaDoEstilo(id), 'pedido.json'), JSON.stringify(pedido, null, 1), 'utf8');
@@ -1091,8 +1088,7 @@ const servidor = http.createServer(async (req, res) => {
       const titulo = String(d.titulo || '').trim();
       const base = slug(titulo);
       if (!base) return json(res, 400, { erro: 'Dê um nome para o estilo.' });
-      let id = base, n = 2;
-      while (fs.existsSync(pastaDoEstilo(id))) id = `${base}-${n++}`;
+      const id = idLivre(base, (x) => fs.existsSync(pastaDoEstilo(x)));
       const pasta = pastaDoEstilo(id);
       await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });
       const pedido = { tipo: 'estilo', titulo, id, observacoes: String(d.observacoes || '').slice(0, 4000), videos: [], status: 'enviando', criadoEm: new Date().toISOString() };
@@ -1109,8 +1105,7 @@ const servidor = http.createServer(async (req, res) => {
       const original = String(d.titulo || '').trim().slice(0, 120) || 'vídeo do YouTube';
       const titulo = `Estilo de "${original.slice(0, 50)}"`;
       const base = slug('clone ' + original).slice(0, 40).replace(/-+$/, '') || 'clone';
-      let id = base, n = 2;
-      while (fs.existsSync(pastaDoEstilo(id))) id = `${base}-${n++}`;
+      const id = idLivre(base, (x) => fs.existsSync(pastaDoEstilo(x)));
       const pasta = pastaDoEstilo(id), arqPedido = path.join(pasta, 'pedido.json');
       await fsp.mkdir(path.join(pasta, 'trabalho'), { recursive: true });
       const ate = Number(d.ate) > 0 ? Math.min(600, Number(d.ate)) : null;
@@ -1433,8 +1428,25 @@ function abrirInterface() {
   if (ARGS.includes('--navegador')) return abrirNoNavegadorPadrao(end);
   abrirJanela(`${end}/?janela=1`, { log: console.log });
 }
+// A última instalação terminou com erro e o instalador mudou depois disso (chegou numa atualização)? Roda ele de novo por trás,
+// escondido: conserta sozinho o que a versão nova corrige (ex.: modelo do Whisper estragado) sem o cliente rodar o .bat.
+// Roda 1 vez por atualização: ele regrava o instalacao.json, que fica mais novo que o instalar.mjs.
+function reconferirInstalacao() {
+  try {
+    const arqInst = path.join(RAIZ, 'motor', 'instalacao.json'), script = path.join(RAIZ, 'motor', 'instalar.mjs');
+    if (!fs.existsSync(arqInst) || !fs.existsSync(script)) return;
+    const inst = JSON.parse(fs.readFileSync(arqInst, 'utf8'));
+    if (!inst?.erros?.length || fs.statSync(script).mtimeMs <= fs.statSync(arqInst).mtimeMs) return;
+    console.log('  A última instalação teve erro: conferindo de novo por trás com a versão nova...');
+    const p = spawn(process.execPath, [script], { cwd: RAIZ, windowsHide: true, stdio: 'ignore' });
+    p.on('close', (c) => console.log(c === 0 ? '  Instalação conferida: tudo certo.' : '  A conferência da instalação ainda achou problema (motor\\instalacao.json).'));
+    p.on('error', () => {});
+  } catch {}
+}
+
 servidor.listen(PORTA, '127.0.0.1', () => {
   try { const n = sincronizarFontes(); if (n) console.log(`  Kit Premium: ${n} fontes copiadas para a biblioteca.`); } catch {}
+  reconferirInstalacao();
   console.log(`\n  Fastech-Editor rodando em http://localhost:${PORTA}\n  ${MODO_JANELA ? '(fecha junto com a janela do programa)' : '(feche esta janela para desligar)'}\n`);
   abrirInterface();
 });
