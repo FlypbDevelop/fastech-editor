@@ -216,7 +216,7 @@ async function listarImportacoes() {
       embutido: !!pedido.embutido, baseDe: pedido.baseDe || null, doPrompt: !!pedido.doPrompt,
       origem: pedido.origem || null, baixando: dl ? { pct: Math.round(dl.pct || 0), erro: dl.erro || null } : null,
       estilo, pronto, status, criadoEm: pedido.criadoEm || (await fsp.stat(pasta)).birthtime.toISOString(),
-      ultimaEtapa: ed?.etapas?.at(-1)?.texto || null, posicaoFila: ed?.posicaoFila || 0,
+      ultimaEtapa: ed?.etapas?.at(-1)?.texto || null, posicaoFila: ed?.posicaoFila || 0, andamento: ed?.andamento || null,
       versao: pronto ? Math.round(fs.statSync(path.join(pasta, 'exemplo.mp4')).mtimeMs) : 0,
     });
   }
@@ -263,7 +263,7 @@ async function listarBiblioteca() {
   const pastas = pastasPorEstilo();
   const estado = (pastaId) => {
     const ed = pastaId ? criadorEstilos.estado(pastaId) : null;
-    return { status: ed?.status || null, ultimaEtapa: ed?.etapas?.at(-1)?.texto || null, posicaoFila: ed?.posicaoFila || 0, resumo: ed?.status === 'pronto' ? ed.resumo || null : null };
+    return { status: ed?.status || null, ultimaEtapa: ed?.etapas?.at(-1)?.texto || null, posicaoFila: ed?.posicaoFila || 0, andamento: ed?.andamento || null, resumo: ed?.status === 'pronto' ? ed.resumo || null : null };
   };
   const lista = Object.entries(ESTILOS).map(([id, x]) => {
     const pastaId = pastas.get(id)?.pasta || null;
@@ -414,6 +414,7 @@ async function listarProjetos() {
       temPedido: !!pedido,
       ultimaEtapa: ed?.etapas?.at(-1)?.texto || null,
       posicaoFila: ed?.posicaoFila || 0,
+      andamento: ed?.andamento || null,
       versao: temSaida ? Math.round(fs.statSync(path.join(pasta, saida)).mtimeMs) : 0,
     });
   }

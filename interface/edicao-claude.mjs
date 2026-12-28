@@ -24,6 +24,7 @@ import { MODELOS, ESFORCOS, resolver, argsModelo, esforcoSuportado, escolha as e
 import { MOTORES, escolhaIA, resolverMotor, resolverModeloOpenCode } from './ia-escolha.mjs';
 import { infoOpenCode, rodarOpenCode, traduzirErroOpenCode } from './opencode.mjs';
 import { PASTA_PREMIUM, temPremium, infoKit } from '../motor/premium.mjs';
+import { andamento } from './andamento.mjs';
 export { MODELOS };
 
 // opcoes (para usar o mesmo motor em outras tarefas, ex.: "Importar biblioteca" = criar um estilo novo):
@@ -502,7 +503,8 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     // estado para a tela (com a posição na fila)
     estado(id) {
       const e = ler(id); if (!e) return null;
-      return { ...e, posicaoFila: e.status === 'na-fila' ? fila.indexOf(id) + 1 + (rodando ? 1 : 0) : 0, previsto: ['editando', 'na-fila'].includes(e.status) ? previsto(id, !!e.ajuste) : null };
+      const prev = ['editando', 'na-fila'].includes(e.status) ? previsto(id, !!e.ajuste) : null;
+      return { ...e, posicaoFila: e.status === 'na-fila' ? fila.indexOf(id) + 1 + (rodando ? 1 : 0) : 0, previsto: prev, andamento: andamento(e, prev) };
     },
     previsto,
     status(id) { const e = ler(id); return e?.status || null; },
