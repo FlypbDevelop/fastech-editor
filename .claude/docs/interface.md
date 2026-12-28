@@ -124,6 +124,14 @@
   é estimativa pelo histórico acima, presa à faixa da etapa e nunca 100% antes de terminar. Sem
   histórico, mostra só o piso da etapa. Tudo local, sem conta nem assinatura. Testes em
   `interface\testes\andamento.test.mjs`.
+- **Meus vídeos com busca e miniaturas** (`interface\miniaturas.mjs`, desde a 1.9.0): campo de
+  busca pelo nome/título (sem acento, palavra por palavra; filtro na tela e também
+  `GET /api/projetos?busca=`) e miniatura em cada cartão — thumb do usuário ou 1º slide direto,
+  senão um quadro do vídeo editado/1º corte/fonte extraído com o ffmpeg em
+  `trabalho\miniatura.jpg` (`GET /projetos/<id>/miniatura`), refeito só quando o vídeo muda,
+  no máximo 2 gerações ao mesmo tempo. Falha de miniatura = cartão sem imagem, nunca trava a
+  tela. O andamento com porcentagem nos cartões continua. Testes em
+  `interface\testes\miniaturas.test.mjs`.
 - **Banco de mídia** (menu, seção Áudio) e **🎬 Editor de cenas** (Meus vídeos, vídeos animados): ver `.claude\docs\midia.md` e `editor-tela.md`.
 - **Narração por IA** (Vídeo animado → Voz → "Voz de IA", desde a 1.5.0): vozes Microsoft pt-BR
   (Francisca, Antonio, Thalita) via pacote npm `msedge-tts` — grátis, sem chave, **precisa de internet**
