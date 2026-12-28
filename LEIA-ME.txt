@@ -60,3 +60,5 @@ ORIGEM
   (github.com/o-dev-oculto/volktra-editor), de O Dev Oculto. O Kit Premium
   opcional continua compativel ocupando a mesma pasta premium (troque a
   pasta inteira; a Biblioteca Fastech deste fork nao e o Kit Premium).
+  O programa e software livre sob a licenca AGPL-3.0 (arquivo LICENSE);
+  o Kit Premium do criador e opcional, pago e nao faz parte dessa licenca.

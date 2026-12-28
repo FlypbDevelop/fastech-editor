@@ -58,6 +58,7 @@ legenda palavra a palavra, textos que pulam, zoom, efeitos sonoros, música, cor
 - [Privacidade e segurança](#privacidade-e-segurança)
 - [Atualizações](#atualizações)
 - [Problemas comuns](#problemas-comuns)
+- [Licença](#licença)
 - [Licenças de terceiros](#licenças-de-terceiros)
 
 ---
@@ -782,6 +783,20 @@ No PowerShell use `npm.cmd` e `npx.cmd` em vez de `npm` e `npx`.
 </details>
 
 ---
+
+## Licença
+
+O Fastech-Editor é software livre, distribuído sob a **GNU Affero General Public License v3.0
+(AGPL-3.0)** — o texto completo está no arquivo [`LICENSE`](LICENSE) deste repositório.
+
+Ele é baseado no [VolktraEditor](https://github.com/o-dev-oculto/volktra-editor), de O Dev Oculto,
+com modificações feitas neste fork (identidade, OpenCode como motor de IA, narração por IA, Biblioteca
+Fastech e Editor de Cenas). O código-fonte completo está disponível neste repositório, como a
+licença pede. A Biblioteca Fastech própria, que vem na pasta `premium\`, também está sob a mesma
+licença.
+
+O **Kit Premium** do criador é opcional, pago e **não** faz parte desta licença: quem compra usa
+pelos termos do criador, e ele continua compatível com o programa ocupando a pasta `premium\`.
 
 ## Licenças de terceiros
 
