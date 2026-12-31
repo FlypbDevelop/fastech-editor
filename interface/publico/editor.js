@@ -206,7 +206,7 @@ const ED = (() => {
     linhaDoTempo();
   }
   function cortar() {
-    if (!S.marca || !(S.marca[1] > S.marca[0] + 0.1)) { alert('Marque o começo (I) e o fim (O) do trecho que quer cortar.'); return; }
+    if (!S.marca || !(S.marca[1] > S.marca[0] + 0.1)) { avisarFastech('Marque o começo (I) e o fim (O) do trecho que quer cortar.'); return; }
     guardar(); S.cortes.push([S.marca[0], S.marca[1]]); S.cortes.sort((a, b) => a[0] - b[0]); S.marca = null; S.sel = null; tudo();
   }
   function apagarSel() {
@@ -219,14 +219,14 @@ const ED = (() => {
   }
   async function aplicar() {
     const tempo = S.cortes.reduce((s, [a, b]) => s + b - a, 0);
-    if (!confirm(`Aplicar as alterações e gerar o vídeo de novo?\n\nRoda no seu computador, sem o Claude${S.cortes.length ? ` · ${S.cortes.length} trecho(s) cortado(s) (${tempo.toFixed(1)} s)` : ''}.\nO vídeo pronto atual só é trocado no fim.`)) return;
+    if (!await confirmarFastech(`Aplicar as alterações e gerar o vídeo de novo?\n\nRoda no seu computador, sem o Claude${S.cortes.length ? ` · ${S.cortes.length} trecho(s) cortado(s) (${tempo.toFixed(1)} s)` : ''}.\nO vídeo pronto atual só é trocado no fim.`)) return;
     const correcoes = {}; for (const [i, w] of Object.entries(S.correcoes)) correcoes[i] = w;
     const corpo = { carimbos: S.carimbos, sons: S.sons, correcoes, zoomInicio: S.zoomInicio, legenda: { y: S.legY, tamanho: S.legTam }, cortar: S.cortes };
     // solta o vídeo da prévia: o Windows não deixa trocar um arquivo aberto (o vídeo-fonte pode ser refeito)
     v().pause(); v().removeAttribute('src'); v().dataset.src = ''; v().load();
     await new Promise((ok) => setTimeout(ok, 400));
     const r = await fetch(`/api/projetos/${id}/editor/aplicar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
-    const d = await r.json(); if (!r.ok) return alert(d.erro);
+    const d = await r.json(); if (!r.ok) return avisarFastech(d.erro);
     E.job = d; hist = []; acompanhar();
   }
   async function acompanhar() {
@@ -268,8 +268,8 @@ const ED = (() => {
     $e('#ed-zoom-linha').value = pps;
     tudo();
   }
-  function fechar(forcar = false) {
-    if (!forcar && sujo() && !confirm('Fechar sem aplicar as alterações?')) return;
+  async function fechar(forcar = false) {
+    if (!forcar && sujo() && !await confirmarFastech('Fechar sem aplicar as alterações?')) return;
     cancelAnimationFrame(raf); clearTimeout(timerJob); v().pause();
     document.querySelector('#m-editor').classList.add('escondido'); id = null;
     if (typeof naLista === 'function' && naLista()) carregarLista();
@@ -284,7 +284,7 @@ const ED = (() => {
     $e('#ed-in').onclick = () => marcar('in'); $e('#ed-out').onclick = () => marcar('out'); $e('#ed-cortar').onclick = cortar;
     $e('#ed-desfazer').onclick = desfazer;
     $e('#ed-aplicar').onclick = aplicar;
-    $e('#ed-descartar').onclick = () => { if (confirm('Descartar todas as alterações?')) carregar(); };
+    $e('#ed-descartar').onclick = async () => { if (await confirmarFastech('Descartar todas as alterações?')) carregar(); };
     $e('#ed-zoom-linha').oninput = (e) => { const t = v().currentTime; pps = +e.target.value; linhaDoTempo(); $e('#ed-rolagem').scrollLeft = t * pps - $e('#ed-rolagem').clientWidth / 2; };
     // linha do tempo: clicar = ir; arrastar texto = mover; arrastar a ponta = duração
     $e('#ed-faixas').addEventListener('pointerdown', (e) => {
