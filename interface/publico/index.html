@@ -1954,6 +1954,51 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       </div>
     </div>
 
+
+    <div class="bloco largo" id="tv-bloco" style="margin-top:26px">
+      <h2>Trocar o narrador de um projeto</h2>
+      <p class="dica">O vídeo ficou bom, mas a voz não agradou? Escolha outra voz aqui, ouça, compare com a narração atual e <b>salve</b> no projeto — o vídeo não muda ainda. Depois, no <b>Editor de cenas</b> do projeto, clique em <b>Aplicar narração salva</b>: as cenas e a legenda acompanham a fala nova sozinhas, sem pedir nada à IA.</p>
+      <div class="rotulo">Projeto (vídeo animado)</div>
+      <select class="campo" id="tv-projeto" style="max-width:520px"></select>
+      <p class="dica" id="tv-info" style="margin-top:10px"></p>
+      <div id="tv-form" class="escondido">
+        <div class="rotulo" style="margin-top:14px">Fonte da voz nova</div>
+        <div class="atalhos unico" id="tv-motor" style="margin-top:0">
+          <button class="chip sel" data-v="microsoft" title="Vozes da Microsoft, qualidade máxima, precisa de internet na hora de gerar">Microsoft (online)</button>
+          <button class="chip" data-v="local" title="Voz gerada no seu computador, sem internet depois de baixar o modelo">Voz local (offline)</button>
+        </div>
+        <div class="rotulo" style="margin-top:14px">Voz nova</div>
+        <div class="atalhos unico" id="tv-voz-ms" style="margin-top:0">
+          <button class="chip sel" data-v="pt-BR-FranciscaNeural">Francisca (feminina)</button>
+          <button class="chip" data-v="pt-BR-AntonioNeural">Antonio (masculina)</button>
+          <button class="chip" data-v="pt-BR-ThalitaMultilingualNeural">Thalita (feminina)</button>
+        </div>
+        <div class="atalhos unico escondido" id="tv-voz-local" style="margin-top:0">
+          <button class="chip sel" data-v="F1">F1 (feminina)</button><button class="chip" data-v="F2">F2 (feminina)</button><button class="chip" data-v="F3">F3 (feminina)</button><button class="chip" data-v="F4">F4 (feminina)</button><button class="chip" data-v="F5">F5 (feminina)</button>
+          <button class="chip" data-v="M1">M1 (masculina)</button><button class="chip" data-v="M2">M2 (masculina)</button><button class="chip" data-v="M3">M3 (masculina)</button><button class="chip" data-v="M4">M4 (masculina)</button><button class="chip" data-v="M5">M5 (masculina)</button>
+        </div>
+        <div class="rotulo" style="margin-top:14px">Velocidade da fala</div>
+        <div class="faixa" style="max-width:420px"><input type="range" id="tv-velocidade" min="-20" max="30" step="5" value="0"><output id="tv-velocidade-txt">normal</output></div>
+        <div style="margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <button class="botao fantasma" id="tv-previa" type="button">▶ Ouvir prévia</button>
+          <audio id="tv-previa-audio" controls class="escondido" style="height:36px;flex:1;min-width:220px;max-width:360px"></audio>
+          <button class="botao" id="tv-gerar" type="button">Gerar narração nova</button>
+          <span class="erro-msg" id="tv-erro"></span>
+        </div>
+        <div id="tv-comparar" class="escondido" style="margin-top:18px">
+          <div class="rotulo">Compare: narração atual × nova</div>
+          <div style="display:grid;gap:10px;max-width:640px">
+            <label style="display:flex;align-items:center;gap:12px"><span style="min-width:150px" id="tv-atual-nome">Atual</span><audio id="tv-atual-audio" controls style="height:36px;flex:1"></audio></label>
+            <label style="display:flex;align-items:center;gap:12px"><span style="min-width:150px" id="tv-nova-nome">Nova</span><audio id="tv-nova-audio" controls style="height:36px;flex:1"></audio></label>
+          </div>
+          <div style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <button class="botao" id="tv-salvar" type="button">Salvar no projeto</button>
+            <span class="dica" id="tv-salva-info" style="margin:0"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <h2 style="font-size:18px;margin:34px 0 12px">Minhas vozes aprimoradas</h2>
     <div class="vozes" id="v-lista"></div>
   </section>
@@ -2993,7 +3038,7 @@ function irPara(tela) {
   $$('.menu-item[data-tela]').forEach(b => b.classList.toggle('ativo', b.dataset.tela === tela));
   $$('.tela').forEach(t => t.classList.toggle('ativa', t.id === 'tela-' + tela));
   if (tela === 'lista') { reiniciarEntrada($('#grade')); carregarLista(); }
-  if (tela === 'voz') V.carregarVozes();
+  if (tela === 'voz') { V.carregarVozes(); V.carregarTrocarVoz(); }
   if (tela === 'sons' && typeof SN !== 'undefined') SN.abrir(); else if (typeof SN !== 'undefined') SN.parar();
   if (tela === 'biblioteca') { reiniciarEntrada($('#b-grade')); B.carregar(); }
   if (tela === 'estilos') { reiniciarEntrada($('#eb-grade')); EB.carregar(); }
@@ -4357,7 +4402,106 @@ const V = (() => {
     $('#v-aprimorar span').textContent = 'Aprimorar voz';
     desenharArquivo(); botao();
   }
-  return { carregarVozes, receber };
+
+  // ----- trocar o narrador de um projeto (gera/compara/salva aqui; aplica no Editor de cenas) -----
+  const TV = { id: null, estado: null, ocupado: false };
+  const tvMotor = () => valorUnico($('#tv-motor')) || 'microsoft';
+  const tvVoz = () => valorUnico(tvMotor() === 'local' ? $('#tv-voz-local') : $('#tv-voz-ms'));
+  $$('#tv-motor .chip').forEach(c => c.addEventListener('click', () => {
+    $('#tv-voz-ms').classList.toggle('escondido', tvMotor() !== 'microsoft');
+    $('#tv-voz-local').classList.toggle('escondido', tvMotor() !== 'local');
+  }));
+  $('#tv-velocidade').oninput = e => { const v = +e.target.value; $('#tv-velocidade-txt').textContent = v === 0 ? 'normal' : (v > 0 ? '+' : '') + v + '%'; };
+  function tvDesenhar() {
+    const e = TV.estado, info = $('#tv-info');
+    $('#tv-form').classList.toggle('escondido', !e);
+    if (!e) { info.textContent = ''; return; }
+    if (!e.temTexto) {
+      info.innerHTML = 'Esse projeto não tem o texto falado guardado (sem roteiro e sem fala reconhecida), então não dá para gerar outra narração dele.';
+      $('#tv-form').classList.add('escondido'); return;
+    }
+    info.innerHTML = e.atual
+      ? `Narração atual: <b>${esc(e.atual.voz)}</b> · ${tempo(e.atual.duracao)}${e.salva ? ` · já tem narração nova salva (<b>${esc(e.salva.nome)}</b>, ${tempo(e.salva.duracao)}) esperando aplicar no Editor de cenas` : ''}`
+      : 'Esse projeto ainda não tem narração: a voz nova entra como a primeira.';
+    const nova = e.candidata || e.salva;
+    $('#tv-comparar').classList.toggle('escondido', !nova);
+    if (nova) {
+      $('#tv-atual-nome').textContent = e.atual ? `Atual · ${tempo(e.atual.duracao)}` : 'Atual (sem narração)';
+      $('#tv-atual-audio').src = e.atual?.url || '';
+      $('#tv-atual-audio').style.display = e.atual ? '' : 'none';
+      $('#tv-nova-nome').textContent = `Nova · ${nova.nome} · ${tempo(nova.duracao)}`;
+      $('#tv-nova-audio').src = nova.url;
+      $('#tv-salvar').disabled = TV.ocupado || !e.candidata;
+      $('#tv-salva-info').textContent = e.salva && !e.candidata
+        ? '✓ Salva no projeto. Agora abra o Editor de cenas dele e clique em "Aplicar narração salva".'
+        : 'Gostou? Salve no projeto — o vídeo só muda quando você aplicar no Editor de cenas.';
+    }
+  }
+  async function tvCarregarEstado() {
+    TV.id = $('#tv-projeto').value || null; TV.estado = null; $('#tv-erro').textContent = '';
+    if (!TV.id) { tvDesenhar(); return; }
+    try {
+      const r = await fetch(`/api/projetos/${TV.id}/narrador`); const d = await r.json();
+      if (!r.ok) throw new Error(d.erro);
+      TV.estado = d;
+      if (d.vozAtual) { // começa na voz atual do projeto, para trocar a partir dela
+        escolherUnico($('#tv-motor'), d.vozAtual.motor === 'local' ? 'local' : 'microsoft');
+        $('#tv-voz-ms').classList.toggle('escondido', tvMotor() !== 'microsoft');
+        $('#tv-voz-local').classList.toggle('escondido', tvMotor() !== 'local');
+        escolherUnico(tvMotor() === 'local' ? $('#tv-voz-local') : $('#tv-voz-ms'), d.vozAtual.voz);
+        $('#tv-velocidade').value = d.vozAtual.velocidade || 0; $('#tv-velocidade').dispatchEvent(new Event('input'));
+      }
+    } catch (e) { $('#tv-erro').textContent = e.message; }
+    tvDesenhar();
+  }
+  async function carregarTrocarVoz() {
+    let lista = [];
+    try { lista = await (await fetch('/api/projetos')).json(); } catch {}
+    const animados = lista.filter(p => p.formato === 'animado');
+    const sel = $('#tv-projeto'), antes = sel.value;
+    sel.innerHTML = animados.length
+      ? animados.map(p => `<option value="${esc(p.id)}">${esc(p.titulo)}</option>`).join('')
+      : '<option value="">Nenhum vídeo animado ainda</option>';
+    if (antes && animados.some(p => p.id === antes)) sel.value = antes;
+    await tvCarregarEstado();
+  }
+  $('#tv-projeto').onchange = tvCarregarEstado;
+  $('#tv-previa').onclick = async () => {
+    const botao = $('#tv-previa'), audio = $('#tv-previa-audio');
+    botao.disabled = true; $('#tv-erro').textContent = '';
+    try {
+      const r = await fetch('/api/narracao-ia/previa', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ motor: tvMotor(), voz: tvVoz(), velocidade: +$('#tv-velocidade').value, roteiro: '' }) });
+      if (!r.ok) throw new Error((await r.json()).erro || 'Não deu para ouvir a prévia.');
+      if (audio.src) URL.revokeObjectURL(audio.src);
+      audio.src = URL.createObjectURL(await r.blob());
+      audio.classList.remove('escondido'); await audio.play().catch(() => {});
+    } catch (e) { $('#tv-erro').textContent = e.message; }
+    finally { botao.disabled = false; }
+  };
+  $('#tv-gerar').onclick = async () => {
+    if (!TV.id || TV.ocupado) return;
+    TV.ocupado = true; $('#tv-gerar').disabled = true; $('#tv-gerar').textContent = 'Gerando a narração nova…'; $('#tv-erro').textContent = '';
+    try {
+      const r = await fetch(`/api/projetos/${TV.id}/narrador/gerar`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ motor: tvMotor(), voz: tvVoz(), velocidade: +$('#tv-velocidade').value }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.erro);
+      TV.estado = d; tvDesenhar();
+      $('#tv-nova-audio').play().catch(() => {});
+    } catch (e) { $('#tv-erro').textContent = e.message; }
+    finally { TV.ocupado = false; $('#tv-gerar').disabled = false; $('#tv-gerar').textContent = 'Gerar narração nova'; tvDesenhar(); }
+  };
+  $('#tv-salvar').onclick = async () => {
+    if (!TV.id || TV.ocupado) return;
+    TV.ocupado = true; $('#tv-salvar').disabled = true; $('#tv-erro').textContent = '';
+    try {
+      const r = await fetch(`/api/projetos/${TV.id}/narrador/salvar`, { method: 'POST' });
+      const d = await r.json(); if (!r.ok) throw new Error(d.erro);
+      TV.estado = d;
+    } catch (e) { $('#tv-erro').textContent = e.message; }
+    finally { TV.ocupado = false; tvDesenhar(); }
+  };
+  return { carregarVozes, receber, carregarTrocarVoz };
 })();
 
 /* ================= ROTEIRO (gerador: o texto só fica na tela; os PERFIS ficam guardados no servidor) ================= */
