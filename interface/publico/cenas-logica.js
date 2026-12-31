@@ -97,9 +97,13 @@ globalThis.CE_LOGICA = (() => {
     }));
   }
 
+  /** narração salva esperando aplicar: devolve o OBJETO (voz/duração) ou null.
+      (E.narracaoSalva && !aplicada devolveria true e a faixa mostrava undefined/0:00,0) */
+  const narracaoSalvaVisivel = (salva, jaAplicada) => (!jaAplicada && salva && typeof salva === 'object' ? salva : null);
+
   /** escala tempos avulsos (carimbos/sons) do total antigo para o novo */
   const escalarTempo = (t, totalVelho, totalNovo) => +(t * (totalNovo / Math.max(1, totalVelho))).toFixed(3);
 
-  return { ZOOM_MIN, ZOOM_MAX, limitarZoom, agruparFrases, iniciosFala, encaixar, zoomAncorado, passoRegua, lerTempo, remapearCenas, escalarTempo };
+  return { ZOOM_MIN, ZOOM_MAX, limitarZoom, agruparFrases, iniciosFala, encaixar, zoomAncorado, passoRegua, lerTempo, remapearCenas, escalarTempo, narracaoSalvaVisivel };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.CE_LOGICA;

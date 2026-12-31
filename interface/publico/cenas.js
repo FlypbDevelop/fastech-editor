@@ -171,10 +171,10 @@ const CE = (() => {
   function painel() {
     const p = $c('#ce-painel'), i = S.sel;
     if (i == null || !S.cenas[i]) {
-      const salva = E.narracaoSalva && !S.narracaoNova;
+      const salva = L.narracaoSalvaVisivel(E.narracaoSalva, S.narracaoNova);
       p.innerHTML = `<h3>Cenas do vídeo</h3><p class="dica" style="margin:0">${S.cenas.length} cenas · ${fmt(duracaoTotal())}${narrado() ? ' · com narração' : ''}</p>
         ${salva ? `<div class="ed-ajuda" style="border-color:var(--verde-borda)"><b>🎙 Narração nova salva: ${esc(salva.nome)}</b>
-          <span>Áudio novo de ${fmt(salva.duracao)} (o atual tem ${fmt(E.palavras?.length ? E.palavras[E.palavras.length - 1].t1 : duracaoTotal())}). Ao aplicar, as cenas e a legenda acompanham a fala nova sozinhas e a duração do vídeo muda junto. Dá para desfazer (Ctrl+Z) antes de gerar.</span>
+          <span>Áudio novo de ${salva.duracao > 0 ? fmt(salva.duracao) : 'duração a conferir ao aplicar'} (o atual tem ${fmt(E.palavras?.length ? E.palavras[E.palavras.length - 1].t1 : duracaoTotal())}). Ao aplicar, as cenas e a legenda acompanham a fala nova sozinhas e a duração do vídeo muda junto. Dá para desfazer (Ctrl+Z) antes de gerar.</span>
           <button class="botao" id="ce-aplicar-narracao" style="margin-top:6px">Aplicar narração salva</button></div>` : ''}
         ${S.narracaoNova ? `<div class="ed-ajuda" style="border-color:var(--verde-borda)"><b>🎙 Narração nova aplicada às cenas</b>
           <span>Confira a linha do tempo e clique em <b>Aplicar e gerar vídeo</b> para re-renderizar com a voz nova. Ctrl+Z volta para a narração anterior.</span></div>` : ''}
@@ -282,6 +282,8 @@ const CE = (() => {
     try {
       const r = await fetch(`/api/projetos/${id}/narrador/preparar`, { method: 'POST' });
       const d = await lerJson(r); if (!r.ok) throw new Error(d.erro || 'falhou');
+      if (!(d.duracaoAudio > 0) || !d.palavras?.length)
+        throw new Error('A narração salva veio sem duração ou sem fala reconhecida, então não apliquei nada. Gere e salve de novo na área de Áudio (Aprimorar voz).');
       const T = tempos(), totalVelho = Math.max(...T.map((x) => x.fim), 1);
       const ini = d.narracaoInicio ?? 0.25;
       const fimFalaVelha = E.palavras?.length ? E.palavras[E.palavras.length - 1].t1 : totalVelho;
