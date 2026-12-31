@@ -3013,6 +3013,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <video id="player" controls playsinline></video>
 </div>
 
+<script src="/janelas.js"></script>
 <script src="/youtube.js"></script>
 <script>
 let RAIZ_TXT = ''; // pasta principal (vem do servidor, termina com a barra)
@@ -4694,7 +4695,7 @@ const R = (() => {
     finally { $('#rp-salvar').disabled = false; }
   };
   $('#rp-apagar').onclick = async () => {
-    if (!editando?.id || !confirm(`Apagar o perfil "${$('#rp-nome').value}" e os roteiros-modelo dele?`)) return;
+    if (!editando?.id || !await confirmarFastech(`Apagar o perfil "${$('#rp-nome').value}" e os roteiros-modelo dele?`)) return;
     try { await pj('/api/roteiro/perfis/' + editando.id + '/apagar', { method: 'DELETE' }); fecharPerfil(); await carregarPerfis(''); }
     catch (e) { $('#rp-erro').textContent = e.message; }
   };
@@ -5028,7 +5029,7 @@ const EB = (() => {
     const c = ev.target.closest('[data-restaurar]'); if (!c) return;
     c.disabled = true;
     const r = await fetch(`/api/estilos/biblioteca/${encodeURIComponent(c.dataset.restaurar)}/restaurar`, { method: 'POST' }).catch(() => null);
-    if (!r?.ok) { c.disabled = false; alert(r?.status === 404 ? 'O programa aberto é de uma versão anterior. Feche a janela, espere uns 30 segundos e abra de novo pelo atalho.' : 'Não consegui trazer o estilo de volta.'); return; }
+    if (!r?.ok) { c.disabled = false; avisarFastech(r?.status === 404 ? 'O programa aberto é de uma versão anterior. Feche a janela, espere uns 30 segundos e abra de novo pelo atalho.' : 'Não consegui trazer o estilo de volta.'); return; }
     eb.carregar(); AN.atualizarEstilos?.();
   });
   $$('#eb-filtro .chip').forEach(c => c.onclick = () => { escolherUnico($('#eb-filtro'), c.dataset.v); reiniciarEntrada($('#eb-grade')); eb.carregar(); });
@@ -5199,7 +5200,7 @@ function excluirProjeto(id) {
       if (r.status === 404 && so && !d.erro?.includes('não existe')) throw new Error('O programa aberto é de uma versão anterior. Feche a janela, espere uns 30 segundos e abra de novo pelo atalho; depois tente de novo.');
       if (!r.ok) throw new Error(d.erro || 'Não consegui excluir.');
       fechar();
-      if (!d.lixeira) alert((so ? 'Cortes excluídos.' : 'Vídeo excluído.') + ' Era grande demais para a Lixeira (ou o disco não tem Lixeira), então foi apagado de vez.');
+      if (!d.lixeira) avisarFastech((so ? 'Cortes excluídos.' : 'Vídeo excluído.') + ' Era grande demais para a Lixeira (ou o disco não tem Lixeira), então foi apagado de vez.');
     } catch (e) {
       $('#ex-erro').textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o Fastech-Editor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
       btn.disabled = false; btn.textContent = 'Excluir';
@@ -5237,7 +5238,7 @@ function excluirEstilo({ nome, estilo, pasta, fabrica }) {
       if (r.status === 404 && !d.erro) throw new Error('O programa aberto é de uma versão anterior. Feche a janela, espere uns 30 segundos e abra de novo pelo atalho; depois tente de novo.');
       if (!r.ok) throw new Error(d.erro || 'Não consegui excluir.');
       fechar();
-      if (!d.lixeira) alert('Estilo excluído. A pasta dele era grande demais para a Lixeira (ou o disco não tem Lixeira), então foi apagada de vez.');
+      if (!d.lixeira) avisarFastech('Estilo excluído. A pasta dele era grande demais para a Lixeira (ou o disco não tem Lixeira), então foi apagada de vez.');
     } catch (e) {
       $('#ex-erro').textContent = /fetch|network/i.test(e.message) ? 'Sem conexão com o Fastech-Editor. Feche esta janela, espere uns 30 segundos e abra de novo pelo atalho.' : e.message;
       btn.disabled = false; btn.textContent = 'Excluir';
@@ -5411,7 +5412,7 @@ async function editarAgora(id, _titulo, ajuste = '', tipo = 'video') {
   const url = tipo === 'estilo' ? `/api/estilos/${id}/criar` : `/api/projetos/${id}/editar`;
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ajuste, modelo: MODELO }) });
   const d = await r.json();
-  if (!r.ok) { alert(d.erro || 'Não consegui começar.'); return; }
+  if (!r.ok) { avisarFastech(d.erro || 'Não consegui começar.'); return; }
   abrirEdicao(id, tipo);
   if (naLista()) carregarLista();
   if (naBiblioteca()) B.carregar();
@@ -5505,7 +5506,7 @@ async function atualizarEdicao() {
     if (status === 'erro' || (!temVideo && status === 'aguardando')) acoes.push(`<button class="botao" id="pe-de-novo">${status === 'erro' ? 'Tentar de novo' : ehEstilo ? '✨ Criar estilo agora' : '✨ Editar agora'}</button>`);
   }
   $('#pe-acoes').innerHTML = acoes.join('');
-  $('#pe-cancelar') && ($('#pe-cancelar').onclick = async () => { if (confirm(ehEstilo ? 'Cancelar a criação deste estilo?' : 'Cancelar a edição deste vídeo?')) { await fetch(`${base}/cancelar`, { method: 'POST' }); atualizarEdicao(); } });
+  $('#pe-cancelar') && ($('#pe-cancelar').onclick = async () => { if (await confirmarFastech(ehEstilo ? 'Cancelar a criação deste estilo?' : 'Cancelar a edição deste vídeo?')) { await fetch(`${base}/cancelar`, { method: 'POST' }); atualizarEdicao(); } });
   $('#pe-assistir') && ($('#pe-assistir').onclick = () => {
     if (ehEstilo) return assistirUrl(`/estilos-importados/${id}/exemplo.mp4?v=${proj?.versao || Date.now()}`, 'vertical');
     const p = PROJETOS.find(x => x.id === id); assistir(id, p?.orientacao || 'vertical');
