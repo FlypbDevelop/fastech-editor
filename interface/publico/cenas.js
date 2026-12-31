@@ -53,8 +53,8 @@ const CE = (() => {
   const limpo = (s) => String(s || '').replace(/[|*{}~]/g, ' ').replace(/\s+/g, ' ').trim();
 
   // ---------- desfazer ----------
-  function guardar() { hist.push(JSON.stringify({ cenas: S.cenas, carimbos: S.carimbos, sons: S.sons })); if (hist.length > 100) hist.shift(); }
-  function desfazer() { const h = hist.pop(); if (!h) return; Object.assign(S, JSON.parse(h)); if (S.sel != null && S.sel >= S.cenas.length) S.sel = null; mudou(true); }
+  function guardar() { hist.push(JSON.stringify({ cenas: S.cenas, carimbos: S.carimbos, sons: S.sons, palavras: E.palavras, narracaoNova: !!S.narracaoNova })); if (hist.length > 100) hist.shift(); }
+  function desfazer() { const h = hist.pop(); if (!h) return; const d = JSON.parse(h); Object.assign(S, d); if (d.palavras) E.palavras = d.palavras; if (S.sel != null && S.sel >= S.cenas.length) S.sel = null; mudou(true); }
   const sujo = () => hist.length > 0;
 
   // ---------- edição (as contas de tempo valem para o vídeo com ou sem narração) ----------
@@ -171,7 +171,13 @@ const CE = (() => {
   function painel() {
     const p = $c('#ce-painel'), i = S.sel;
     if (i == null || !S.cenas[i]) {
+      const salva = E.narracaoSalva && !S.narracaoNova;
       p.innerHTML = `<h3>Cenas do vídeo</h3><p class="dica" style="margin:0">${S.cenas.length} cenas · ${fmt(duracaoTotal())}${narrado() ? ' · com narração' : ''}</p>
+        ${salva ? `<div class="ed-ajuda" style="border-color:var(--verde-borda)"><b>🎙 Narração nova salva: ${esc(salva.nome)}</b>
+          <span>Áudio novo de ${fmt(salva.duracao)} (o atual tem ${fmt(E.palavras?.length ? E.palavras[E.palavras.length - 1].t1 : duracaoTotal())}). Ao aplicar, as cenas e a legenda acompanham a fala nova sozinhas e a duração do vídeo muda junto. Dá para desfazer (Ctrl+Z) antes de gerar.</span>
+          <button class="botao" id="ce-aplicar-narracao" style="margin-top:6px">Aplicar narração salva</button></div>` : ''}
+        ${S.narracaoNova ? `<div class="ed-ajuda" style="border-color:var(--verde-borda)"><b>🎙 Narração nova aplicada às cenas</b>
+          <span>Confira a linha do tempo e clique em <b>Aplicar e gerar vídeo</b> para re-renderizar com a voz nova. Ctrl+Z volta para a narração anterior.</span></div>` : ''}
         <div class="ed-ajuda"><b>Como usar</b>
           <span>Clique numa cena para mudar os textos, a duração e a transição</span>
           <span>Puxe a borda direita de uma cena para mudar quanto ela dura${narrado() ? ' (com narração, muda só a troca entre ela e a próxima: a fala continua no lugar)' : ''}. A borda <b>encaixa sozinha</b> no começo da palavra falada mais perto (segure <kbd>Alt</kbd> para soltar o ímã)</span>
@@ -180,6 +186,7 @@ const CE = (() => {
           <span><b>🖼 Ver a cena</b> desenha um quadro com as suas mudanças · <b>▶ Prévia de 10 s</b> desenha um trecho curto</span>
           <span>A faixa <b>Refazer</b> mostra os pedaços de 5 s que vão ser desenhados de novo: o resto do vídeo é aproveitado</span>
           <span><kbd>espaço</kbd> toca/pausa · <kbd>Delete</kbd> apaga a cena · <kbd>Ctrl+Z</kbd> desfaz</span></div>`;
+      const btNarr = $c('#ce-aplicar-narracao'); if (btNarr) btNarr.onclick = aplicarNarracaoSalva;
       return;
     }
     const c = S.cenas[i], T = tempos()[i];
@@ -267,8 +274,35 @@ const CE = (() => {
   }
   function mudou(painelTodo = true) { linhaDoTempo(); if (painelTodo) painel(); rodape(); agendarEstimativa(); }
 
+
+  // ---------- troca de narrador: aplica a narração salva (área de Áudio) às cenas ----------
+  async function aplicarNarracaoSalva() {
+    const bt = $c('#ce-aplicar-narracao'); if (bt) { bt.disabled = true; bt.textContent = 'Reconhecendo a fala nova…'; }
+    status('<span class="girando"></span> Reconhecendo a fala da narração nova (Whisper local)…');
+    try {
+      const r = await fetch(`/api/projetos/${id}/narrador/preparar`, { method: 'POST' });
+      const d = await lerJson(r); if (!r.ok) throw new Error(d.erro || 'falhou');
+      const T = tempos(), totalVelho = Math.max(...T.map((x) => x.fim), 1);
+      const ini = d.narracaoInicio ?? 0.25;
+      const fimFalaVelha = E.palavras?.length ? E.palavras[E.palavras.length - 1].t1 : totalVelho;
+      const cauda = Math.max(0.6, totalVelho - fimFalaVelha); // respiro depois da última palavra, mantido
+      const duracaoNova = +(ini + d.duracaoAudio + Math.min(cauda, 3)).toFixed(3);
+      const novos = L.remapearCenas({ tempos: T, palavrasAntigas: E.palavras || [], palavrasNovas: d.palavras, duracaoNova });
+      guardar(); // Desfazer volta cenas, palavras e narração anteriores
+      S.cenas.forEach((c, i) => { c.t = novos[i].ini; c.dur = +(novos[i].fim - novos[i].ini).toFixed(3); });
+      S.carimbos = S.carimbos.map((k) => ({ ...k, t: L.escalarTempo(k.t, totalVelho, duracaoNova), ...(k.ate != null ? { ate: L.escalarTempo(k.ate, totalVelho, duracaoNova) } : {}) }));
+      S.sons = S.sons.map((x) => ({ ...x, t: L.escalarTempo(x.t, totalVelho, duracaoNova) }));
+      E.palavras = d.palavras; S.narracaoNova = true; est = null;
+      status(`🎙 Narração nova aplicada: o vídeo vai de ${fmt(totalVelho)} para ${fmt(duracaoNova)}. Confira e clique em "Aplicar e gerar vídeo".`);
+      mudou(true);
+    } catch (e) {
+      status(`<span style="color:var(--vermelho)">Não deu: ${esc(e.message)}</span>`);
+      if (bt) { bt.disabled = false; bt.textContent = 'Aplicar narração salva'; }
+    }
+  }
+
   // ---------- servidor ----------
-  const corpo = (extra = {}) => JSON.stringify({ cenas: S.cenas, carimbos: S.carimbos, sons: S.sons, ...extra });
+  const corpo = (extra = {}) => JSON.stringify({ cenas: S.cenas, carimbos: S.carimbos, sons: S.sons, narracaoNova: !!S.narracaoNova, ...extra });
   async function postar(rota, extra) {
     const r = await fetch(`/api/projetos/${id}/cenas/${rota}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corpo(extra) });
     const d = await lerJson(r); if (!r.ok) throw new Error(d.erro || 'falhou'); return d;
@@ -378,7 +412,7 @@ const CE = (() => {
     window.addEventListener('pointermove', (e) => {
       if (!arrasto || !S) return;
       const dt = (e.clientX - arrasto.x0) / pps; if (Math.abs(dt) < 0.02 && !arrasto.guardou) return;
-      if (!arrasto.guardou) { guardar(); arrasto.guardou = true; arrasto.base = JSON.stringify({ cenas: S.cenas, carimbos: S.carimbos, sons: S.sons }); }
+      if (!arrasto.guardou) { guardar(); arrasto.guardou = true; arrasto.base = JSON.stringify({ cenas: S.cenas, carimbos: S.carimbos, sons: S.sons, narracaoNova: !!S.narracaoNova }); }
       Object.assign(S, JSON.parse(arrasto.base)); // parte sempre do estado de antes do arrasto (as contas não se acumulam)
       let tBorda = arrasto.fim0 + dt;
       const ima = $c('#ce-ima');

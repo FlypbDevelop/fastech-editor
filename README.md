@@ -142,6 +142,7 @@ Os tipos de slide: capa, texto, lista, passos, número, citação, comparação,
 | 📝 | **Roteiro** | Gerador de roteiros com perfis de escrita |
 | 🎤 | **Gravar narração** | Teleprompter na tela para gravar a sua voz lendo o roteiro |
 | 🔊 | **Aprimorar voz** | Tira ruído, equaliza e deixa a narração no volume certo |
+| 🔁 | **Trocar o narrador** | Vídeo bom, voz errada? Gere outra narração (Microsoft ou voz local offline) na área de Áudio, compare, salve no projeto e aplique no Editor de cenas: cenas e legenda acompanham a fala nova, sem pedir nada à IA |
 | 🖼️ | **Banco de mídia** | Fotos e vídeos **livres de direitos** (Pexels, Pixabay, Openverse, Wikimedia) com o crédito anotado sozinho |
 | ▶️ | **Área YouTube** | Ideias (vídeos em alta), Lives, Painel, Upload, SEO e Engajamento — só pelas APIs oficiais do Google |
 | 🎨 | **Minha marca** | Brand Kit: logo, cores, fontes e vinhetas da sua marca aplicadas nos vídeos |

@@ -32,6 +32,7 @@ import { rotasMarcas, noPedido } from './marcas.mjs';
 import { rotasPerfis } from './roteiro-perfis.mjs';
 import { criarEditorTela } from './editor-tela.mjs';
 import { criarEditorCenas } from './editor-cenas.mjs';
+import { criarTrocarVoz } from './trocar-voz.mjs';
 import { criarMidia } from './midia.mjs';
 import { criarAtualizacoes } from './atualizacoes.mjs';
 import { temPremium, infoKit, PASTA_PREMIUM, sincronizarFontes, listarJsonKit, lerJsonKit } from '../motor/premium.mjs';
@@ -79,6 +80,7 @@ const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
     return saidaDoPedido(p);
   } catch { return 'video_editado.mp4'; }
 } });
+const trocarVoz = criarTrocarVoz({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
 const editorCenas = criarEditorCenas({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
 const midia = criarMidia({ pastaDoProjeto: (id) => pastaDoProjeto(id), log: (...a) => console.log(...a) });
 const editorTela = criarEditorTela({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
@@ -1213,6 +1215,7 @@ const servidor = http.createServer(async (req, res) => {
     if (await animados.rotas(req, res, rota, url, { json, lerCorpo })) return;
     if (await rotasMarcas(req, res, rota, url, { json, lerCorpo })) return;
     if (await editorTela.rotas(req, res, rota, { json, lerCorpo, slug })) return;
+    if (await trocarVoz.rotas(req, res, rota, url, { json, lerCorpo, slug })) return;
     if (await editorCenas.rotas(req, res, rota, url, { json, lerCorpo, slug })) return;
     if (await midia.rotas(req, res, rota, { json, lerCorpo })) return;
 

@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { narracaoSalva, ARQ_NOVA, ARQ_PALAVRAS_NOVA } from './trocar-voz.mjs';
 
 const lerJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 const ARQ_RASCUNHO = 'trabalho/edicao-editor.json';
@@ -59,6 +60,8 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
     }
     if (Array.isArray(d?.carimbos)) novo.carimbos = d.carimbos;
     if (Array.isArray(d?.sons)) novo.sons = d.sons;
+    // troca de narrador aplicada na tela: a prévia/estimativa já usam a narração nova salva
+    if (d?.narracaoNova) { novo.narracao = ARQ_NOVA; novo.palavras = ARQ_PALAVRAS_NOVA; delete novo.correcoes; }
     return novo;
   }
   function gravarRascunho(P, cfg, d) {
@@ -88,6 +91,8 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
     return {
       cenas: cfg.cenas, carimbos: cfg.carimbos || [], sons: cfg.sons || [], estilo: cfg.estilo || 'padrao', transicaoGeral: cfg.transicao || null,
       horizontal: cfg.orientacao === 'horizontal', narracao: !!cfg.narracao, progresso: !!cfg.progresso,
+      narracaoSalva: narracaoSalva(P, cfg), // narração nova salva na área de Áudio, esperando aplicar aqui
+      duracaoAtual: est?.duracao || null,
       estimativa: est, erroEstimativa: erroEst, palavras, materiais,
       video: fs.existsSync(saida) ? `/projetos/${id}/video_editado.mp4?v=${Math.round(fs.statSync(saida).mtimeMs)}` : null,
       job: estadoJob(id),
@@ -159,6 +164,30 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
     travar(id);
     const { P, cfg } = abrir(id);
     const novo = comMudancas(cfg, d);
+    if (d?.narracaoNova) {
+      // troca de narrador: backup da narração/palavras atuais e a nova vira a oficial
+      if (!fs.existsSync(path.join(P, ARQ_NOVA)) || !fs.existsSync(path.join(P, ARQ_PALAVRAS_NOVA)))
+        throw new Error('A narração nova salva não está pronta. Gere e salve na área de Áudio e clique em "Aplicar narração salva" de novo.');
+      fs.mkdirSync(path.join(P, 'trabalho'), { recursive: true });
+      if (cfg.narracao && fs.existsSync(path.join(P, cfg.narracao)))
+        fs.copyFileSync(path.join(P, cfg.narracao), path.join(P, 'trabalho', 'narracao-anterior' + path.extname(cfg.narracao)));
+      if (fs.existsSync(path.join(P, 'palavras.json')))
+        fs.copyFileSync(path.join(P, 'palavras.json'), path.join(P, 'trabalho', 'palavras-anterior.json'));
+      const palNova = lerJson(path.join(P, ARQ_PALAVRAS_NOVA));
+      fs.writeFileSync(path.join(P, 'palavras.json'), JSON.stringify({ duracao: palNova.duracao, texto: palNova.texto, palavras: palNova.palavras }, null, 1));
+      delete novo.palavras; // volta ao palavras.json (agora com os tempos da fala nova)
+      try { // o pedido acompanha: narração e voz escolhidas
+        const arqPedido = path.join(P, 'pedido.json'), pedido = lerJson(arqPedido);
+        const meta = lerJson(path.join(P, 'narracao-nova.json'));
+        if (pedido && meta) {
+          pedido.narracao = ARQ_NOVA;
+          pedido.narracaoIA = { motor: meta.motor, voz: meta.voz, velocidade: meta.velocidade };
+          if (pedido.fala) pedido.fala = 'narracao';
+          fs.writeFileSync(arqPedido, JSON.stringify(pedido, null, 1));
+        }
+      } catch {}
+      log(`Editor de cenas ${id}: narração nova aplicada`);
+    }
     // guarda a versão de antes (dá para voltar à mão) e grava
     try { fs.mkdirSync(path.join(P, 'trabalho'), { recursive: true }); fs.writeFileSync(path.join(P, 'trabalho', 'edicao-antes-do-editor.json'), JSON.stringify(cfg, null, 1)); } catch { }
     fs.writeFileSync(path.join(P, 'edicao.json'), JSON.stringify(novo, null, 1));

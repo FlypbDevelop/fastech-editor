@@ -57,3 +57,34 @@ test('lerTempo: aceita vírgula, ponto e m:ss', () => {
   assert.equal(L.lerTempo('abc'), null);
   assert.equal(L.lerTempo('-3'), null);
 });
+
+test('troca de narrador: cenas acompanham a fala nova (voz mais rápida encurta)', () => {
+  // fala antiga: 10 palavras de 0,25 a 10,25 (1 s cada); cenas em 0, 3,1 e 6,1
+  const velhas = Array.from({ length: 10 }, (_, i) => pal('p' + i, 0.25 + i, 1.1 + i));
+  // fala nova: mesma contagem, 30% mais rápida
+  const novas = Array.from({ length: 10 }, (_, i) => pal('p' + i, 0.25 + i * 0.7, 0.85 + i * 0.7));
+  const tempos = [{ ini: 0, fim: 3.1 }, { ini: 3.1, fim: 6.1 }, { ini: 6.1, fim: 11 }];
+  const r = L.remapearCenas({ tempos, palavrasAntigas: velhas, palavrasNovas: novas, duracaoNova: 8 });
+  assert.equal(r[0].ini, 0);
+  // cena 2 entra 0,15 antes da 4ª palavra nova (0,25+3*0,7=2,35 → 2,2)
+  assert.equal(r[1].ini, 2.2);
+  // cena 3 entra antes da 7ª palavra nova (0,25+6*0,7=4,45 → 4,3)
+  assert.equal(r[2].ini, 4.3);
+  assert.equal(r[2].fim, 8);
+  assert.ok(r.every((t, i) => i === 0 || t.ini > r[i - 1].ini));
+});
+
+test('troca de narrador: contagem de palavras diferente e cena mínima', () => {
+  const velhas = Array.from({ length: 20 }, (_, i) => pal('p' + i, i * 0.5, i * 0.5 + 0.4));
+  const novas = Array.from({ length: 17 }, (_, i) => pal('p' + i, i * 0.45, i * 0.45 + 0.35));
+  const tempos = [{ ini: 0, fim: 0.4 }, { ini: 0.4, fim: 0.8 }, { ini: 0.8, fim: 10.5 }];
+  const r = L.remapearCenas({ tempos, palavrasAntigas: velhas, palavrasNovas: novas, duracaoNova: 8.5 });
+  assert.ok(r[1].fim - r[1].ini >= 0.6 - 1e-9, 'cena mínima de 0,6 s');
+  assert.ok(r[2].ini >= r[1].fim - 1e-9 && r[2].fim === 8.5);
+});
+
+test('troca de narrador: sem palavras reconhecidas escala proporcional', () => {
+  const r = L.remapearCenas({ tempos: [{ ini: 0, fim: 10 }, { ini: 10, fim: 20 }], palavrasAntigas: [], palavrasNovas: [], duracaoNova: 30 });
+  assert.equal(r[1].ini, 15); assert.equal(r[1].fim, 30);
+  assert.equal(L.escalarTempo(10, 20, 30), 15);
+});

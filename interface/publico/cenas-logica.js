@@ -62,6 +62,44 @@ globalThis.CE_LOGICA = (() => {
     return seg >= 0 ? +seg.toFixed(3) : null;
   }
 
-  return { ZOOM_MIN, ZOOM_MAX, limitarZoom, agruparFrases, iniciosFala, encaixar, zoomAncorado, passoRegua, lerTempo };
+  /**
+   * Troca de narrador: remapeia os inícios das cenas da fala antiga para a fala nova.
+   * tempos = [{ini, fim}] das cenas (tempo de vídeo); palavrasAntigas/Novas = [{w,t0,t1}]
+   * já em tempo de vídeo (narracaoInicio somado). Cada cena (da 2ª em diante) entra
+   * `respiro` s antes da palavra correspondente na fala nova — a correspondência é pela
+   * posição da palavra na fala (mesmo texto, outra voz: a contagem pode variar um pouco).
+   * duracaoNova = duração total nova do vídeo (narracaoInicio + áudio novo + respiro final).
+   * Garante ordem crescente e cena mínima de 0,6 s. Devolve [{ini, fim}] novos.
+   */
+  function remapearCenas({ tempos, palavrasAntigas, palavrasNovas, duracaoNova, respiro = 0.15 }) {
+    const velhas = (palavrasAntigas || []).filter((p) => Number.isFinite(p.t0));
+    const novas = (palavrasNovas || []).filter((p) => Number.isFinite(p.t0));
+    const total = Math.max(0.6, +duracaoNova || 0);
+    const inicios = (tempos || []).map((t, i) => {
+      if (i === 0) return 0;
+      if (!velhas.length || !novas.length) { // sem palavras: escala proporcional ao total antigo
+        const totalVelho = Math.max(...tempos.map((x) => x.fim), 1);
+        return t.ini * total / totalVelho;
+      }
+      // 1ª palavra antiga que começa junto/depois do início da cena (com tolerância do respiro)
+      let k = velhas.findIndex((p) => p.t0 >= t.ini - respiro - 0.05);
+      if (k < 0) k = velhas.length - 1;
+      const j = Math.min(novas.length - 1, Math.round(k / Math.max(1, velhas.length - 1) * (novas.length - 1)));
+      return novas[j].t0 - respiro;
+    });
+    // ordem crescente, cena mínima de 0,6 s, última cena até o fim novo
+    for (let i = 1; i < inicios.length; i++) inicios[i] = Math.max(inicios[i], inicios[i - 1] + 0.6);
+    const teto = total - 0.6;
+    for (let i = inicios.length - 1; i >= 1; i--) inicios[i] = Math.min(inicios[i], teto - 0.6 * (inicios.length - 1 - i));
+    return inicios.map((ini, i) => ({
+      ini: +Math.max(0, ini).toFixed(3),
+      fim: +(i + 1 < inicios.length ? inicios[i + 1] : total).toFixed(3),
+    }));
+  }
+
+  /** escala tempos avulsos (carimbos/sons) do total antigo para o novo */
+  const escalarTempo = (t, totalVelho, totalNovo) => +(t * (totalNovo / Math.max(1, totalVelho))).toFixed(3);
+
+  return { ZOOM_MIN, ZOOM_MAX, limitarZoom, agruparFrases, iniciosFala, encaixar, zoomAncorado, passoRegua, lerTempo, remapearCenas, escalarTempo };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.CE_LOGICA;
