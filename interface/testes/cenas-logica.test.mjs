@@ -88,3 +88,14 @@ test('troca de narrador: sem palavras reconhecidas escala proporcional', () => {
   assert.equal(r[1].ini, 15); assert.equal(r[1].fim, 30);
   assert.equal(L.escalarTempo(10, 20, 30), 15);
 });
+
+test('troca de narrador: faixa recebe o objeto da narração salva (não true)', () => {
+  // formato real do meta salvo (M3 offline, 0:28) que a faixa mostrava como undefined/0:00,0
+  const salva = { arquivo: 'narracao-nova.mp3', motor: 'local', voz: 'M3', nome: 'M3 (voz local offline)', duracao: 28 };
+  const visivel = L.narracaoSalvaVisivel(salva, false);
+  assert.equal(visivel.nome, 'M3 (voz local offline)');
+  assert.equal(visivel.duracao, 28);
+  assert.equal(L.narracaoSalvaVisivel(salva, true), null); // já aplicada: faixa some
+  assert.equal(L.narracaoSalvaVisivel(null, false), null);
+  assert.equal(L.narracaoSalvaVisivel(true, false), null); // nunca o booleano do bug
+});

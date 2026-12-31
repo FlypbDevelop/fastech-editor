@@ -163,8 +163,11 @@ export function criarTrocarVoz({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, ed
         }
       } finally { ocupados.delete(id); }
     }
+    const duracaoAudio = pal.duracao || salva.duracao || durDe(path.join(P, ARQ_NOVA));
+    if (!(duracaoAudio > 0) || !(pal.palavras || []).length)
+      throw new Error('A narração salva está sem duração ou sem fala reconhecida, então não dá para aplicar. Gere e salve de novo na área de Áudio (Aprimorar voz).');
     return {
-      salva, narracaoInicio: narrIni, duracaoAudio: pal.duracao || salva.duracao || 0,
+      salva, narracaoInicio: narrIni, duracaoAudio,
       palavras: (pal.palavras || []).map((w) => ({ w: w.w, t0: +(w.t0 + narrIni).toFixed(3), t1: +((w.t1 ?? w.t0 + 0.3) + narrIni).toFixed(3) })).filter((w) => w.w),
     };
   }
